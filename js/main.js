@@ -785,7 +785,7 @@ function playCinematic() {
     mode = 'cinema';
     $('hud').classList.add('hidden'); $('astro-bubble').classList.add('hidden'); $('talk-btn').classList.add('hidden');
     const ov = $('cinema'); ov.classList.remove('hidden'); ov.classList.add('dark');
-    unlock(); playMusic(MUSIC.intro, { loop: false, volume: 0.45, fade: 800 }); wireCineMusic();
+    unlock(); playMusic(MUSIC.intro, { loop: false, volume: 0.2, fade: 800 }); wireCineMusic();
     $('cineStage').innerHTML = '';
     // preload images
     CINEMATIC.forEach(s => (s.imgs || []).forEach(i => { const im = new Image(); im.src = commons(i.file); }));
@@ -864,7 +864,7 @@ async function startPlay(first = false) {
   camera.position.set(player.position.x, 12, player.position.z + 14);
   if (first) { await playCinematic(); await intro(); await wardrobe(true); }
   else if (C.WARDROBE && !state.outfit) await wardrobe(true);
-  playMusic(MUSIC.walk, { volume: 0.3, fade: 2500 });
+  playMusic(MUSIC.walk, { volume: 0.14, fade: 2500 });
   mode = 'play';
   save();
   if (state.exchanged && !state.exchanged.shown) { state.exchanged.shown = true; setTimeout(() => astroBubble(`Exchange Desk: your ${state.exchanged.amount} ${state.exchanged.cur} became <b>${state.exchanged.got} ${CUR}</b>. Different era, different money.`, 7000), 400); save(); }
