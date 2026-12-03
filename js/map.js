@@ -297,7 +297,7 @@ function playIntro() {
     mode = 'cinema';
     $('title').classList.add('hidden'); $('map-hud').classList.add('hidden');
     const ov = $('cinema'); ov.classList.remove('hidden', 'dark'); $('cineStage').innerHTML = ''; $('cineCredit').textContent = '';
-    unlock(); playMusic('audio/music/theme.mp3', { volume: 0.32, fade: 800, loop: true });
+    unlock(); playMusic('audio/music/theme.mp3', { volume: 0.45, fade: 800, loop: true });
     let skipped = false, muted = false;
     $('cineSkip').onclick = () => { skipped = true; if (cineAudio) cineAudio.pause(); };
     $('cineVoice').textContent = 'Narrator: on';
@@ -340,7 +340,7 @@ $('btn-new').onclick = async () => {
   if (hasProfile && !confirm('Start a brand new game? This erases all saved progress on this device.')) return;
   if (hasProfile) { Object.keys(localStorage).filter(k => k.startsWith('ageofap.') && k !== GFX_KEY && !k.startsWith('ageofap.music') && !k.startsWith('ageofap.sfx')).forEach(k => localStorage.removeItem(k)); }
   $('title').classList.add('hidden');
-  playMusic('audio/music/theme.mp3', { volume: 0.2 });
+  playMusic('audio/music/theme.mp3', { volume: 0.3 });
   await creator();
   placeHero();
   await playIntro();

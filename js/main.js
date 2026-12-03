@@ -785,7 +785,7 @@ function playCinematic() {
     mode = 'cinema';
     $('hud').classList.add('hidden'); $('astro-bubble').classList.add('hidden'); $('talk-btn').classList.add('hidden');
     const ov = $('cinema'); ov.classList.remove('hidden'); ov.classList.add('dark');
-    unlock(); playMusic(MUSIC.intro, { loop: false, volume: 0.3, fade: 800 });
+    unlock(); playMusic(MUSIC.intro, { loop: false, volume: 0.45, fade: 800 });
     $('cineStage').innerHTML = '';
     // preload images
     CINEMATIC.forEach(s => (s.imgs || []).forEach(i => { const im = new Image(); im.src = commons(i.file); }));

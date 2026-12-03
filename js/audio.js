@@ -88,7 +88,7 @@ function fadeTo(a, vol, ms, pauseAfter) {
 }
 export function playMusic(src, opts = {}, resume = false) {
   const o = Object.assign({ loop: true, volume: 0.35, fade: 1500 }, opts);
-  if (!resume && currentTrack && currentTrack.src === src && music && !music.paused) return;
+  if (!resume && currentTrack && currentTrack.src === src && music && !music.paused) { currentTrack.opts = o; music.loop = o.loop; fadeTo(music, o.volume * duckLevel, 600); return; }
   currentTrack = { src, opts: o };
   if (!musicOn) return;
   const old = music;
