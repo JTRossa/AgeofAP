@@ -8,12 +8,16 @@ import { initPuzzles, openCasebook } from './puzzles.js';
 import { initQuiz } from './quizshow.js';
 import { initPuzzles2 } from './puzzles2.js';
 import { initPuzzles3 } from './puzzles3.js';
+import { initPuzzles4 } from './puzzles4.js';
 
 // ---------- City selection ----------
 export const CITIES = [
   { id: 'hangzhou', name: 'Hangzhou', sub: 'Song China · c. 1200 CE', topic: 'Topic 1.1 East Asia' },
   { id: 'baghdad', name: 'Baghdad', sub: 'Abbasid Caliphate · 1257 CE', topic: 'Topic 1.2 Dar al-Islam' },
   { id: 'angkor', name: 'Angkor', sub: 'Khmer Empire · c. 1200 CE', topic: 'Topic 1.3 South and Southeast Asia' },
+  { id: 'cusco', name: 'Cusco', sub: 'Inca Empire · c. 1450 CE', topic: 'Topic 1.4 The Americas' },
+  { id: 'timbuktu', name: 'Timbuktu', sub: 'Mali Empire · 1324 CE', topic: 'Topic 1.5 Africa' },
+  { id: 'constantinople', name: 'Constantinople', sub: 'Byzantine Empire · 1203 CE', topic: 'Topic 1.6 Europe' },
 ];
 const urlCity = new URLSearchParams(location.search).get('city');
 let CITY_ID = urlCity || localStorage.getItem('ageofap.city') || 'hangzhou';
@@ -337,6 +341,7 @@ initPuzzles({ openModal, closeModal, rich });
 initQuiz({ openModal, closeModal, rich });
 initPuzzles2({ openModal, closeModal, rich });
 initPuzzles3({ openModal, closeModal, rich });
+initPuzzles4({ openModal, closeModal, rich });
 
 // ---------- Exam Hall mystery: clues in the world + casebook ----------
 let collecting = false;

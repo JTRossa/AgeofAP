@@ -502,3 +502,33 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .wd-card span { font-size: 12px; color: #6a5a3a; line-height: 1.3; }
 .wd-card.sel { background: #ffe9a0; box-shadow: 0 0 0 4px #ffd65c; }
 #cineMusic.off, #btn-music.off, #mm-music.off { background: #f3c4bc; }
+
+/* ---------- Cusco: Quipu ---------- */
+.qp-wrap { background: #f4ead2; border: 3px solid var(--ink); border-radius: 12px; margin-top: 10px; padding: 0; }
+.qp-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.qp-box { margin: 0 auto; }
+.qp-ctrls { display: grid; gap: 0; margin-top: 6px; }
+.qp-ctrls::before { content: ''; }
+.qp-ctl { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.qp-name { font-size: 12px; font-weight: 700; color: #5a3a1a; }
+.qp-in { width: 70px; padding: 6px; font-size: 18px; text-align: center; border: 3px solid var(--ink); border-radius: 10px; font-family: var(--font); }
+.qp-in.bad { background: #f3c4bc; } .qp-in.good { background: #bfe6c4; }
+.qp-step { display: flex; gap: 3px; }
+.qp-step > div { display: flex; flex-direction: column; align-items: center; }
+.qp-step span { font-weight: 700; font-size: 16px; }
+.qp-step small { font-size: 10px; color: #7a6a4a; }
+.qp-b { width: 26px; height: 22px; border: 2px solid var(--ink); border-radius: 6px; background: #fff7e2; font-size: 11px; padding: 0; }
+.qp-target { font-size: 18px; color: #7a4a22; }
+.qp-top { margin-top: 8px; font-size: 15px; } .qp-total { font-size: 20px; color: #a8281c; }
+/* ---------- Cusco: Roads and Bridges ---------- */
+.hs-wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-top: 12px; align-items: start; }
+.hs-board { background: #e9dcb8; border: 3px solid var(--ink); border-radius: 12px; padding: 8px; }
+.hs-svg { width: 100%; height: auto; display: block; }
+.hs-isl { cursor: pointer; }
+.hs-isl circle { fill: #fff7e2; stroke: #3a2a1a; stroke-width: 0.06; }
+.hs-isl.sel circle { fill: #ffd65c; }
+.hs-isl.ok circle { fill: #bfe6c4; }
+.hs-isl.over circle { fill: #f3c4bc; }
+.hs-side p { margin: 0 0 8px; font-size: 15px; }
+@media (max-width: 700px) { .hs-wrap { grid-template-columns: 1fr; } }
+.qp-read { font-size: 11px; color: #9a8a6a; }
