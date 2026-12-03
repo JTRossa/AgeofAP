@@ -53,14 +53,26 @@ export const CAST = {
 
 export const OBJECTIVE_START = 'Find the nervous scholar near the Examination Hall (north, across the canal).';
 
-// Opening cinematic: camera flies through the city while a narrator reads the captions.
+// Opening film: still images of real historical artworks (Ken Burns style) with recorded narration.
+// Images are hotlinked from Wikimedia Commons (public domain unless noted). Audio: audio/l1/cine*.mp3
 export const CINEMATIC = [
-  { from: [0, 46, 70], to: [0, 38, 55], look: [0, 0, 0], lookTo: [0, 0, 0], text: 'Somewhere in time, a small, badly maintained time machine is falling out of the sky.', flash: true },
-  { from: [-42, 22, -2], to: [-30, 13, -10], look: [-18, 4, -24], lookTo: [-15, 5, -24], text: 'Hangzhou, around the year 1200. Capital of the Song dynasty, and perhaps the largest city on Earth, with around a million people.' },
-  { from: [-24, 8.5, 5], to: [22, 8.5, 5], look: [-14, 0, -4], lookTo: [30, 0, -4], text: 'In 1127, Jurchen invaders from the north captured the old Song capital, Kaifeng. The Song fled south and rebuilt their empire here, linked by the Grand Canal.' },
-  { from: [0, 5, -5], to: [0, 9, -11], look: [0, 3, -22], lookTo: [0, 4, -22], text: 'The empire is run by scholar-officials. They earn their jobs by passing the civil service exam, after years of studying the Confucian classics.' },
-  { from: [20, 7, 26], to: [5, 10, 12], look: [14, 1, 14], lookTo: [9, 1, 6], text: 'Fast-ripening Champa rice feeds the crowds. Markets buzz, workshops turn out silk and porcelain, and people pay with paper money.' },
-  { from: [0, 26, 36], to: [0, 9, 29], look: [0, 1, 18], lookTo: [0, 1, 18], text: 'And into the middle of all this... you crash-land. Your only companion: Astro, the time machine\'s grumpy navigation astrolabe.', end: true },
+  { type: 'vortex', audio: 'audio/l1/cine0.mp3', text: 'Somewhere in time, a small and very badly maintained time machine is falling out of the sky.' },
+  { type: 'image', audio: 'audio/l1/cine1.mp3', text: 'Hangzhou, around 1200 CE. The capital of the Song dynasty, and perhaps the largest city on Earth, home to around a million people.',
+    imgs: [{ file: 'Scenic_Attractions_of_West_Lake_西湖清趣圖_(11).jpg', kb: 'panRight', credit: 'Scenic Attractions of West Lake (detail), Southern Song dynasty. Freer Gallery of Art. Public domain.' }] },
+  { type: 'image', audio: 'audio/l1/cine2.mp3', text: 'But Hangzhou was not always the capital. That was Kaifeng, in the north, shown here in one of China\'s most famous paintings. In 1127, Jurchen invaders captured it.',
+    imgs: [{ file: 'Along_the_River_During_the_Qingming_Festival_(detail_of_original).jpg', kb: 'panLeft', credit: 'Zhang Zeduan, Along the River During the Qingming Festival (detail), early 1100s. Palace Museum, Beijing. Public domain.' }] },
+  { type: 'image', audio: 'audio/l1/cine3.mp3', text: 'The Song fled south and rebuilt their empire, with Hangzhou as the new capital. Historians call this the Southern Song.',
+    imgs: [{ file: 'China_-_Southern_Song_Dynasty-en.svg', kb: 'zoomIn', contain: true, bg: '#e8e4d8', credit: 'Map: China during the Southern Song dynasty. User:Mozzan, Wikimedia Commons, CC BY-SA 3.0.' }] },
+  { type: 'image', audio: 'audio/l1/cine4.mp3', text: 'The empire was run by scholar-officials. They earned their jobs by passing the civil service exam, after years of studying the Confucian classics.',
+    imgs: [{ file: 'Civilserviceexam1.jpg', kb: 'zoomIn', credit: 'Candidates read the posted exam results. Attributed to Qiu Ying, Ming dynasty (painted later, c. 1540). Public domain.' }] },
+  { type: 'image', audio: 'audio/l1/cine5.mp3', text: 'Fast-ripening Champa rice fed the crowds. Barges and ships carried trade, workshops turned out silk and porcelain, and people paid with paper money.',
+    imgs: [
+      { file: 'Chinese_cargo_ships,_Song_Dynasty.jpg', kb: 'zoomIn', credit: 'Guo Zhongshu, Traveling on the River in Clearing Snow (detail), 10th century. Public domain.' },
+      { file: 'Song_Longquan_Ware_Celadon_Jar.jpg', kb: 'zoomOut', contain: true, credit: 'Longquan celadon jar, Song dynasty. Photo: Gary Lee Todd, CC0.' },
+      { file: 'Hue-tzu_(Song_Dynasty_government_issue),_1023_-_John_E._Sandrock.jpg', kb: 'zoomIn', contain: true, bg: '#2a2016', credit: 'An early Song government banknote (illustration). Public domain.' },
+    ] },
+  { type: 'game', audio: 'audio/l1/cine6.mp3', text: 'And into the middle of all this... you crash-land, with only Astro, the time machine\'s grumpy navigation astrolabe, for company.',
+    from: [0, 26, 36], to: [0, 9, 29], look: [0, 1, 18], lookTo: [0, 1, 18] },
 ];
 
 export const INTRO = [

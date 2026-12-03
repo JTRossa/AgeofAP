@@ -333,3 +333,24 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .show-fb.phone { background: rgba(255,214,92,.15); border: 2px dashed #ffd65c; }
 .show-fb .term { color: #ffd65c; }
 @media (max-width: 600px) { .show-opts { grid-template-columns: 1fr; } .show-title span { font-size: 34px; } .show-q { font-size: 17px; } }
+
+/* ===== Opening film (still images) ===== */
+#cinema.dark { background: #000; }
+#cineStage { position: absolute; inset: 0; overflow: hidden; }
+.cine-img { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; background: #000; overflow: hidden; }
+.cine-img.in { opacity: 1; }
+.cine-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: center; filter: saturate(1.05) contrast(1.03); }
+.cine-img.contain img { object-fit: contain; padding: 12vh 0; }
+.cine-img.failed::after { content: 'Image could not load (check your internet connection)'; position: absolute; top: 45%; left: 0; right: 0; text-align: center; color: #c8b890; font-size: 14px; }
+.cine-img.failed img { display: none; }
+@keyframes kb-zoomIn { from { transform: scale(1.02); } to { transform: scale(1.18); } }
+@keyframes kb-zoomOut { from { transform: scale(1.16); } to { transform: scale(1.0); } }
+@keyframes kb-panLeft { from { transform: scale(1.25) translateX(7%); } to { transform: scale(1.25) translateX(-7%); } }
+@keyframes kb-panRight { from { transform: scale(1.25) translateX(-7%); } to { transform: scale(1.25) translateX(7%); } }
+.cine-vortex { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, #0b1630 0deg 12deg, #1d3a6b 12deg 24deg, #3d2a6b 24deg 36deg); animation: vortex 8s linear infinite, vzoom 7s ease-in forwards; opacity: .9; }
+.cine-vortex::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,214,92,.9) 0, rgba(255,214,92,0) 8%, rgba(0,0,0,0) 30%, #000 70%); }
+@keyframes vortex { to { transform: rotate(360deg); } }
+@keyframes vzoom { from { filter: brightness(.5); } to { filter: brightness(1.3); } }
+#cineCredit { position: absolute; left: 14px; bottom: calc(11vh + 6px); color: rgba(255,244,214,.75); font-size: 11.5px; max-width: 60vw; text-shadow: 0 1px 3px #000; }
+#cineCap { z-index: 2; }
+.cine-btns, #cinema .bar { z-index: 3; }

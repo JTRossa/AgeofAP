@@ -541,6 +541,7 @@ function updateNPCs(dt) {
 }
 
 function updateCamera(dt, t) {
+  if (mode === 'cinema' && cine && cine.shot.type !== 'game') { camera.position.set(0, 30, 50); camera.lookAt(0, 0, 0); return; }
   if (mode === 'cinema' && cine) {
     cine.t += dt;
     const sh = cine.shot, k = ease(Math.min(1, cine.t / Math.max(cine.dur, 5)));
@@ -627,50 +628,91 @@ $('btn-journal').onclick = openJournal;
 $('btn-menu').onclick = openMenu;
 $('btn-sound').onclick = () => { setMuted(!isMuted()); $('btn-sound').textContent = isMuted() ? 'Sound: off' : 'Sound: on'; sfx.click(); };
 
-// ---------- Opening cinematic ----------
+// ---------- Opening film ----------
 let cine = null;
-function speak(text) {
+let cineMuted = false;
+const commons = (file, w = 1600) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${w}`;
+function speakFallback(text) {
   return new Promise(res => {
     const synth = window.speechSynthesis;
     if (!synth || cineMuted) { setTimeout(res, 1500 + text.length * 55); return; }
-    const u = new SpeechSynthesisUtterance(text.replace(/\.\.\./g, ','));
-    const voices = synth.getVoices();
-    const v = voices.find(v => /en-GB/i.test(v.lang) && /male|daniel|george|arthur/i.test(v.name)) || voices.find(v => /en-GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
-    if (v) u.voice = v;
-    u.rate = 0.95; u.pitch = 0.95;
+    const u = new SpeechSynthesisUtterance(text);
+    const v = synth.getVoices().find(v => /^en/i.test(v.lang)); if (v) u.voice = v;
     let done = false; const fin = () => { if (!done) { done = true; res(); } };
-    u.onend = fin; u.onerror = fin;
-    setTimeout(fin, 2500 + text.length * 90);
+    u.onend = fin; u.onerror = fin; setTimeout(fin, 2500 + text.length * 90);
     synth.cancel(); synth.speak(u);
   });
 }
-let cineMuted = false;
+let cineAudio = null;
+function narrate(shot) {
+  // Plays the recorded narration; resolves with its duration once known, and `done` when finished.
+  return new Promise(resolve => {
+    const a = new Audio(shot.audio);
+    cineAudio = a; a.muted = cineMuted;
+    let settled = false;
+    const finish = ok => { if (!settled) { settled = true; resolve(ok); } };
+    a.addEventListener('ended', () => finish(true));
+    a.addEventListener('error', async () => { await speakFallback(shot.text); finish(true); });
+    a.play().catch(async () => { await new Promise(r => setTimeout(r, 1500 + shot.text.length * 60)); finish(true); });
+    setTimeout(() => finish(true), 30000);
+  });
+}
+function showImage(img, dur) {
+  const stage = $('cineStage');
+  const el = document.createElement('div');
+  el.className = 'cine-img' + (img.contain ? ' contain' : '');
+  if (img.bg) el.style.background = img.bg;
+  const im = document.createElement('img');
+  im.src = commons(img.file); im.alt = '';
+  im.onerror = () => { el.classList.add('failed'); };
+  im.style.animation = `kb-${img.kb || 'zoomIn'} ${Math.max(4, dur)}s ease-in-out forwards`;
+  el.appendChild(im);
+  stage.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('in'));
+  [...stage.children].slice(0, -1).forEach(old => { old.classList.remove('in'); setTimeout(() => old.remove(), 1200); });
+  $('cineCredit').textContent = img.credit || '';
+}
 function playCinematic() {
   return new Promise(async resolve => {
     mode = 'cinema';
     $('hud').classList.add('hidden'); $('astro-bubble').classList.add('hidden'); $('talk-btn').classList.add('hidden');
-    const ov = $('cinema'); ov.classList.remove('hidden');
+    const ov = $('cinema'); ov.classList.remove('hidden'); ov.classList.add('dark');
+    $('cineStage').innerHTML = '';
+    // preload images
+    CINEMATIC.forEach(s => (s.imgs || []).forEach(i => { const im = new Image(); im.src = commons(i.file); }));
     let skipped = false;
-    $('cineSkip').onclick = () => { skipped = true; window.speechSynthesis && speechSynthesis.cancel(); };
-    $('cineVoice').textContent = cineMuted ? 'Narrator: off' : 'Narrator: on';
-    $('cineVoice').onclick = () => { cineMuted = !cineMuted; $('cineVoice').textContent = cineMuted ? 'Narrator: off' : 'Narrator: on'; if (cineMuted && window.speechSynthesis) speechSynthesis.cancel(); };
-    for (const shot of CINEMATIC) {
-      if (skipped) break;
-      cine = { shot, t: 0, dur: 1 };
+    $('cineSkip').onclick = () => { skipped = true; if (cineAudio) cineAudio.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); };
+    const vBtn = $('cineVoice');
+    vBtn.textContent = cineMuted ? 'Narrator: off' : 'Narrator: on';
+    vBtn.onclick = () => { cineMuted = !cineMuted; vBtn.textContent = cineMuted ? 'Narrator: off' : 'Narrator: on'; if (cineAudio) cineAudio.muted = cineMuted; };
+    const durations = [6.9, 10.8, 12.6, 8.2, 9.6, 10.7, 9.0];
+    for (let si = 0; si < CINEMATIC.length && !skipped; si++) {
+      const shot = CINEMATIC[si];
+      const dur = (durations[si] || 8) + 0.8;
       $('cineCap').classList.remove('show'); void $('cineCap').offsetWidth;
       $('cineCap').textContent = shot.text; $('cineCap').classList.add('show');
-      if (shot.flash) { const f = $('cineFlash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); sfx.portal(); }
+      $('cineCredit').textContent = '';
+      if (shot.type === 'vortex') { $('cineStage').innerHTML = '<div class="cine-vortex in"></div>'; const f = $('cineFlash'); f.classList.remove('go'); void f.offsetWidth; setTimeout(() => { f.classList.add('go'); sfx.portal(); }, 4500); }
+      else if (shot.type === 'image') {
+        const n = shot.imgs.length;
+        shot.imgs.forEach((img, k) => setTimeout(() => { if (!skipped && cine && cine.si === si) showImage(img, dur / n + 1.5); }, k * (dur / n) * 1000));
+      } else if (shot.type === 'game') {
+        ov.classList.remove('dark'); [...$('cineStage').children].forEach(c => c.classList.remove('in'));
+        const f = $('cineFlash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+      }
+      cine = { shot, si, t: 0, dur };
       const t0 = performance.now();
-      const minDur = 4200;
       await Promise.race([
-        Promise.all([speak(shot.text), new Promise(r => setTimeout(r, minDur))]),
+        Promise.all([narrate(shot), new Promise(r => setTimeout(r, dur * 1000))]),
         new Promise(r => { const iv = setInterval(() => { if (skipped) { clearInterval(iv); r(); } }, 100); }),
       ]);
-      cine.dur = Math.max(1, (performance.now() - t0) / 1000);
+      cine.dur = (performance.now() - t0) / 1000;
     }
+    if (cineAudio) cineAudio.pause();
     if (window.speechSynthesis) speechSynthesis.cancel();
     cine = null;
-    ov.classList.add('hidden');
+    ov.classList.add('hidden'); ov.classList.remove('dark');
+    $('cineStage').innerHTML = '';
     $('hud').classList.remove('hidden');
     if (player) camera.position.set(player.position.x, 9, player.position.z + 11);
     resolve();
