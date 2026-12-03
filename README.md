@@ -4,7 +4,23 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Level 1, cities 1 to 3
+## Current build: Level 1 complete (all six cities)
+
+### Constantinople (1203 CE, Topic 1.6 Europe)
+- **Hagia Sophia Mosaic:** sliding-tile restorations (3 stages, fewest moves found by search)
+- **The Manor Fields:** sudoku-style crop rotation grids explained by a crusader knight (3 stages, single solution)
+- Finale with Doge Enrico Dandolo on the eve of the 1204 sack
+
+### Timbuktu (c. 1330 CE, Topic 1.5 Africa)
+- **Salt for Gold:** caravan routes across the Sahara with limited water (3 maps, fewest days found by search)
+- **Mud Cloth:** bogolan nonograms (3 patterns, single solution)
+
+### Cusco (c. 1450 CE, Topic 1.4 The Americas)
+- **The Quipu Code:** read, tie and repair knotted-cord records (3 stages)
+- **Roads and Bridges:** link the Inca way stations (Hashiwokakero, 3 stages, single solution)
+- Plus a time-lost Mexica merchant for the Inca vs Mexica comparison
+
+All puzzle generators and checkers are in `tools/`.
 
 ### Angkor (c. 1200 CE, Topic 1.3 South and Southeast Asia)
 - Opening film with photos of Angkor Wat, the Bayon reliefs and the West Baray, narration and pinpeat-style music

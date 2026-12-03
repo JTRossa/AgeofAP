@@ -10,6 +10,7 @@ import { initPuzzles2 } from './puzzles2.js';
 import { initPuzzles3 } from './puzzles3.js';
 import { initPuzzles4 } from './puzzles4.js';
 import { initPuzzles5 } from './puzzles5.js';
+import { initPuzzles6 } from './puzzles6.js';
 
 // ---------- City selection ----------
 export const CITIES = [
@@ -344,6 +345,7 @@ initPuzzles2({ openModal, closeModal, rich });
 initPuzzles3({ openModal, closeModal, rich });
 initPuzzles4({ openModal, closeModal, rich });
 initPuzzles5({ openModal, closeModal, rich });
+initPuzzles6({ openModal, closeModal, rich });
 
 // ---------- Exam Hall mystery: clues in the world + casebook ----------
 let collecting = false;

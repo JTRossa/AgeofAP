@@ -32,7 +32,7 @@ const CITIES = [
   { id: 'angkor', name: 'Angkor', lon: 103.9, lat: 13.4, place: 'Khmer Empire · c. 1200', topic: 'Topic 1.3 · South and Southeast Asia', blurb: 'Temple-cities, Hindu and Buddhist kingdoms, and the sea-trade states of Srivijaya and Majapahit.', built: true },
   { id: 'cusco', name: 'Cusco', lon: -72.0, lat: -13.5, place: 'Inca and Mexica · c. 1450', topic: 'Topic 1.4 · The Americas', blurb: 'The Inca road network and mit\'a labor, the Mexica tribute empire, and Cahokia.', built: true },
   { id: 'timbuktu', name: 'Timbuktu', lon: -3.0, lat: 16.8, place: 'Mali Empire · c. 1330', topic: 'Topic 1.5 · Africa', blurb: 'Mansa Musa\'s gold, trans-Saharan trade, Great Zimbabwe and Christian Ethiopia.', built: true },
-  { id: 'constantinople', name: 'Constantinople', lon: 29.0, lat: 41.0, place: 'Byzantium and Europe · 1204', topic: 'Topic 1.6 · Europe', blurb: 'Feudalism, the Catholic Church, the Byzantine Empire, and the Fourth Crusade.', built: false },
+  { id: 'constantinople', name: 'Constantinople', lon: 29.0, lat: 41.0, place: 'Byzantium and Europe · 1203', topic: 'Topic 1.6 · Europe', blurb: 'Feudalism, the Catholic Church, the Byzantine Empire, and the Fourth Crusade.', built: true },
 ];
 const ERA_LABELS = [
   ['Song China', 108, 37], ['Dar al-Islam', 40, 25], ['Delhi Sultanate', 78, 25], ['Khmer Empire', 99, 20], ['Mali', -8, 11],
@@ -269,7 +269,8 @@ function showMapHUD() {
   $('map-hud').classList.remove('hidden');
   levelStrip();
   const next = CITIES[unlockedIndex()];
-  $('map-hint').innerHTML = `Drag to move · scroll to zoom · click a glowing pin or a landmark. Next stop: <b>${next.name}</b>`;
+  const allDone = CITIES.every(c => statusOf(c.id) === 'done');
+  $('map-hint').innerHTML = allDone ? 'Level 1 complete! Revisit any city, or click a landmark. Level 2 is coming soon.' : `Drag to move · scroll to zoom · click a glowing pin or a landmark. Next stop: <b>${next.name}</b>`;
   playMusic('audio/music/theme.mp3', { volume: 0.14 });
   const [x, z] = toXZ(next.lon, next.lat); view.tx = x; view.tz = z + 6; view.tdist = 70;
 }
@@ -385,7 +386,17 @@ $('mm-menu').onclick = () => {
 };
 
 // direct entry from a city ("Back to map")
-if (new URLSearchParams(location.search).get('map') === '1' && hasProfile) { showMapHUD(); const done = new URLSearchParams(location.search).get('done'); if (done) { const c = CITIES.find(x => x.id === done); const nxt = CITIES[unlockedIndex()]; if (c && nxt && nxt.id !== done) setTimeout(() => toast(`${c.name} complete! <b>${nxt.name}</b> is now unlocked.`, 4500), 900); } }
+if (new URLSearchParams(location.search).get('map') === '1' && hasProfile) { showMapHUD(); const done = new URLSearchParams(location.search).get('done'); if (done) { const c = CITIES.find(x => x.id === done); const nxt = CITIES[unlockedIndex()]; if (CITIES.every(x => statusOf(x.id) === 'done')) setTimeout(levelDoneCard, 900); else if (c && nxt && nxt.id !== done) setTimeout(() => toast(`${c.name} complete! <b>${nxt.name}</b> is now unlocked.`, 4500), 900); } }
+function levelDoneCard() {
+  const stars = CITIES.reduce((a, c) => a + starsOf(c.id), 0), max = CITIES.length * 12;
+  sfx.quest();
+  openModal(`<div class="level-card"><div class="lc-num">LEVEL 1 COMPLETE</div><h2>The Global Tapestry</h2><p class="lc-years">c. 1200 to 1450</p>
+    <p>You visited all six cities: Hangzhou, Baghdad, Angkor, Cusco, Timbuktu and Constantinople. <b>${stars} of ${max} stars</b> earned.</p>
+    <p>You saw states grow strong in every region, often through trade, religion and new ways of governing. Next, the networks that connected them all.</p>
+    <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> Six cities, six currencies, and you only broke a little bit of history. Level 2, Networks of Exchange, is still being built. Revisit any city to improve your stars.</div></div>
+    <div class="modal-actions"><button class="big" id="ldOk">Back to the map ▸</button></div></div>`);
+  $('ldOk').onclick = () => { sfx.click(); closeModal(); };
+}
 
 // ---------- Loop ----------
 const clock = new THREE.Clock();
