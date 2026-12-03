@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { isBlocked } from './world.js';
-import { makeFigure, animateFigure, makeLabel, makeAstro, portraitOf } from './characters.js';
+import { makeFigure, animateFigure, makeLabel, makeAstro, portraitOf, dress, normalizeLook } from './characters.js';
+import { openWardrobe } from './creator.js';
 import { sfx, babble, playMusic, stopMusic, duckMusic, isSfxOn, isMusicOn, setSfx, setMusic, unlock } from './audio.js';
 import { initMinigames, inventionCard } from './minigames.js';
 import { initPuzzles, openCasebook } from './puzzles.js';
@@ -32,8 +33,6 @@ const saveKeyOf = id => id === 'hangzhou' ? 'ageofap.save.v1' : 'ageofap.save.' 
 const loadProfile = () => { try { return JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch (e) { return null; } };
 const saveProfile = () => { try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: state.name, look: state.look })); } catch (e) {} };
 const GFX_KEY = 'ageofap.lowgfx';
-const SHIRTS = [0x2e6fb5, 0xa8281c, 0x2f8a4a, 0x7a3a8a, 0xe67e22, 0x1b1b1b, 0xf1c40f, 0x16a2b8];
-const HATS = [['traveller', 'Explorer hat'], ['spiky', 'Spiky hair'], ['bun', 'Hair bun'], ['hood', 'Hood'], ['none', 'Bald and bold']];
 
 // ---------- State ----------
 function freshState() {
@@ -89,7 +88,7 @@ const portraits = {};
 
 function spawnPlayer() {
   if (player) scene.remove(player);
-  player = makeFigure({ shirt: state.look.shirt, pants: 0x3a3a44, hat: state.look.hat, hatColor: state.look.hatColor, face: 'smile', belt: 0x6b4423 });
+  player = makeFigure(dress(state.look, (C.WARDROBE || []).find(o => o.id === state.outfit) || null));
   player.position.set(state.pos.x, 0, state.pos.z);
   playerLabel = makeLabel(state.name, { bg: 'rgba(46,111,181,0.9)' });
   playerLabel.position.y = 2.05; player.add(playerLabel);
@@ -263,7 +262,7 @@ async function giveReward(n, why = '') {
   save();
 }
 
-function openModal(html) { $('modal-card').innerHTML = html; $('modal').classList.remove('hidden'); }
+function openModal(html) { $('modal-card').innerHTML = html; $('modal-card').classList.remove('wide'); $('modal').classList.remove('hidden'); }
 function closeModal() { $('modal').classList.add('hidden'); }
 
 async function match(cfg) {
@@ -717,6 +716,7 @@ function openMenu() {
     <textarea class="savecode" readonly id="codeOut">${encodeSave()}</textarea>
     <div class="modal-actions" style="justify-content:space-between">
       <button class="big secondary" id="mCopy">Copy code</button>
+      <button class="big secondary" id="mWard">👘 Wardrobe</button>
       <button class="big secondary" id="mCine">Replay intro film</button>
       <button class="big secondary" id="mMap">◂ Back to map</button>
       <button class="big secondary" id="mRestart">Restart city</button>
@@ -724,6 +724,7 @@ function openMenu() {
     </div>`);
   $('mCopy').onclick = async () => { const t = $('codeOut'); t.select(); try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } toast('Save code copied'); };
   $('mCine').onclick = async () => { closeModal(); await playCinematic(); mode = 'play'; };
+  { const w = $('mWard'); if (!C.WARDROBE) w.remove(); else w.onclick = async () => { await wardrobe(false); mode = 'play'; }; }
   $('mRestart').onclick = () => { if (confirm(`Start ${LEVEL.cityName} again? Your progress in this city on this device will be reset.`)) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
   $('mClose').onclick = () => { closeModal(); mode = 'play'; };
   $('mMap').onclick = () => { save(); location.href = location.pathname + '?map=1'; };
@@ -828,42 +829,11 @@ function playCinematic() {
 }
 const ease = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 
-function creator() {
-  return new Promise(resolve => {
-    const look = { ...state.look };
-    let name = '';
-    const render = () => {
-      const fig = makeFigure({ shirt: look.shirt, pants: 0x3a3a44, hat: look.hat, hatColor: look.hatColor, face: 'smile', belt: 0x6b4423 });
-      $('cPrev').src = portraitOf(fig, '#cfe3f2');
-    };
-    openModal(`<h2>Create your time traveller</h2>
-      <div class="creator"><img id="cPrev" alt="Your traveller">
-      <div>
-        <label for="cName">Name</label><input type="text" id="cName" maxlength="16" placeholder="Your traveller's name">
-        <label>Outfit</label><div class="swatches" id="cShirt"></div>
-        <label>Head</label><div class="swatches" id="cHat"></div>
-        <p id="cErr" style="color:var(--bad);font-size:14px;margin:8px 0 0" class="hidden">Give your traveller a name first.</p>
-      </div></div>
-      <div class="modal-actions"><button class="big" id="cGo">Start the adventure</button></div>`);
-    SHIRTS.forEach(c => {
-      const s = document.createElement('div'); s.className = 'sw' + (c === look.shirt ? ' sel' : ''); s.style.background = '#' + c.toString(16).padStart(6, '0');
-      s.onclick = () => { look.shirt = c; document.querySelectorAll('#cShirt .sw').forEach(x => x.classList.remove('sel')); s.classList.add('sel'); sfx.click(); render(); };
-      $('cShirt').appendChild(s);
-    });
-    HATS.forEach(([h, label]) => {
-      const b = document.createElement('button'); b.className = 'opt' + (h === look.hat ? ' sel' : ''); b.textContent = label;
-      b.onclick = () => { look.hat = h; look.hatColor = h === 'traveller' ? 0x6b4423 : h === 'hood' ? 0x5a3a1a : 0x2b1a10; document.querySelectorAll('#cHat .opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sfx.click(); render(); };
-      $('cHat').appendChild(b);
-    });
-    $('cName').oninput = e => { name = e.target.value.trim(); $('cErr').classList.add('hidden'); };
-    $('cGo').onclick = () => {
-      if (!name) { $('cErr').classList.remove('hidden'); $('cName').focus(); return; }
-      state.name = name; state.look = look; closeModal(); resolve();
-    };
-    render();
-  });
+async function wardrobe(introMode = false) {
+  if (!C.WARDROBE || !C.WARDROBE.length) return;
+  const id = await openWardrobe({ openModal, closeModal, look: state.look, wardrobe: C.WARDROBE, current: state.outfit || (introMode ? C.WARDROBE[0].id : 'traveller'), city: LEVEL.cityName, intro: introMode });
+  if (id) { state.outfit = id; const p = player.position.clone(), r = player.rotation.y; spawnPlayer(); player.position.copy(p); player.rotation.y = r; save(); }
 }
-
 
 async function intro() {
   for (let i = 0; i < INTRO.length; i++) {
@@ -892,7 +862,8 @@ async function startPlay(first = false) {
   if (state.flags.mysteryStarted && !state.flags.mysteryDone) spawnClues();
   updateHUD();
   camera.position.set(player.position.x, 12, player.position.z + 14);
-  if (first) { await playCinematic(); await intro(); }
+  if (first) { await playCinematic(); await intro(); await wardrobe(true); }
+  else if (C.WARDROBE && !state.outfit) await wardrobe(true);
   playMusic(MUSIC.walk, { volume: 0.3, fade: 2500 });
   mode = 'play';
   save();
@@ -930,7 +901,7 @@ $('title').classList.add('hidden');
   else {
     const go = () => {
       unlock(); closeModal();
-      if (existing && existing.started) { state = existing; startPlay(); return; }
+      if (existing && existing.started) { state = existing; state.look = prof.look; state.name = prof.name; startPlay(); return; }
       state = freshState(); state.name = prof.name; state.look = prof.look;
       try {
         const carry = JSON.parse(localStorage.getItem('ageofap.carry'));

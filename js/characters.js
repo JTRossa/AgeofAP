@@ -11,11 +11,11 @@ export function mat(color, opts = {}) {
   return matCache.get(key);
 }
 
-function faceTexture(kind = 'smile') {
+function faceTexture(kind = 'smile', skin = SKIN, lashes = false) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = '#f2c230';
+  g.fillStyle = '#' + skin.toString(16).padStart(6, '0');
   g.fillRect(0, 0, 512, 128);
   g.fillStyle = '#1b1b1b';
   // eyes
@@ -25,6 +25,12 @@ function faceTexture(kind = 'smile') {
   g.beginPath(); g.arc(234, 48, 3, 0, Math.PI * 2); g.fill();
   g.beginPath(); g.arc(282, 48, 3, 0, Math.PI * 2); g.fill();
   g.strokeStyle = '#1b1b1b'; g.lineWidth = 6; g.lineCap = 'round';
+  if (lashes) {
+    g.lineWidth = 4; g.beginPath();
+    for (const ex of [232, 280]) { g.moveTo(ex - 8, 42); g.lineTo(ex - 15, 33); g.moveTo(ex + 8, 42); g.lineTo(ex + 15, 33); }
+    g.stroke(); g.lineWidth = 6;
+    g.fillStyle = 'rgba(214,90,100,0.35)'; g.beginPath(); g.arc(210, 74, 11, 0, Math.PI * 2); g.arc(302, 74, 11, 0, Math.PI * 2); g.fill();
+  }
   g.beginPath();
   if (kind === 'worried') {
     g.moveTo(236, 92); g.quadraticCurveTo(256, 80, 276, 92);
@@ -79,7 +85,8 @@ const G = {
  *         hatColor, belt, robe:boolean }
  */
 export function makeFigure(opts = {}) {
-  const o = Object.assign({ shirt: 0x2e6fb5, pants: 0x333a44, face: 'smile', hat: 'none', hatColor: 0x222222, robe: false, belt: null }, opts);
+  const o = Object.assign({ shirt: 0x2e6fb5, pants: 0x333a44, face: 'smile', hat: 'none', hatColor: 0x222222, robe: false, belt: null, skin: SKIN, hair: null, hairColor: 0x2b1a10, lashes: false }, opts);
+  const SK = o.skin;
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
@@ -108,18 +115,19 @@ export function makeFigure(opts = {}) {
   const armR = new THREE.Group(); armR.position.set(0.3, 1.02, 0); armR.rotation.z = -0.12;
   for (const a of [armL, armR]) {
     const am = new THREE.Mesh(G.arm, mat(o.shirt)); am.position.y = -0.17; a.add(am);
-    const hd = new THREE.Mesh(G.hand, mat(SKIN)); hd.position.y = -0.4; a.add(hd);
+    const hd = new THREE.Mesh(G.hand, mat(SK)); hd.position.y = -0.4; a.add(hd);
   }
   body.add(armL, armR);
 
-  const neck = new THREE.Mesh(G.neck, mat(SKIN)); neck.position.y = 1.11; body.add(neck);
+  const neck = new THREE.Mesh(G.neck, mat(SK)); neck.position.y = 1.11; body.add(neck);
   const headGroup = new THREE.Group(); headGroup.position.y = 1.29;
-  const faceMat = new THREE.MeshStandardMaterial({ map: faceTexture(o.face), roughness: 0.4 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: faceTexture(o.face, SK, o.lashes), roughness: 0.4 });
   const head = new THREE.Mesh(G.head, faceMat);
-  const capTop = new THREE.Mesh(new THREE.CircleGeometry(0.17, 24), mat(SKIN));
+  const capTop = new THREE.Mesh(new THREE.CircleGeometry(0.17, 24), mat(SK));
   capTop.rotation.x = -Math.PI / 2; capTop.position.y = 0.15;
   const capBot = capTop.clone(); capBot.rotation.x = Math.PI / 2; capBot.position.y = -0.15;
   headGroup.add(head, capTop, capBot);
+  addHair(headGroup, o);
   addHat(headGroup, o);
   body.add(headGroup);
 
@@ -128,10 +136,48 @@ export function makeFigure(opts = {}) {
   return root;
 }
 
+// Hair, drawn under any hat. Styles: short, long, ponytail, braids, bun, spiky, bald
+function addHair(h, o) {
+  if (!o.hair || o.hair === 'bald') return;
+  const c = mat(o.hairColor);
+  const hatted = o.hat && o.hat !== 'none';
+  if (!hatted) {
+    if (o.hair === 'spiky') {
+      const hair = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.185, 0.1, 20), c); hair.position.y = 0.17; h.add(hair);
+      for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 6), c); s.position.set(-0.12 + i * 0.06, 0.26, -0.02); s.rotation.z = (i - 2) * 0.2; h.add(s); }
+      return;
+    }
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.185, 0.11, 20), c); cap.position.y = 0.175; h.add(cap);
+    const fringe = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.07, 0.05), c); fringe.position.set(0.03, 0.13, 0.16); fringe.rotation.z = -0.15; h.add(fringe);
+    if (o.hair === 'bun') { const bun = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), c); bun.position.y = 0.29; h.add(bun); }
+  }
+  if (o.hair === 'long') {
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.5, 0.08), c); back.position.set(0, -0.06, -0.15); h.add(back);
+    for (const x of [-0.17, 0.17]) { const side = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.16), c); side.position.set(x, 0.02, -0.04); h.add(side); }
+  } else if (o.hair === 'ponytail') {
+    const tie = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), c); tie.position.set(0, 0.15, -0.2); h.add(tie);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.36, 0.08), c); tail.position.set(0, -0.06, -0.24); tail.rotation.x = 0.2; h.add(tail);
+  } else if (o.hair === 'braids') {
+    for (const x of [-0.19, 0.19]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.5, 0.07), c); b.position.set(x, -0.14, -0.02); h.add(b); const t = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), c); t.position.set(x, -0.4, -0.02); h.add(t); }
+  }
+}
+
 function addHat(h, o) {
   const c = mat(o.hatColor);
   if (o.hat === 'none') {
-    const s = new THREE.Mesh(G.stud, mat(SKIN)); s.position.y = 0.18; h.add(s);
+    if (!o.hair || o.hair === 'bald') { const s = new THREE.Mesh(G.stud, mat(o.skin)); s.position.y = 0.18; h.add(s); }
+  } else if (o.hat === 'crown') {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.08, 20), c); band.position.y = 0.17; h.add(band);
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 12), c); sp.position.y = 0.41; h.add(sp);
+    for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.11 - i * 0.03, 0.015, 6, 16), c); r.rotation.x = Math.PI / 2; r.position.y = 0.26 + i * 0.09; h.add(r); }
+  } else if (o.hat === 'veil') {
+    const hood = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), c); hood.position.y = 0.05; h.add(hood);
+    const drape = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.5, 0.05), c); drape.position.set(0, -0.1, -0.2); h.add(drape);
+  } else if (o.hat === 'cap') {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.12, 20), c); cap.position.y = 0.19; h.add(cap);
+  } else if (o.hat === 'headwrap') {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.185, 0.24, 20), c); t.position.y = 0.24; h.add(t);
+    const k = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), c); k.position.set(0.06, 0.38, 0.06); h.add(k);
   } else if (o.hat === 'scholar') {
     const cap = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.36), c); cap.position.y = 0.2; h.add(cap);
     const flap = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.04), c); flap.position.set(0, 0.12, -0.19); flap.rotation.x = 0.3; h.add(flap);
@@ -241,7 +287,7 @@ export function makeAstro() {
 
 // Render a portrait image of a figure (data URL) for dialogue boxes
 let portraitRenderer = null;
-export function portraitOf(fig, bg = '#e9d6a8') {
+export function portraitOf(fig, bg = '#e9d6a8', full = false) {
   try {
     if (!portraitRenderer) {
       portraitRenderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
@@ -256,10 +302,34 @@ export function portraitOf(fig, bg = '#e9d6a8') {
     clone.position.set(0, 0, 0); clone.rotation.set(0, 0.25, 0);
     scene.add(clone);
     const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
-    cam.position.set(0.25, 1.25, 1.9); cam.lookAt(0, 1.12, 0);
+    if (full) { cam.position.set(0.5, 1.0, 3.6); cam.lookAt(0, 0.78, 0); } else { cam.position.set(0.25, 1.25, 1.9); cam.lookAt(0, 1.12, 0); }
     portraitRenderer.render(scene, cam);
     return portraitRenderer.domElement.toDataURL('image/png');
   } catch (e) {
     return '';
   }
+}
+
+// ---------- Traveller look and period outfits ----------
+export const SKINS = [0xf2c230, 0xf6d7b8, 0xe8b98f, 0xc68a5e, 0x8d5a3b, 0x5e3a24];
+export const HAIR_STYLES = [['short', 'Short'], ['long', 'Long'], ['ponytail', 'Ponytail'], ['braids', 'Braids'], ['bun', 'Bun'], ['spiky', 'Spiky'], ['bald', 'Bald']];
+export const HAIR_COLORS = [0x1b1410, 0x3b2414, 0x6b4423, 0xa8742a, 0xd9b45a, 0x8a2a1a];
+export const COATS = [0x2e6fb5, 0xa8281c, 0x2f8a4a, 0x7a3a8a, 0xe67e22, 0x1b1b1b, 0xf1c40f, 0x16a2b8];
+export const TRAVELLER = { id: 'traveller', name: 'Traveller\'s coat', note: 'Your own clothes from the future. Everyone will stare.' };
+// Accepts old (v1) looks too: { shirt, hat, hatColor }
+export function normalizeLook(l = {}) {
+  if (l.v === 2) return l;
+  const hair = l.hat === 'spiky' ? 'spiky' : l.hat === 'bun' ? 'bun' : l.hat === 'none' ? 'bald' : 'short';
+  return { v: 2, body: 'boy', skin: SKINS[0], hair, hairColor: 0x2b1a10, coat: l.shirt || COATS[0], lower: 'trousers', hat: l.hat === 'traveller' ? 'traveller' : l.hat === 'hood' ? 'hood' : 'none' };
+}
+// Build makeFigure options from the traveller's look and an outfit ({ boy:{}, girl:{} } or null for the traveller's coat)
+export function dress(look, outfit = null) {
+  const L = normalizeLook(look);
+  const base = { skin: L.skin, hair: L.hair, hairColor: L.hairColor, face: 'smile', lashes: L.body === 'girl' };
+  if (!outfit || outfit.id === 'traveller') {
+    return { ...base, shirt: L.coat, pants: 0x3a3a44, belt: 0x6b4423, robe: L.lower === 'skirt', hat: L.hat, hatColor: L.hat === 'hood' ? 0x5a3a1a : 0x6b4423 };
+  }
+  const o = outfit[L.body] || outfit.boy;
+  const sk = v => v === 'skin' ? L.skin : v;
+  return { ...base, shirt: sk(o.shirt), pants: sk(o.pants), belt: o.belt || null, robe: !!o.robe, hat: o.hat || 'none', hatColor: o.hatColor || 0x222222, hair: o.hair || base.hair };
 }

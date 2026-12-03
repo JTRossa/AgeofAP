@@ -14,6 +14,13 @@ export const START_HINT = 'The <b>!</b> marks your mission. A Brahmin priest is 
 export const GAMES = { mirrors: p => equinoxMirrors(p), churn: p => churnOcean(p), quiz1: () => quizShow(QUIZ1), final: () => quizShow(QUIZ_FINAL) };
 export const GAME_NAMES = { mirrors: 'Equinox Sunrise', churn: 'Churning the Ocean of Milk', quiz1: 'Time Trivia: Angkor Round 1', final: 'Time Trivia: Angkor Grand Final' };
 
+export const WARDROBE = [
+  { id: 'court', name: 'Court attendant', note: 'A silk sampot (wrapped cloth) and a gold crown, like the figures carved on the temple walls.', boy: { shirt: 'skin', pants: 0xa8281c, belt: 0xd4a017, hat: 'crown', hatColor: 0xd4a017 }, girl: { shirt: 0xd4a017, pants: 0xa8281c, robe: true, belt: 0xd4a017, hat: 'crown', hatColor: 0xd4a017 } },
+  { id: 'trader', name: 'Market trader', note: 'A cotton sampot and a krama scarf. Here, women run the markets.', boy: { shirt: 'skin', pants: 0x2c3e50, belt: 0xa8281c, hat: 'headwrap', hatColor: 0xc0392b }, girl: { shirt: 0x8e44ad, pants: 0x3a2a5a, robe: true, belt: 0xf1c40f, hat: 'none', hair: 'bun' } },
+  { id: 'farmer', name: 'Rice farmer', note: 'Light clothes and a straw hat for the paddies by the baray.', boy: { shirt: 'skin', pants: 0x5a4a3a, belt: 0x3a2a1a, hat: 'conical', hatColor: 0xc9a35a }, girl: { shirt: 0x6a7a5a, pants: 0x4a3a2a, robe: true, belt: 0x3a2a1a, hat: 'conical', hatColor: 0xc9a35a } },
+  { id: 'novice', name: 'Buddhist novice', note: 'A shaved head and simple robes: saffron for monks, white for nuns.', boy: { shirt: 0xe67e22, pants: 0xe67e22, robe: true, hat: 'none', hair: 'bald' }, girl: { shirt: 0xf5f0e0, pants: 0xf5f0e0, robe: true, hat: 'none', hair: 'bald' } },
+];
+
 export const LEVEL = {
   id: 'L1-angkor',
   title: 'Level 1 · The Global Tapestry',

@@ -14,6 +14,12 @@ export const START_HINT = 'See the <b>!</b> over someone\'s head? That means a m
 export const GAMES = { canal: p => canalNetwork(p), quiz1: () => quizShow(QUIZ1), final: () => quizShow(QUIZ_FINAL) };
 export const GAME_NAMES = { canal: 'Grand Canal network', quiz1: 'Time Trivia: Round 1', final: 'Time Trivia: Grand Final', mystery: 'Exam Hall mystery' };
 
+export const WARDROBE = [
+  { id: 'scholar', name: 'Scholar family', note: 'Long silk robes. Boys wear the scholar\'s cap; girls of scholar families pin their hair up.', boy: { shirt: 0x3d5a80, pants: 0x2a3a50, robe: true, belt: 0x1b1b1b, hat: 'scholar', hatColor: 0x1b1b1b }, girl: { shirt: 0xc77d9a, pants: 0x7a3a5a, robe: true, belt: 0xf5f0e0, hat: 'none', hair: 'bun' } },
+  { id: 'merchant', name: 'Merchant', note: 'Practical robes for a busy trader on the Grand Canal.', boy: { shirt: 0x8a5a2b, pants: 0x4a3020, robe: true, belt: 0x1b1b1b, hat: 'cap', hatColor: 0x1b1b1b }, girl: { shirt: 0x3a8a6a, pants: 0x2a4a3a, robe: true, belt: 0xc8973a, hat: 'none', hair: 'bun' } },
+  { id: 'farmer', name: 'Rice farmer', note: 'Hemp clothes and a straw hat. Most people in Song China were farmers.', boy: { shirt: 0xc9b98a, pants: 0x6b5a3a, belt: 0x5a3a1a, hat: 'conical', hatColor: 0xc9a35a }, girl: { shirt: 0x9ab0a0, pants: 0x5a6a5a, belt: 0x5a3a1a, hat: 'conical', hatColor: 0xc9a35a } },
+];
+
 export const LEVEL = {
   id: 'L1-hangzhou',
   title: 'Level 1 · The Global Tapestry',

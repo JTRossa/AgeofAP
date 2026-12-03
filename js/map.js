@@ -1,6 +1,7 @@
 // The world map hub: title screen, game intro, level card, and the city picker for each era.
 import * as THREE from 'three';
-import { makeFigure, makeLabel, makeAstro, portraitOf, mat } from './characters.js';
+import { makeFigure, makeLabel, makeAstro, portraitOf, mat, dress } from './characters.js';
+import { openCreator } from './creator.js';
 import { studTexture } from './world.js';
 import { sfx, playMusic, stopMusic, isSfxOn, isMusicOn, setSfx, setMusic, unlock } from './audio.js';
 
@@ -191,7 +192,7 @@ const astro = makeAstro(); astro.scale.setScalar(3); scene.add(astro);
 function placeHero() {
   if (hero) scene.remove(hero);
   const p = loadJSON(PROFILE_KEY);
-  hero = makeFigure({ shirt: p ? p.look.shirt : 0x2e6fb5, pants: 0x3a3a44, hat: p ? p.look.hat : 'traveller', hatColor: p ? p.look.hatColor : 0x6b4423, face: 'smile', belt: 0x6b4423 });
+  hero = makeFigure(dress(p ? p.look : {}));
   hero.scale.setScalar(2.4);
   const c = CITIES[unlockedIndex()]; const [x, z] = toXZ(c.lon, c.lat);
   hero.position.set(x + 2.5, 0.6, z + 1.5); hero.rotation.y = -0.4; scene.add(hero);
@@ -274,25 +275,11 @@ function showMapHUD() {
 }
 
 // ---------- Creator (character) ----------
-const SHIRTS = [0x2e6fb5, 0xa8281c, 0x2f8a4a, 0x7a3a8a, 0xe67e22, 0x1b1b1b, 0xf1c40f, 0x16a2b8];
-const HATS = [['traveller', 'Explorer hat'], ['spiky', 'Spiky hair'], ['bun', 'Hair bun'], ['hood', 'Hood'], ['none', 'Bald and bold']];
-function creator() {
-  return new Promise(resolve => {
-    const look = { shirt: 0x2e6fb5, hat: 'traveller', hatColor: 0x6b4423 };
-    let name = '';
-    const render = () => { const fig = makeFigure({ shirt: look.shirt, pants: 0x3a3a44, hat: look.hat, hatColor: look.hatColor, face: 'smile', belt: 0x6b4423 }); $('cPrev').src = portraitOf(fig, '#cfe3f2'); };
-    openModal(`<h2>Create your time traveller</h2>
-      <div class="creator"><img id="cPrev" alt="Your traveller"><div>
-        <label for="cName">Name</label><input type="text" id="cName" maxlength="16" placeholder="Your traveller's name">
-        <label>Outfit</label><div class="swatches" id="cShirt"></div><label>Head</label><div class="swatches" id="cHat"></div>
-        <p id="cErr" style="color:var(--bad);font-size:14px;margin:8px 0 0" class="hidden">Give your traveller a name first.</p></div></div>
-      <div class="modal-actions"><button class="big" id="cGo">Start the adventure</button></div>`);
-    SHIRTS.forEach(c => { const s = document.createElement('div'); s.className = 'sw' + (c === look.shirt ? ' sel' : ''); s.style.background = '#' + c.toString(16).padStart(6, '0'); s.onclick = () => { look.shirt = c; document.querySelectorAll('#cShirt .sw').forEach(x => x.classList.remove('sel')); s.classList.add('sel'); sfx.click(); render(); }; $('cShirt').appendChild(s); });
-    HATS.forEach(([h, label]) => { const b = document.createElement('button'); b.className = 'opt' + (h === look.hat ? ' sel' : ''); b.textContent = label; b.onclick = () => { look.hat = h; look.hatColor = h === 'traveller' ? 0x6b4423 : h === 'hood' ? 0x5a3a1a : 0x2b1a10; document.querySelectorAll('#cHat .opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sfx.click(); render(); }; $('cHat').appendChild(b); });
-    $('cName').oninput = e => { name = e.target.value.trim(); $('cErr').classList.add('hidden'); };
-    $('cGo').onclick = () => { if (!name) { $('cErr').classList.remove('hidden'); $('cName').focus(); return; } localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, look })); closeModal(); resolve(); };
-    render();
-  });
+async function creator(editing = false) {
+  const p = loadJSON(PROFILE_KEY);
+  const r = await openCreator({ openModal, closeModal, editing, name: editing && p ? p.name : '', look: editing && p ? p.look : null });
+  if (r) localStorage.setItem(PROFILE_KEY, JSON.stringify(r));
+  return r;
 }
 
 // ---------- Game intro film (map flyover) ----------
@@ -389,9 +376,10 @@ $('mm-menu').onclick = () => {
   for (const c of CITIES) { const v = loadJSON(saveKeyOf(c.id)); if (v) all.saves[c.id] = v; }
   const code = 'AOAP2-' + btoa(unescape(encodeURIComponent(JSON.stringify(all))));
   openModal(`<h2>Menu</h2><p><b>Your save code.</b> Copy it to continue on another device.</p><textarea class="savecode" readonly id="codeOut">${code}</textarea>
-    <div class="modal-actions" style="justify-content:space-between"><button class="big secondary" id="mCopy">Copy code</button><button class="big secondary" id="mFilm">Replay game intro</button><button class="big secondary" id="mTitle">Title screen</button><button class="big" id="mClose">Back to map</button></div>`);
+    <div class="modal-actions" style="justify-content:space-between"><button class="big secondary" id="mCopy">Copy code</button><button class="big secondary" id="mEdit">Edit traveller</button><button class="big secondary" id="mFilm">Replay game intro</button><button class="big secondary" id="mTitle">Title screen</button><button class="big" id="mClose">Back to map</button></div>`);
   $('mCopy').onclick = async () => { const t = $('codeOut'); t.select(); try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } toast('Save code copied'); };
   $('mFilm').onclick = async () => { closeModal(); await playIntro(); showMapHUD(); };
+  $('mEdit').onclick = async () => { closeModal(); if (await creator(true)) placeHero(); };
   $('mTitle').onclick = () => { location.href = location.pathname; };
   $('mClose').onclick = closeModal;
 };

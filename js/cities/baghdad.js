@@ -14,6 +14,12 @@ export const START_HINT = 'The <b>!</b> marks your mission. Librarian Yahya is w
 export const GAMES = { cipher: p => kindiCipher(p), library: p => libraryEscape(p), quiz1: () => quizShow(QUIZ1), final: () => quizShow(QUIZ_FINAL) };
 export const GAME_NAMES = { cipher: 'Al-Kindi\'s cipher', library: 'Library escape', quiz1: 'Time Trivia: Baghdad Round 1', final: 'Time Trivia: Baghdad Grand Final' };
 
+export const WARDROBE = [
+  { id: 'scholar', name: 'Scholar', note: 'The robe and turban (or veil) of a House of Wisdom scholar.', boy: { shirt: 0x1f4a6e, pants: 0x1a2a3a, robe: true, belt: 0xc8973a, hat: 'turban', hatColor: 0xf5f0e0 }, girl: { shirt: 0x5a3a7a, pants: 0x2a1a3a, robe: true, belt: 0xc8973a, hat: 'veil', hatColor: 0x2c3e50 } },
+  { id: 'merchant', name: 'Souk merchant', note: 'Bright cotton and silk from trade routes across Dar al-Islam.', boy: { shirt: 0x16a085, pants: 0x0e6251, robe: true, belt: 0xf1c40f, hat: 'turban', hatColor: 0xd35400 }, girl: { shirt: 0xa93226, pants: 0x5a1a1a, robe: true, belt: 0xf1c40f, hat: 'veil', hatColor: 0xf5f0e0 } },
+  { id: 'craft', name: 'Craftsperson', note: 'A plain cotton tunic, good for the paper mill or the workshop.', boy: { shirt: 0xf0e6cc, pants: 0x7a6a4a, belt: 0x5a3a1a, hat: 'cap', hatColor: 0xf5f0e0 }, girl: { shirt: 0xe6d6b0, pants: 0x7a6a4a, robe: true, belt: 0x5a3a1a, hat: 'veil', hatColor: 0x8a6a4a } },
+];
+
 export const LEVEL = {
   id: 'L1-baghdad',
   title: 'Level 1 · The Global Tapestry',
