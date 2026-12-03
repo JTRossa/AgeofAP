@@ -3,6 +3,7 @@ import { buildWorld, isBlocked } from './world.js';
 import { makeFigure, animateFigure, makeLabel, makeAstro, portraitOf } from './characters.js';
 import { sfx, setMuted, isMuted } from './audio.js';
 import { LEVEL, GLOSSARY, CAST, INTRO, OBJECTIVE_START, quests } from './level1-hangzhou.js';
+import { initMinigames, canalLocks, twoHarvests, teahouseRush, kilnLine, examLockdown, inflationPanic, cargoPacking, INVENTIONS, inventionCard } from './minigames.js';
 
 const $ = id => document.getElementById(id);
 const SAVE_KEY = 'ageofap.save.v1';
@@ -12,7 +13,7 @@ const HATS = [['traveller', 'Explorer hat'], ['spiky', 'Spiky hair'], ['bun', 'H
 
 // ---------- State ----------
 function freshState() {
-  return { v: 1, name: 'Traveller', look: { shirt: 0x2e6fb5, hat: 'traveller', hatColor: 0x6b4423 }, huizi: 0, flags: {}, items: {}, artifacts: [], objective: OBJECTIVE_START, markers: {}, pos: { ...LEVEL.start }, started: false };
+  return { v: 1, name: 'Traveller', look: { shirt: 0x2e6fb5, hat: 'traveller', hatColor: 0x6b4423 }, huizi: 0, flags: {}, items: {}, artifacts: [], stars: {}, found: [], objective: OBJECTIVE_START, markers: {}, pos: { ...LEVEL.start }, started: false };
 }
 let state = freshState();
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
@@ -91,7 +92,7 @@ for (const id of Object.keys(CAST)) portraits[id] = portraitOf(npcs[id]);
 const NAMES = { astro: ['Astro', 'Grumpy time-machine part'] };
 
 // ---------- Text helpers ----------
-const LOWER = new Set(['bureaucracy', 'porcelain', 'patriarchy', 'meritocracy', 'commerce', 'paper', 'filial', 'proto', 'exam', 'confucianism', 'buddhism']);
+const LOWER = new Set(['huizi', 'bureaucracy', 'porcelain', 'patriarchy', 'meritocracy', 'commerce', 'paper', 'filial', 'proto', 'exam', 'confucianism', 'buddhism']);
 function rich(text) {
   return text.replace(/\{\{([\w-]+)(?:\|([^}]+))?\}\}/g, (_, k, disp) => {
     const g = GLOSSARY[k]; if (!g) return disp || k;
@@ -253,7 +254,71 @@ const api = {
   objective(t) { state.objective = t; updateHUD(); save(); },
   marker: setMarker,
   portal() { state.flags.portal = true; world.portal.visible = true; sfx.portal(); save(); },
+  async game(name) {
+    $('dialogue').classList.add('hidden');
+    const r = await GAMES[name]();
+    state.stars = state.stars || {};
+    state.stars[name] = Math.max(state.stars[name] || 0, r.stars);
+    await giveReward([0, 10, 15, 20][r.stars], `${'★'.repeat(r.stars)} ${GAME_NAMES[name]}`);
+    return r.stars;
+  },
+  inventionsFound: () => (state.found || []).length,
+  startHunt() { spawnHunt(); astroBubble('Radar on! Watch the bars at the top of the screen.'); },
 };
+const GAMES = { canal: canalLocks, farm: twoHarvests, tea: teahouseRush, kiln: kilnLine, exam: examLockdown, inflation: inflationPanic, cargo: cargoPacking };
+const GAME_NAMES = { canal: 'Canal lock run', farm: 'Two harvests', tea: 'Teahouse rush', kiln: 'Kiln assembly line', exam: 'Exam cell lockdown', inflation: 'Inflation panic', cargo: 'Pack the junk' };
+initMinigames({ openModal, closeModal, rich });
+
+// ---------- Inventions hunt (in the 3D world) ----------
+const huntObjs = {};
+function spawnHunt() {
+  state.found = state.found || [];
+  for (const inv of INVENTIONS) {
+    if (state.found.includes(inv.id) || huntObjs[inv.id]) continue;
+    const g = new THREE.Group();
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0xc8973a, metalness: 0.6, roughness: 0.3 }));
+    ped.position.y = 0.25; ped.castShadow = true; g.add(ped);
+    const icon = makeLabel(inv.ic, { marker: true, bg: '#fff4d6', color: '#3a2510', size: 58 }); icon.position.y = 1.2; g.add(icon);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.04, 8, 32), new THREE.MeshBasicMaterial({ color: 0xffd65c }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = 0.55; g.add(ring);
+    g.add(new THREE.PointLight(0xffd65c, 1.2, 4));
+    g.position.set(inv.pos[0], 0, inv.pos[1]);
+    g.userData = { inv, icon, ring };
+    scene.add(g); huntObjs[inv.id] = g;
+  }
+  $('radar').classList.remove('hidden');
+}
+let collecting = false;
+async function updateHunt(dt, t) {
+  const ids = Object.keys(huntObjs);
+  if (!ids.length) return;
+  let best = Infinity;
+  for (const id of ids) {
+    const g = huntObjs[id];
+    g.userData.icon.position.y = 1.2 + Math.sin(t * 2 + g.position.x) * 0.15;
+    g.userData.ring.rotation.z += dt * 2;
+    if (!player) continue;
+    const d = Math.hypot(g.position.x - player.position.x, g.position.z - player.position.z);
+    best = Math.min(best, d);
+    if (d < 1.6 && mode === 'play' && !collecting) {
+      collecting = true; mode = 'modal';
+      scene.remove(g); delete huntObjs[id];
+      state.found.push(id); save();
+      await inventionCard(g.userData.inv, state.found.length, INVENTIONS.length);
+      if (state.found.length === INVENTIONS.length) {
+        state.flags.huntDone = true; setMarker('kid', null);
+        $('radar').classList.add('hidden');
+        await giveReward(20, 'All 5 inventions found!');
+        api.artifact('Song inventions display', 'Compass, gunpowder, movable type, a water clock and iron. Not bad for one dynasty.');
+        astroBubble('All five! Go and tell Little Mei. She will be insufferable about it.');
+      }
+      mode = 'play'; collecting = false;
+    }
+  }
+  const bars = best < 4 ? 5 : best < 8 ? 4 : best < 14 ? 3 : best < 22 ? 2 : 1;
+  $('radar-bars').innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i <= bars ? 'on' : ''}"></i>`).join('');
+  $('radar-left').textContent = `${INVENTIONS.length - ids.length}/${INVENTIONS.length}`;
+}
 const QUESTS = quests(api, CAST);
 
 async function talkTo(id) {
@@ -435,16 +500,22 @@ function updateAstro(dt, t) {
 function openJournal() {
   if (mode !== 'play') return;
   mode = 'modal';
-  const quest = (done, started, name, hint) => `<div class="art"><div class="ic">${done ? '✓' : started ? '…' : '!'}</div><div><b>${name}</b><br><span style="opacity:.8">${done ? 'Complete' : hint}</span></div></div>`;
+  const st = state.stars || {};
+  const quest = (done, started, name, hint, g) => `<div class="art"><div class="ic">${done ? '✓' : started ? '…' : '?'}</div><div style="flex:1"><b>${name}</b><br><span style="opacity:.8">${done ? 'Complete' : hint}</span></div>${g && st[g] ? `<span class="jstars">${'★'.repeat(st[g])}${'☆'.repeat(3 - st[g])}</span>` : ''}</div>`;
   const f = state.flags;
   const arts = state.artifacts.length ? state.artifacts.map(a => `<div class="art"><div class="ic">★</div><div><b>${a.name}</b><br><span style="opacity:.8">${a.desc}</span></div></div>`).join('') : '<p style="opacity:.7;font-size:14px">None yet. Complete missions and side quests to collect them.</p>';
   openModal(`<h2>Traveller's Journal</h2>
     <p style="margin:0"><b>${state.name}</b> · ${LEVEL.place} · <b>${state.huizi}</b> huizi</p>
-    <div class="journal-sec"><h3>Missions</h3>
-      ${quest(f.weiDone, f.weiStarted, 'Cram for the Exam', f.riceBought ? 'Bring the rice to Scholar Wei.' : f.weiStarted ? 'Buy Champa rice from Jaya at the dock.' : 'Find Scholar Wei near the Examination Hall.')}
+    <div class="journal-sec"><h3>Main mission</h3>
+      ${quest(f.weiDone, f.weiStarted, 'Cram for the Exam', f.riceBought ? 'Bring the rice to Scholar Wei.' : f.jayaPaid ? 'Help Old Gao bring the barge through the locks.' : f.weiStarted ? 'Buy Champa rice from Jaya at the dock.' : 'Find Scholar Wei near the Examination Hall.', 'canal')}
       <h3>Side quests</h3>
-      ${quest(f.teaDone, false, 'A Pot of Tea, Paid in Paper', 'Visit Madam Liu at the teahouse.')}
-      ${quest(f.boDone, false, 'Fragile Goods', 'Visit Merchant Bo at the market.')}
+      ${quest(f.teaDone, false, 'Teahouse rush', 'Madam Liu, teahouse (west of the main street).', 'tea')}
+      ${quest(f.boDone, false, 'Kiln assembly line', 'Merchant Bo, porcelain market (east).', 'kiln')}
+      ${quest(f.farmDone, false, 'Two harvests before winter', 'Farmer Chen, by the granary (south-east).', 'farm')}
+      ${quest(f.examDone, false, 'Exam cell lockdown', 'Official Zhang, outside the Examination Hall.', 'exam')}
+      ${quest(f.inflDone, false, 'Inflation panic', 'Treasurer Lu, east of the Examination Hall.', 'inflation')}
+      ${quest(f.cargoDone, false, 'Pack the junk', f.riceBought ? 'Jaya, at the canal dock.' : 'Unlocks during the main mission.', 'cargo')}
+      ${quest(f.huntDone, f.huntStarted, 'Inventions hunt', f.huntStarted ? `Found ${(state.found || []).length} of 5. Follow the radar.` : 'Little Mei, on the main street.')}
     </div>
     <div class="journal-sec"><h3>Artifacts for your base</h3>${arts}</div>
     <div class="modal-actions"><button class="big" id="jClose">Close</button></div>`);
@@ -527,6 +598,8 @@ function startPlay() {
   spawnPlayer();
   applyMarkers();
   world.portal.visible = !!state.flags.portal;
+  state.stars = state.stars || {}; state.found = state.found || [];
+  if (state.flags.huntStarted && !state.flags.huntDone) spawnHunt();
   updateHUD();
   camera.position.set(player.position.x, 12, player.position.z + 14);
   mode = 'play';
@@ -541,7 +614,7 @@ async function levelComplete() {
     <p>You helped Hangzhou and earned <b>${state.huizi} huizi</b>. Astro converts them at the <b>Exchange Desk</b> for the next era.</p>
     <div class="journal-sec"><h3>What you learned</h3>
     <p style="font-size:15px;margin:0">The Song ruled through a {{bureaucracy}} of scholar-officials chosen by the {{exam|civil service exam}}. {{neo|Neo-Confucianism}} stressed hierarchy and {{filial|filial piety}}, reinforcing {{patriarchy}}. {{champa|Champa rice}} and the {{canal|Grand Canal}} fed a booming, commercial economy with {{paper|paper money}} and mass-produced {{porcelain}}.</p></div>
-    <div class="journal-sec"><h3>Artifacts collected: ${state.artifacts.length} / 3</h3>${state.artifacts.map(a => `<div class="art"><div class="ic">★</div><div><b>${a.name}</b></div></div>`).join('')}</div>
+    <div class="journal-sec"><h3>Artifacts collected: ${state.artifacts.length} / 8</h3>${state.artifacts.map(a => `<div class="art"><div class="ic">★</div><div><b>${a.name}</b></div></div>`).join('')}</div>
     <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> End of the prototype. Next stop in the full game: {{dai-viet|Đại Việt}}, where they borrowed China's exam but definitely not China's emperor.</div></div>
     <div class="modal-actions"><button class="big secondary" id="lcStay">Keep exploring</button></div>`.replace(/\{\{/g, '{{'));
   $('modal-card').innerHTML = rich($('modal-card').innerHTML);
@@ -576,7 +649,7 @@ $('btn-load').onclick = () => {
 };
 
 // debug hook for automated testing
-window.__aoap = { get state() { return state; }, get player() { return player; }, talkTo, npcs };
+window.__aoap = { get state() { return state; }, get player() { return player; }, talkTo, npcs, games: GAMES };
 
 // ---------- Loop ----------
 const clock = new THREE.Clock();
@@ -588,6 +661,7 @@ function loop() {
   else if (player) animateFigure(player, dt, false);
   updateNPCs(dt);
   updateAstro(dt, t);
+  updateHunt(dt, t);
   updateCamera(dt, t);
   if (marker3d.visible) { markerT += dt; marker3d.material.opacity = Math.max(0, 1 - markerT); marker3d.scale.setScalar(1 + markerT * 0.5); }
   if (mode === 'play') { saveT += dt; if (saveT > 5) { saveT = 0; save(); } }

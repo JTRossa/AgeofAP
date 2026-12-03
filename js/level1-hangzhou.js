@@ -36,11 +36,12 @@ export const CAST = {
   jaya: { name: 'Jaya', title: 'Cham rice merchant', look: { shirt: 0xc0392b, pants: 0x7a4a22, hat: 'turban', hatColor: 0xf1c40f, face: 'grin', belt: 0x1b1b1b }, pos: [9.4, -0.3], face: 0, marker: null },
   liu: { name: 'Madam Liu', title: 'Teahouse owner', look: { shirt: 0x2e86c1, pants: 0x1f3a5a, hat: 'bun', hatColor: 0x1b1b1b, face: 'smile', robe: true, belt: 0xf1c40f }, pos: [-9, 7.2], face: 0, marker: '?' },
   bo: { name: 'Merchant Bo', title: 'Porcelain dealer', look: { shirt: 0x2f7a4a, pants: 0x333a44, hat: 'conical', hatColor: 0xd9b26a, face: 'grin' }, pos: [8, 7.2], face: 0, marker: '?' },
-  official: { name: 'Official Zhang', title: 'Very important official', look: { shirt: 0xa8281c, pants: 0x3a1a1a, hat: 'futou', hatColor: 0x111111, face: 'stern', robe: true, belt: 0xc8973a }, pos: [-1.8, -17], face: 0, marker: null },
-  farmer: { name: 'Farmer Chen', title: 'Rice farmer', look: { shirt: 0x8a6a3a, pants: 0x5a4a2a, hat: 'conical', hatColor: 0xd9b26a, face: 'smile' }, pos: [11.5, 17], face: Math.PI / 2, marker: null, wander: 3 },
+  official: { name: 'Official Zhang', title: 'Chief examiner', look: { shirt: 0xa8281c, pants: 0x3a1a1a, hat: 'futou', hatColor: 0x111111, face: 'stern', robe: true, belt: 0xc8973a }, pos: [-1.8, -17], face: 0, marker: '?' },
+  lu: { name: 'Treasurer Lu', title: 'Keeper of the mint', look: { shirt: 0x1f6f5a, pants: 0x1a3a30, hat: 'futou', hatColor: 0x111111, face: 'worried', robe: true, belt: 0xc8973a }, pos: [9, -13], face: -Math.PI / 2, marker: '?' },
+  farmer: { name: 'Farmer Chen', title: 'Rice farmer', look: { shirt: 0x8a6a3a, pants: 0x5a4a2a, hat: 'conical', hatColor: 0xd9b26a, face: 'smile' }, pos: [11.5, 17], face: Math.PI / 2, marker: '?' },
   monk: { name: 'Brother Huiming', title: 'Buddhist monk', look: { shirt: 0xe67e22, pants: 0xb35a12, hat: 'none', face: 'smile', robe: true }, pos: [-9, -17.6], face: 0, marker: null },
   boatman: { name: 'Old Gao', title: 'Canal boatman', look: { shirt: 0x5d6d7e, pants: 0x2c3e50, hat: 'conical', hatColor: 0xb08a52, face: 'beard' }, pos: [-13.5, -1.2], face: 0, marker: null, wander: 2 },
-  kid: { name: 'Little Mei', title: 'Curious kid', look: { shirt: 0xf39c12, pants: 0x784212, hat: 'bun', hatColor: 0x1b1b1b, face: 'grin' }, pos: [3, 12], face: 0, marker: null, wander: 4 },
+  kid: { name: 'Little Mei', title: 'Curious kid', look: { shirt: 0xf39c12, pants: 0x784212, hat: 'bun', hatColor: 0x1b1b1b, face: 'grin' }, pos: [3, 12], face: 0, marker: '?' },
 };
 
 // Each NPC's talk handler is an async function given the game API.
@@ -56,7 +57,7 @@ export const INTRO = [
 ];
 
 export function quests(api, cast) {
-  const { say, astro, ask, match, pay, reward, flag, item, artifact, objective, marker, portal } = api;
+  const { say, astro, ask, match, pay, reward, flag, item, artifact, objective, marker, portal, game } = api;
 
   return {
     async wei() {
@@ -99,7 +100,7 @@ export function quests(api, cast) {
         { t: 'It says women should sit the exam too', why: 'Sadly, no. Neo-Confucianism reinforced male authority. Women could not take the civil service exam.' },
       ], 15);
       await say('wei', 'I feel smarter already. But my stomach is roaring louder than a Jurchen army. Please, bring me a bag of {{champa|Champa rice}}. Jaya the merchant sells it at the canal dock.');
-      objective('Buy Champa rice from Jaya at the canal dock (east, by the boat).');
+      objective('Buy Champa rice from Jaya at the canal dock (east of the main bridge).');
       marker('wei', null); marker('jaya', '!');
     },
 
@@ -108,8 +109,17 @@ export function quests(api, cast) {
         await say('jaya', 'Rice from Champa! Best rice in the world! Come back when you are hungry, friend.');
         return;
       }
+      if (flag('jayaPaid') && !flag('riceBought')) {
+        await say('jaya', 'Old Gao is by the west bridge. Help him bring the barge up through the locks, and the rice is yours.');
+        return;
+      }
       if (flag('riceBought')) {
-        await say('jaya', 'Go, go! Your scholar friend needs that rice more than I need your company.');
+        if (flag('cargoDone')) { await say('jaya', 'My ship is packed and the compass points south. Fair winds, friend!'); return; }
+        await say('jaya', 'Friend! My ship sails for Champa and the Indian Ocean tomorrow, and my crew packs like toddlers. Help me fill the hold?');
+        await game('cargo');
+        await say('jaya', 'Beautiful! Song silk and porcelain will sell for a fortune in Champa, India, even Africa.');
+        artifact('Ship\'s compass', 'A south-pointing needle in a bowl of water. It let Song ships sail out of sight of land.');
+        flag('cargoDone', true); marker('jaya', null);
         return;
       }
       await say('jaya', 'Greetings! I am Jaya, from the kingdom of Champa, down south along the coast. You know it as part of Vietnam in your time, I think?');
@@ -121,13 +131,27 @@ export function quests(api, cast) {
         { t: 'It could grow in the snowy north, so people moved there', why: 'Rice needs warm, wet land. The big growth was in the south, along rivers and canals.' },
         { t: 'It replaced paper money as the main currency', why: 'Rice was often paid as taxes, but the Song also used copper coins and paper money like the huizi.' },
       ], 15);
-      await say('jaya', 'Clever! More food, more people, more cities, more customers for me. That will be <b>5 huizi</b>, please.');
+      await say('jaya', 'Clever! That will be <b>5 huizi</b>, please.');
       await astro('Paying with paper. In most of the world in 1200 people would laugh at you. Here, it works because the Song government backs it.');
       await pay(5);
-      item('champaRice', true); flag('riceBought', true);
-      await say('jaya', 'Thank you! Tell your scholar the rice is fresh off the boat, straight down the {{canal|Grand Canal}}... well, from the sea and then the canal. Details!');
-      objective('Bring the Champa rice back to Scholar Wei near the Examination Hall.');
-      marker('jaya', null); marker('wei', '!');
+      flag('jayaPaid', true);
+      await say('jaya', 'Ah. Small problem. The rice is on a barge stuck <b>below the canal locks</b>. Old Gao the boatman is by the west bridge. He knows the locks but his eyesight... is not what it was.');
+      objective('Find Old Gao by the west bridge and get the rice barge through the canal locks.');
+      marker('jaya', null); marker('boatman', '!');
+    },
+
+    async boatman() {
+      if (flag('jayaPaid') && !flag('riceBought')) {
+        await say('boatman', 'Jaya\'s rice? Aye, it is down below the locks. These old eyes cannot tell a gate from a goat any more. You work the gates, I will shout encouragement.');
+        await astro('A lock is a box of water with a gate at each end. Fill or drain it until it matches the canal on the side you want to open. Simple. Probably.');
+        await game('canal');
+        await say('boatman', 'Hah! Smooth as silk. The rice is at the granary dock. Off you go to your hungry scholar.');
+        item('champaRice', true); flag('riceBought', true);
+        objective('Bring the Champa rice back to Scholar Wei near the Examination Hall.');
+        marker('boatman', null); marker('wei', '!'); marker('jaya', '?');
+        return;
+      }
+      await say('boatman', 'The {{canal|Grand Canal}}! Built long ago by the Sui emperors. Grain, silk, and tax rice all float along it. And me. Mostly me.');
     },
 
     async liu() {
@@ -135,16 +159,15 @@ export function quests(api, cast) {
         await say('liu', 'Come back any time. Second cup is half price. Paper money only, no chickens.');
         return;
       }
-      await say('liu', 'Welcome to the Jade Spring Teahouse! Tea, snacks, gossip about the exam results. What will it be?');
-      await say('liu', 'Wait. You are trying to pay me with a <i>chicken</i>? We are not in a village! In Hangzhou we use {{huizi|huizi}}, paper notes printed by the government.');
-      await ask('liu', 'Help me explain it to the next confused customer. Why does the Song government print {{paper|paper money}}?', [
+      await say('liu', 'Welcome to the Jade Spring Teahouse! Oh thank heavens, an extra pair of hands. The lunch rush is starting and my waiter ran off to watch the exam results!');
+      await game('tea');
+      await say('liu', 'You survived! Did you notice which customers were easier? The ones paying with {{huizi|huizi}}, paper notes printed by the government.');
+      await ask('liu', 'So, why does the Song government print {{paper|paper money}}?', [
         { t: 'Trade was booming, and huge piles of copper coins were too heavy to carry for big deals', ok: true },
         { t: 'Because China had run out of all metals', why: 'China still minted many copper coins. Paper money was simply easier to carry as {{commerce|commerce}} grew.' },
         { t: 'Because the Mongols ordered it', why: 'The Mongols had not conquered China yet. They would later use paper money too, but the Song (and earlier Chinese merchants) came first.' },
         { t: 'To pay for building the pyramids', why: 'Wrong continent, wrong millennium. Astro is embarrassed for you.' },
       ], 10);
-      await say('liu', 'Exactly. A merchant can carry a fortune in his sleeve. Just do not get it wet.');
-      await astro('Bonus fact: printing too much paper money causes inflation, prices shooting up. The Song learned that the hard way.');
       artifact('Huizi banknote', 'A printed Southern Song note. Proof that paper can be money if a government stands behind it.');
       flag('teaDone', true); marker('liu', null);
     },
@@ -154,8 +177,8 @@ export function quests(api, cast) {
         await say('bo', 'Mind the vases. You break it, you buy it. In huizi.');
         return;
       }
-      await say('bo', 'Celadon! Green as jade, smooth as a pond! Made in the great kilns, where hundreds of workers make thousands of pieces.');
-      await astro('Hundreds of workers, thousands of pieces, no machines. Historians call that {{proto|proto-industrialization}}.');
+      await say('bo', 'Celadon! Green as jade, smooth as a pond! And I have a HUGE export order due. Can you help at the kilns?');
+      await game('kiln');
       await ask('bo', 'Ships take my {{porcelain}} all the way to Southeast Asia, India, and East Africa. So, what does that tell you about the Song economy?', [
         { t: 'China was producing goods on a huge scale and was linked to trade networks across Afro-Eurasia', ok: true },
         { t: 'China refused all trade with foreigners', why: 'Not in the Song era! Song ports like Quanzhou were full of foreign merchants. (Later dynasties restricted trade at times.)' },
@@ -167,14 +190,42 @@ export function quests(api, cast) {
     },
 
     async official() {
-      await say('official', 'Silence! I am an official of the Song. See my hat? The wings stop officials whispering to each other at court.');
-      await say('official', 'I passed the {{exam|exam}} on my fourth attempt. Fourth! Now I collect taxes, judge cases, and fill out forms. So many forms.');
-      await astro('Fun fact: the story about the hat wings stopping whispering is a popular legend. The paperwork part is completely true.');
+      if (flag('examDone')) {
+        await say('official', 'The candidates are locked in. Three days, no talking, no cheating. Bliss.');
+        return;
+      }
+      await say('official', 'Silence! I am Chief Examiner Zhang. See my hat? Legend says the long wings stop officials whispering to each other at court.');
+      await say('official', 'Thousands of candidates arrive today, and half of them are trying to cheat. You! You look honest. Ish. Help me.');
+      await game('exam');
+      await say('official', 'Excellent work. If the exam is fair, the best men rise, and they owe their jobs to the emperor. That is how one man governs millions.');
+      artifact('Examiner\'s seal', 'Stamped on every recopied exam paper. Anonymous, fair, and extremely bureaucratic.');
+      flag('examDone', true); marker('official', null);
+    },
+
+    async lu() {
+      if (flag('inflDone')) {
+        await say('lu', 'I have hidden the printing blocks. For everyone\'s safety.');
+        return;
+      }
+      await say('lu', 'Ah, a fresh face. I am Treasurer Lu. The army in the north needs paying, taxes are not enough, and everyone says "just print more huizi". What could possibly go wrong?');
+      await astro('Everything. Everything could go wrong. Let us find out together.');
+      await game('inflation');
+      await say('lu', 'So printing money is not free money. Who knew? Well. You knew. Now.');
+      artifact('Printing block', 'A carved block used to print huizi. Print too many and your money melts away.');
+      flag('inflDone', true); marker('lu', null);
     },
 
     async farmer() {
-      await say('farmer', 'Two harvests a year with this rice! My grandfather only got one. Now I sell the extra in the city.');
+      if (flag('farmDone')) {
+        await say('farmer', 'Two harvests a year with this rice! My grandfather only got one. Now I sell the extra in the city.');
+        return;
+      }
+      await say('farmer', 'Traveller! My sons have gone to the city and the planting season is starting. Help me fill the granary before winter?');
+      await game('farm');
+      await say('farmer', 'A full granary! Extra food to sell in Hangzhou. That is how a farmer\'s son gets money for books... and the exam.');
       await astro('Extra food means surplus. Surplus feeds cities, workshops, and armies. Almost every empire in this course starts with food.');
+      artifact('Sack of Champa rice', 'The fast-ripening, drought-proof rice that helped China\'s population boom.');
+      flag('farmDone', true); marker('farmer', null);
     },
 
     async monk() {
@@ -183,18 +234,20 @@ export function quests(api, cast) {
       await astro('He means {{neo|Neo-Confucianism}}. Buddhism changed as it spread too. Chan Buddhism here is famous for meditation. In Japan it is called Zen.');
     },
 
-    async boatman() {
-      await say('boatman', 'The {{canal|Grand Canal}}! Built long ago by the Sui emperors. Grain, silk, and tax rice all float along it. And me. Mostly me.');
-    },
-
     async kid() {
-      const lines = [
-        'Is that a talking astrolabe? Can it tell my fortune?',
-        'My brother says when he passes the exam we will live in a big house. He has failed twice.',
-        'Did you know you can buy dumplings with paper here? Paper! Like magic!',
-      ];
-      await say('kid', lines[Math.floor(Math.random() * lines.length)]);
-      await astro('I do not tell fortunes. I tell <i>history</i>. Much more reliable. Usually.');
+      if (flag('huntDone')) {
+        await say('kid', 'You found ALL of them! When I grow up I am going to invent something too. Maybe a talking astrolabe.');
+        await astro('Absolutely not.');
+        return;
+      }
+      if (flag('huntStarted')) {
+        await say('kid', `You have found ${api.inventionsFound()} of 5 inventions! Use Astro's radar. Warmer means closer!`);
+        return;
+      }
+      await say('kid', 'Is that a talking astrolabe? Can it find things? My big brother hid five AMAZING Song inventions around the city. Bet you cannot find them all!');
+      await astro('Challenge accepted. Watch the radar at the top of the screen. The more bars, the closer you are.');
+      flag('huntStarted', true);
+      api.startHunt();
     },
   };
 
