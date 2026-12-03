@@ -4,7 +4,15 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Level 1, city 1 (Hangzhou, c. 1200 CE)
+## Current build: Level 1, cities 1 and 2
+
+### Baghdad (1257 CE, Topic 1.2 Dar al-Islam)
+- Opening film with Abbasid-era artworks, narration and maqam-style music
+- **Big puzzle 1, Al-Kindi's cipher:** crack substitution ciphers with frequency analysis (3 stages)
+- **Big puzzle 2, Library escape:** sliding-block puzzles to rescue House of Wisdom manuscripts (4 solver-verified aisles)
+- Two game shows, inventions hunt, currency exchange (huizi to dinars)
+
+### Hangzhou (c. 1200 CE, Topic 1.1)
 Each city follows the same structure: **opening cinematic → 2 big puzzles + 2 game-show quizzes**, plus an optional **inventions hunt**.
 - **Opening cinematic:** a camera flythrough of Hangzhou with narrated captions (browser voice), skippable and replayable from the Menu
 - **Big puzzle 1, Grand Canal network:** 5-stage lock logic puzzle (tutorial, two locks, limited reservoir water, opposite-direction barges, convoy)
@@ -22,7 +30,9 @@ Any static server works, for example `python3 -m http.server`, then open `http:/
 - `js/main.js`: game engine (movement, camera, dialogue, quests, saving)
 - `js/world.js`: 3D scene builder
 - `js/characters.js`: blocky characters, Astro, portraits
-- `js/level1-hangzhou.js`: all Level 1 content (cast, missions, glossary)
+- `js/cities/*.js`: one module per city (content, cast, quests, quizzes, film, music, world)
+- `js/puzzles2.js`: al-Kindi cipher and library escape
+- `tools/`: music composer scripts and the sliding-puzzle level generator/solver
 - `js/puzzles.js`: Grand Canal network and Exam Hall casebook
 - `js/quizshow.js`: Astro's Time Trivia game show
 - `js/minigames.js`: older mini-game engines (kept for reuse) and the inventions hunt

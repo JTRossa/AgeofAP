@@ -19,7 +19,7 @@
     <div class="level-chip"><span id="hud-level">Level 1</span><small id="hud-place"></small></div>
   </div>
   <div class="hud-right">
-    <div class="coin" title="Your huizi"><span class="coin-icon">貨</span><span id="hud-coins">0</span></div>
+    <div class="coin" title="Your money"><span class="coin-icon">貨</span><span id="hud-coins">0</span><small id="coin-label"></small></div>
     <button class="hbtn hidden" id="btn-case" title="Casebook">🔍 Casebook</button>
     <button class="hbtn" id="btn-journal" title="Journal">Journal</button>
     <button class="hbtn" id="btn-music" title="Music">♪ Music: on</button>
@@ -57,11 +57,12 @@
     <div id="title-buttons">
       <button class="big" id="btn-new">New game</button>
       <button class="big secondary" id="btn-continue">Continue</button>
+      <button class="big secondary" id="btn-city">Choose a city</button>
       <button class="link" id="btn-film">Watch the intro film</button>
       <button class="link" id="btn-load">Load a save code</button>
     </div>
     <label class="gfx"><input type="checkbox" id="lowgfx"> Low graphics (older devices)</label>
-    <div class="credit">Prototype · Level 1 · Hangzhou, c. 1200 CE</div>
+    <div class="credit" id="title-city"></div>
   </div>
 </div>
 

@@ -4,7 +4,7 @@ import { mat } from './characters.js';
 
 export const BOUNDS = 27;
 
-function studTexture(base = '#5fa042', stud = '#6fb84c', shade = '#4d8a35', n = 8) {
+export function studTexture(base = '#5fa042', stud = '#6fb84c', shade = '#4d8a35', n = 8) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
   g.fillStyle = base; g.fillRect(0, 0, 256, 256);
@@ -20,7 +20,7 @@ function studTexture(base = '#5fa042', stud = '#6fb84c', shade = '#4d8a35', n = 
   return t;
 }
 
-function signTexture(text, sub, bg = '#7a1f12', fg = '#f3c978') {
+export function signTexture(text, sub, bg = '#7a1f12', fg = '#f3c978') {
   const c = document.createElement('canvas'); c.width = 512; c.height = 192;
   const g = c.getContext('2d');
   g.fillStyle = bg; g.fillRect(0, 0, 512, 192);
@@ -32,14 +32,14 @@ function signTexture(text, sub, bg = '#7a1f12', fg = '#f3c978') {
   return t;
 }
 
-function box(w, h, d, color, x = 0, y = 0, z = 0, opts) {
+export function box(w, h, d, color, x = 0, y = 0, z = 0, opts) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, opts));
   m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
   return m;
 }
 
 // Chinese-style hall with layered roof and upturned eaves
-function hall({ w = 6, d = 5, h = 2.6, wall = 0xefe0bf, pillar = 0xa8281c, roof = 0x3b4a5a, floors = 1, sign = null }) {
+export function hall({ w = 6, d = 5, h = 2.6, wall = 0xefe0bf, pillar = 0xa8281c, roof = 0x3b4a5a, floors = 1, sign = null }) {
   const g = new THREE.Group();
   g.add(box(w + 0.8, 0.4, d + 0.8, 0x9b9488, 0, 0.2, 0)); // stone plinth
   let y = 0.4;
@@ -88,7 +88,7 @@ function hall({ w = 6, d = 5, h = 2.6, wall = 0xefe0bf, pillar = 0xa8281c, roof 
   return g;
 }
 
-function pagoda(levels = 5) {
+export function pagoda(levels = 5) {
   const g = new THREE.Group();
   g.add(box(4, 0.5, 4, 0x9b9488, 0, 0.25, 0));
   let y = 0.5, r = 1.5;
@@ -113,7 +113,7 @@ function pagoda(levels = 5) {
   return g;
 }
 
-function tree(kind = 'round') {
+export function tree(kind = 'round') {
   const g = new THREE.Group();
   const trunk = box(0.35, 1.4, 0.35, 0x6b4423, 0, 0.7, 0); g.add(trunk);
   if (kind === 'pine') {
@@ -135,7 +135,7 @@ function tree(kind = 'round') {
   return g;
 }
 
-function lantern() {
+export function lantern() {
   const g = new THREE.Group();
   g.add(box(0.12, 2.4, 0.12, 0x4a2a14, 0, 1.2, 0));
   g.add(box(0.7, 0.1, 0.1, 0x4a2a14, 0.3, 2.35, 0));
@@ -146,7 +146,7 @@ function lantern() {
   return g;
 }
 
-function stall(cloth = 0x2e6fb5, goods = 'porcelain') {
+export function stall(cloth = 0x2e6fb5, goods = 'porcelain') {
   const g = new THREE.Group();
   g.add(box(2.4, 0.8, 1.2, 0x8a5a2b, 0, 0.4, 0));
   for (const sx of [-1.1, 1.1]) for (const sz of [-0.5, 0.5]) g.add(box(0.1, 2.2, 0.1, 0x5a3a1a, sx, 1.1, sz));
@@ -173,7 +173,7 @@ function stall(cloth = 0x2e6fb5, goods = 'porcelain') {
   return g;
 }
 
-function boat() {
+export function boat() {
   const g = new THREE.Group();
   g.add(box(3.4, 0.5, 1.3, 0x7a4a22, 0, 0.1, 0));
   g.add(box(0.8, 0.4, 1.0, 0x7a4a22, 1.9, 0.3, 0));
@@ -186,7 +186,7 @@ function boat() {
   return g;
 }
 
-function cloud() {
+export function cloud() {
   const g = new THREE.Group();
   const m = mat(0xffffff, { roughness: 1 });
   const n = 3 + Math.floor(Math.random() * 3);
@@ -198,7 +198,7 @@ function cloud() {
   return g;
 }
 
-function paddy(w, d) {
+export function paddy(w, d) {
   const g = new THREE.Group();
   g.add(box(w + 0.4, 0.25, d + 0.4, 0x7a5a32, 0, 0.12, 0)); // dike
   const water = box(w, 0.06, d, 0x6fa7a0, 0, 0.27, 0, { roughness: 0.1, metalness: 0.1 });
@@ -409,7 +409,10 @@ export function buildWorld(scene, lowGfx = false) {
 
   scene.traverse(m => { if (m.isMesh && m.receiveShadow === false && m.name !== 'ground') m.receiveShadow = true; });
 
-  return { obstacles, updaters, portal };
+  const BR = [0, -16];
+  const onBridge = (x, z) => BR.some(bx => Math.abs(x - bx) < 1.45 && Math.abs(z + 4) < 3.2);
+  const groundY = (x, z) => { for (const bx of BR) { if (Math.abs(x - bx) < 1.8 && Math.abs(z + 4) < 2.8) { const t = (z + 6.8) / 5.6; return 0.4 + Math.sin(Math.max(0, Math.min(1, t)) * Math.PI) * 0.6; } } return 0; };
+  return { obstacles, updaters, portal, groundY, onBridge, portalPos: [0, 24] };
 }
 
 export function isBlocked(obstacles, x, z, r = 0.3) {

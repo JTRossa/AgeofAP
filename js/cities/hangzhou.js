@@ -1,14 +1,27 @@
 // Level 1 · City 1: Hangzhou (Lin'an), Southern Song China, c. 1200 CE
 // AP World History: Modern, Topic 1.1 Developments in East Asia
 // Structure: opening cinematic → 2 big puzzles + 2 game-show quizzes, plus the inventions hunt.
+import { buildWorld as buildHangzhou } from '../world.js';
+import { canalNetwork } from '../puzzles.js';
+import { quizShow } from '../quizshow.js';
+
+export const buildWorld = buildHangzhou;
+export const MUSIC = { intro: 'audio/music/hangzhou-intro.mp3', walk: 'audio/music/hangzhou-walk.mp3' };
+export const VOICES = { wei: 250, boatman: 150, liu: 380, official: 165, jaya: 340, bo: 230, lu: 205, farmer: 190, monk: 200, kid: 430, s_lin: 260, s_zhao: 175, s_chen: 240, s_fang: 290, s_gu: 220 };
+export const LOWER = ['huizi', 'bureaucracy', 'porcelain', 'patriarchy', 'meritocracy', 'commerce', 'paper', 'filial', 'proto', 'exam', 'confucianism', 'buddhism'];
+export const NEXT = { id: 'baghdad', name: 'Baghdad' };
+export const START_HINT = 'See the <b>!</b> over someone\'s head? That means a mission. Scholar Wei is north, across the canal bridge.';
+export const GAMES = { canal: p => canalNetwork(p), quiz1: () => quizShow(QUIZ1), final: () => quizShow(QUIZ_FINAL) };
+export const GAME_NAMES = { canal: 'Grand Canal network', quiz1: 'Time Trivia: Round 1', final: 'Time Trivia: Grand Final', mystery: 'Exam Hall mystery' };
 
 export const LEVEL = {
   id: 'L1-hangzhou',
   title: 'Level 1 · The Global Tapestry',
   place: 'Hangzhou, Song China · c. 1200 CE',
-  currency: { name: 'huizi', label: 'Huizi', note: 'Song paper money' },
+  currency: { name: 'huizi', label: 'Huizi', glyph: '貨', note: 'Song paper money' },
   start: { x: 0, z: 18 },
   artifactsTotal: 5,
+  cityName: 'Hangzhou',
 };
 
 export const GLOSSARY = {
@@ -56,22 +69,22 @@ export const OBJECTIVE_START = 'Find the nervous scholar near the Examination Ha
 // Opening film: still images of real historical artworks (Ken Burns style) with recorded narration.
 // Images are hotlinked from Wikimedia Commons (public domain unless noted). Audio: audio/l1/cine*.mp3
 export const CINEMATIC = [
-  { type: 'vortex', audio: 'audio/l1/cine0.mp3', text: 'Somewhere in time, a small and very badly maintained time machine is falling out of the sky.' },
-  { type: 'image', audio: 'audio/l1/cine1.mp3', text: 'Hangzhou, around 1200 CE. The capital of the Song dynasty, and perhaps the largest city on Earth, home to around a million people.',
+  { type: 'vortex', audio: 'audio/l1/cine0.mp3', dur: 6.9, text: 'Somewhere in time, a small and very badly maintained time machine is falling out of the sky.' },
+  { type: 'image', audio: 'audio/l1/cine1.mp3', dur: 10.8, text: 'Hangzhou, around 1200 CE. The capital of the Song dynasty, and perhaps the largest city on Earth, home to around a million people.',
     imgs: [{ file: 'Scenic_Attractions_of_West_Lake_西湖清趣圖_(11).jpg', kb: 'panRight', credit: 'Scenic Attractions of West Lake (detail), Southern Song dynasty. Freer Gallery of Art. Public domain.' }] },
-  { type: 'image', audio: 'audio/l1/cine2.mp3', text: 'But Hangzhou was not always the capital. That was Kaifeng, in the north, shown here in one of China\'s most famous paintings. In 1127, Jurchen invaders captured it.',
+  { type: 'image', audio: 'audio/l1/cine2.mp3', dur: 12.6, text: 'But Hangzhou was not always the capital. That was Kaifeng, in the north, shown here in one of China\'s most famous paintings. In 1127, Jurchen invaders captured it.',
     imgs: [{ file: 'Along_the_River_During_the_Qingming_Festival_(detail_of_original).jpg', kb: 'panLeft', credit: 'Zhang Zeduan, Along the River During the Qingming Festival (detail), early 1100s. Palace Museum, Beijing. Public domain.' }] },
-  { type: 'image', audio: 'audio/l1/cine3.mp3', text: 'The Song fled south and rebuilt their empire, with Hangzhou as the new capital. Historians call this the Southern Song.',
+  { type: 'image', audio: 'audio/l1/cine3.mp3', dur: 8.2, text: 'The Song fled south and rebuilt their empire, with Hangzhou as the new capital. Historians call this the Southern Song.',
     imgs: [{ file: 'China_-_Southern_Song_Dynasty-en.svg', kb: 'zoomIn', contain: true, bg: '#e8e4d8', credit: 'Map: China during the Southern Song dynasty. User:Mozzan, Wikimedia Commons, CC BY-SA 3.0.' }] },
-  { type: 'image', audio: 'audio/l1/cine4.mp3', text: 'The empire was run by scholar-officials. They earned their jobs by passing the civil service exam, after years of studying the Confucian classics.',
+  { type: 'image', audio: 'audio/l1/cine4.mp3', dur: 9.6, text: 'The empire was run by scholar-officials. They earned their jobs by passing the civil service exam, after years of studying the Confucian classics.',
     imgs: [{ file: 'Civilserviceexam1.jpg', kb: 'zoomIn', credit: 'Candidates read the posted exam results. Attributed to Qiu Ying, Ming dynasty (painted later, c. 1540). Public domain.' }] },
-  { type: 'image', audio: 'audio/l1/cine5.mp3', text: 'Fast-ripening Champa rice fed the crowds. Barges and ships carried trade, workshops turned out silk and porcelain, and people paid with paper money.',
+  { type: 'image', audio: 'audio/l1/cine5.mp3', dur: 10.7, text: 'Fast-ripening Champa rice fed the crowds. Barges and ships carried trade, workshops turned out silk and porcelain, and people paid with paper money.',
     imgs: [
       { file: 'Chinese_cargo_ships,_Song_Dynasty.jpg', kb: 'zoomIn', credit: 'Guo Zhongshu, Traveling on the River in Clearing Snow (detail), 10th century. Public domain.' },
       { file: 'Song_Longquan_Ware_Celadon_Jar.jpg', kb: 'zoomOut', contain: true, credit: 'Longquan celadon jar, Song dynasty. Photo: Gary Lee Todd, CC0.' },
       { file: 'Hue-tzu_(Song_Dynasty_government_issue),_1023_-_John_E._Sandrock.jpg', kb: 'zoomIn', contain: true, bg: '#2a2016', credit: 'An early Song government banknote (illustration). Public domain.' },
     ] },
-  { type: 'game', audio: 'audio/l1/cine6.mp3', text: 'And into the middle of all this... you crash-land, with only Astro, the time machine\'s grumpy navigation astrolabe, for company.',
+  { type: 'game', audio: 'audio/l1/cine6.mp3', dur: 9.0, text: 'And into the middle of all this... you crash-land, with only Astro, the time machine\'s grumpy navigation astrolabe, for company.',
     from: [0, 26, 36], to: [0, 9, 29], look: [0, 1, 18], lookTo: [0, 1, 18] },
 ];
 
@@ -112,7 +125,7 @@ export function quests(api) {
         if (r.exited) { await say('wei', 'Not ready yet? Fair enough. The Grand Final will wait for you.'); return; }
         flag('finalDone', true); marker('wei', null);
         artifact('Examination brush', 'A scholar\'s writing brush, worn down by fifteen years of study.');
-        await astro('That is enough huizi. The portal is open at the south end of the main street. Next stop on this level: {{dai-viet|Đại Việt}}, where they borrowed China\'s exam but kept their own emperor.');
+        await astro('That is enough huizi. The portal is open at the south end of the main street. Next stop: Baghdad, heart of the Islamic world.');
         objective('Walk into the time portal at the south end of the main street.');
         portal();
         return;
@@ -259,3 +272,37 @@ export const QUIZ_FINAL = {
     { source: { h: 'Same source', text: '"...Barges bring rice from the countryside along the canals..."' }, q: 'Which development most directly made a city this large possible?', options: [{ t: 'Higher farm output from Champa rice, moved by an expanding canal network', ok: true }, { t: 'The invention of steam-powered ships' }, { t: 'Grain imported from the Americas' }, { t: 'The end of the civil service exam' }], why: 'Causation: food surplus + cheap transport = big cities. The Americas are not connected to Afro-Eurasia until Unit 4!' },
   ],
 };
+
+export function journal(state) {
+  const f = state.flags;
+  return [
+    { done: f.canalDone, started: f.weiStarted, name: 'Big puzzle: Grand Canal network', hint: f.weiStarted ? 'Old Gao, by the west bridge.' : 'Talk to Scholar Wei first.', game: 'canal' },
+    { done: f.quiz1Done, started: f.weiFed, name: 'Game show: Time Trivia Round 1', hint: f.weiFed ? 'Madam Liu\'s teahouse.' : 'Locked.', game: 'quiz1' },
+    { done: f.mysteryDone, started: f.mysteryStarted, name: 'Big puzzle: Exam Hall mystery', hint: f.mysteryStarted ? `Interviews ${Object.keys(state.notes || {}).length}/5 · Clues ${(state.clues || []).length}/2 · Then accuse in your Casebook.` : 'Locked.', game: 'mystery' },
+    { done: f.finalDone, started: f.mysteryDone, name: 'Game show: Grand Final', hint: f.mysteryDone ? 'Scholar Wei, by the Exam Hall.' : 'Locked.', game: 'final' },
+  ];
+}
+export const RESULTS = [['canal', 'Grand Canal network'], ['quiz1', 'Time Trivia Round 1'], ['mystery', 'Exam Hall mystery'], ['final', 'Grand Final']];
+export const LEARNED = 'The Song ruled through a {{bureaucracy}} of scholar-officials chosen by the {{exam|civil service exam}}. {{neo|Neo-Confucianism}} stressed hierarchy and {{filial|filial piety}}, reinforcing {{patriarchy}}. {{champa|Champa rice}} and the {{canal|Grand Canal}} fed a booming, commercial economy with {{paper|paper money}} and mass-produced {{porcelain}}.';
+
+export async function mysterySolved({ say, astro }) {
+  await say('official', 'Zhao?! ... Guards, search his bags. ... Silver! And a draft of the letter! It WAS him.');
+  await say('s_zhao', 'But... my grandfather served at court! The best posts SHOULD go to families like mine!');
+  await say('official', 'Not in the Song. Here, officials earn their posts by passing the exam, and they owe their loyalty to the emperor, not to their family name. Take him away.');
+  await astro('Case closed. Zhao gave himself away twice: his family came from the old capital Kaifeng, and he thought birth mattered more than the exam.');
+}
+export async function mysteryWrong({ say, astro }, nm) {
+  await say('official', `${nm}? I questioned ${nm} myself. The evidence does not fit. A false accusation could ruin an honest man! Check your logic grid again.`);
+  await astro('Which cell did the marked paper come from? Work out who sat there. Use every statement.');
+}
+export const MYSTERY_DONE = { artifact: ['Examiner\'s seal', 'Stamped on every exam paper after names were covered and the papers recopied by clerks. Fair, anonymous, and extremely bureaucratic.'], objective: 'Return to Scholar Wei for the Grand Final of Astro\'s Time Trivia.', clearMarker: 'official', nextMarker: 'wei' };
+
+export const INVENTIONS = [
+  { id: 'compass', name: 'Magnetic compass', ic: '🧭', pos: [-22, 17], text: 'A magnetized needle that points south (yes, the Chinese thought of it as south-pointing). Song sailors used it to navigate out of sight of land.' },
+  { id: 'gunpowder', name: 'Gunpowder fire arrow', ic: '🎆', pos: [22, -20], text: 'Chinese alchemists searching for a potion of eternal life invented gunpowder instead. The Song used it in fire arrows, bombs, and early "fire lances". Oops.' },
+  { id: 'type', name: 'Movable type', ic: '🔤', pos: [-5, -27.5], text: 'Around 1040, an inventor named Bi Sheng made individual characters from baked clay that could be rearranged to print any page.' },
+  { id: 'clock', name: 'Water-powered clock', ic: '⏰', pos: [24, 26], text: 'In 1090 Su Song built a giant astronomical clock tower driven by a water wheel. Astro considers him a distant cousin.' },
+  { id: 'iron', name: 'Iron ingot', ic: '⛏️', pos: [-25, 4.5], text: 'Song iron production boomed, possibly over 100,000 tons a year, for tools, weapons, and even bridges. Fueled partly by coal.' },
+];
+export const HUNT_HINT = 'Little Mei, on the main street.';
+export const HUNT_DONE = { artifact: ['Song inventions display', 'Compass, gunpowder, movable type, a water clock and iron. Not bad for one dynasty.'], kid: 'kid', bubble: 'All five! Go and tell Little Mei. She will be insufferable about it.' };

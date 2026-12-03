@@ -1,16 +1,34 @@
 import * as THREE from 'three';
-import { buildWorld, isBlocked } from './world.js';
+import { isBlocked } from './world.js';
 import { makeFigure, animateFigure, makeLabel, makeAstro, portraitOf } from './characters.js';
 import { sfx, babble, playMusic, stopMusic, duckMusic, isSfxOn, isMusicOn, setSfx, setMusic, unlock } from './audio.js';
-const MUSIC = { intro: 'audio/music/hangzhou-intro.mp3', walk: 'audio/music/hangzhou-walk.mp3' };
-const VOICES = { astro: 650, player: 300, wei: 250, boatman: 150, liu: 380, official: 165, jaya: 340, bo: 230, lu: 205, farmer: 190, monk: 200, kid: 430, s_lin: 260, s_zhao: 175, s_chen: 240, s_fang: 290, s_gu: 220 };
-import { LEVEL, GLOSSARY, CAST, INTRO, CINEMATIC, MYSTERY, QUIZ1, QUIZ_FINAL, OBJECTIVE_START, quests } from './level1-hangzhou.js';
-import { initMinigames, INVENTIONS, inventionCard } from './minigames.js';
-import { initPuzzles, canalNetwork, openCasebook } from './puzzles.js';
-import { initQuiz, quizShow } from './quizshow.js';
+import { initMinigames, inventionCard } from './minigames.js';
+import { initPuzzles, openCasebook } from './puzzles.js';
+import { initQuiz } from './quizshow.js';
+import { initPuzzles2 } from './puzzles2.js';
+
+// ---------- City selection ----------
+export const CITIES = [
+  { id: 'hangzhou', name: 'Hangzhou', sub: 'Song China · c. 1200 CE', topic: 'Topic 1.1 East Asia' },
+  { id: 'baghdad', name: 'Baghdad', sub: 'Abbasid Caliphate · 1257 CE', topic: 'Topic 1.2 Dar al-Islam' },
+];
+const urlCity = new URLSearchParams(location.search).get('city');
+let CITY_ID = urlCity || localStorage.getItem('ageofap.city') || 'hangzhou';
+if (!CITIES.find(c => c.id === CITY_ID)) CITY_ID = 'hangzhou';
+localStorage.setItem('ageofap.city', CITY_ID);
+const C = await import(`./cities/${CITY_ID}.js`);
+const { LEVEL, GLOSSARY, CAST, INTRO, CINEMATIC, OBJECTIVE_START, quests, INVENTIONS } = C;
+const MYSTERY = C.MYSTERY || null;
+const MUSIC = C.MUSIC;
+const VOICES = { astro: 650, player: 300, ...C.VOICES };
+const CUR = LEVEL.currency.name;
 
 const $ = id => document.getElementById(id);
-const SAVE_KEY = 'ageofap.save.v1';
+const SAVE_KEY = CITY_ID === 'hangzhou' ? 'ageofap.save.v1' : 'ageofap.save.' + CITY_ID;
+const PROFILE_KEY = 'ageofap.profile';
+const saveKeyOf = id => id === 'hangzhou' ? 'ageofap.save.v1' : 'ageofap.save.' + id;
+const loadProfile = () => { try { return JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch (e) { return null; } };
+const saveProfile = () => { try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: state.name, look: state.look })); } catch (e) {} };
 const GFX_KEY = 'ageofap.lowgfx';
 const SHIRTS = [0x2e6fb5, 0xa8281c, 0x2f8a4a, 0x7a3a8a, 0xe67e22, 0x1b1b1b, 0xf1c40f, 0x16a2b8];
 const HATS = [['traveller', 'Explorer hat'], ['spiky', 'Spiky hair'], ['bun', 'Hair bun'], ['hood', 'Hood'], ['none', 'Bald and bold']];
@@ -22,12 +40,23 @@ function freshState() {
 let state = freshState();
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
 function save() { try { const p = player ? { x: player.position.x, z: player.position.z } : state.pos; state.pos = p; localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
-const encodeSave = () => 'AOAP1-' + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+const encodeSave = () => {
+  save();
+  const all = { profile: loadProfile(), city: CITY_ID, saves: {} };
+  for (const c of CITIES) { const v = localStorage.getItem(saveKeyOf(c.id)); if (v) all.saves[c.id] = JSON.parse(v); }
+  return 'AOAP2-' + btoa(unescape(encodeURIComponent(JSON.stringify(all))));
+};
 function decodeSave(code) {
-  const c = code.trim().replace(/^AOAP1-/, '');
-  const s = JSON.parse(decodeURIComponent(escape(atob(c))));
-  if (!s || s.v !== 1) throw new Error('bad');
-  return s;
+  const c = code.trim();
+  if (c.startsWith('AOAP1-')) { const s = JSON.parse(decodeURIComponent(escape(atob(c.slice(6))))); if (!s || s.v !== 1) throw new Error('bad'); return { profile: { name: s.name, look: s.look }, city: 'hangzhou', saves: { hangzhou: s } }; }
+  const all = JSON.parse(decodeURIComponent(escape(atob(c.replace(/^AOAP2-/, '')))));
+  if (!all || !all.saves) throw new Error('bad');
+  return all;
+}
+function applyAllSaves(all) {
+  if (all.profile) localStorage.setItem(PROFILE_KEY, JSON.stringify(all.profile));
+  for (const [id, sv] of Object.entries(all.saves)) localStorage.setItem(saveKeyOf(id), JSON.stringify(sv));
+  localStorage.setItem('ageofap.city', all.city || 'hangzhou');
 }
 
 // ---------- Renderer / scene ----------
@@ -47,7 +76,7 @@ renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 200);
-const world = buildWorld(scene, lowGfx);
+const world = C.buildWorld(scene, lowGfx);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 // ---------- Characters ----------
@@ -97,7 +126,7 @@ for (const id of Object.keys(CAST)) portraits[id] = portraitOf(npcs[id]);
 const NAMES = { astro: ['Astro', 'Grumpy time-machine part'] };
 
 // ---------- Text helpers ----------
-const LOWER = new Set(['huizi', 'bureaucracy', 'porcelain', 'patriarchy', 'meritocracy', 'commerce', 'paper', 'filial', 'proto', 'exam', 'confucianism', 'buddhism']);
+const LOWER = new Set(C.LOWER || []);
 function rich(text) {
   return text.replace(/\{\{([\w-]+)(?:\|([^}]+))?\}\}/g, (_, k, disp) => {
     const g = GLOSSARY[k]; if (!g) return disp || k;
@@ -228,7 +257,7 @@ async function ask(who, prompt, options, full = 10) {
 
 async function giveReward(n, why = '') {
   state.huizi += n; updateHUD(); bumpCoin(); sfx.coin();
-  toast(`+${n} huizi${why ? ` <small style="font-weight:500">· ${why}</small>` : ''}`);
+  toast(`+${n} ${CUR}${why ? ` <small style="font-weight:500">· ${why}</small>` : ''}`);
   save();
 }
 
@@ -294,16 +323,18 @@ const api = {
   },
   note(id, text) { state.notes = state.notes || {}; if (!state.notes[id]) { state.notes[id] = text; toast('Added to your Casebook'); } save(); },
   inventionsFound: () => (state.found || []).length,
+  toast: (h, ms) => toast(h, ms),
   progressOf: name => !!(state.progress && state.progress[name] && state.progress[name].results && state.progress[name].results.length),
   startHunt() { spawnHunt(); astroBubble('Radar on! Watch the bars at the top of the screen.'); },
   startMystery() { spawnClues(); updateHUD(); },
   casebook: () => runCasebook(),
 };
-const GAMES = { canal: p => canalNetwork(p), quiz1: () => quizShow(QUIZ1), final: () => quizShow(QUIZ_FINAL) };
-const GAME_NAMES = { canal: 'Grand Canal network', quiz1: 'Time Trivia: Round 1', final: 'Time Trivia: Grand Final', mystery: 'Exam Hall mystery' };
+const GAMES = C.GAMES;
+const GAME_NAMES = C.GAME_NAMES;
 initMinigames({ openModal, closeModal, rich });
 initPuzzles({ openModal, closeModal, rich });
 initQuiz({ openModal, closeModal, rich });
+initPuzzles2({ openModal, closeModal, rich });
 
 // ---------- Exam Hall mystery: clues in the world + casebook ----------
 let collecting = false;
@@ -349,25 +380,22 @@ async function runCasebook() {
   save();
   if (accused) {
     mode = 'talk'; talkingTo = talkingTo || 'official';
+    const dlg = { say, astro: astroSay };
     if (accused === MYSTERY.culprit) {
-      await say('official', 'Zhao?! ... Guards, search his bags. ... Silver! And a draft of the letter! It WAS him.');
-      await say('s_zhao', 'But... my grandfather served at court! The best posts SHOULD go to families like mine!');
-      await say('official', 'Not in the Song. Here, officials earn their posts by passing the exam, and they owe their loyalty to the emperor, not to their family name. Take him away.');
-      await astroSay('Case closed. Zhao gave himself away twice: his family came from the old capital Kaifeng, and he thought birth mattered more than the exam.');
-      const wrong = state.flags.wrongAcc || 0, allClues = (state.clues || []).length === MYSTERY.clues.length && Object.keys(state.notes || {}).length === 5;
+      await C.mysterySolved(dlg);
+      const wrong = state.flags.wrongAcc || 0, allClues = (state.clues || []).length === MYSTERY.clues.length && Object.keys(state.notes || {}).length === MYSTERY.suspects.length;
       const stars = wrong === 0 && allClues ? 3 : wrong <= 1 ? 2 : 1;
       state.stars = state.stars || {}; state.stars.mystery = Math.max(state.stars.mystery || 0, stars);
-      showStars(stars, 'Exam Hall mystery solved!');
-      await giveReward([0, 15, 25, 35][stars], `${'★'.repeat(stars)} Exam Hall mystery`);
-      api.artifact('Examiner\'s seal', 'Stamped on every exam paper after names were covered and the papers recopied by clerks. Fair, anonymous, and extremely bureaucratic.');
-      state.flags.mysteryDone = true; setMarker('official', null); setMarker('wei', '!');
-      api.objective('Return to Scholar Wei for the Grand Final of Astro\'s Time Trivia.');
+      showStars(stars, GAME_NAMES.mystery + ' solved!');
+      await giveReward([0, 15, 25, 35][stars], `${'★'.repeat(stars)} ${GAME_NAMES.mystery}`);
+      const D = C.MYSTERY_DONE;
+      api.artifact(...D.artifact);
+      state.flags.mysteryDone = true; setMarker(D.clearMarker, null); setMarker(D.nextMarker, '!');
+      api.objective(D.objective);
       updateHUD();
     } else {
       state.flags.wrongAcc = (state.flags.wrongAcc || 0) + 1; sfx.wrong();
-      const nm = MYSTERY.suspects.find(x => x.id === accused).name;
-      await say('official', `${nm}? I questioned ${nm} myself. The evidence does not fit. A false accusation could ruin an honest man! Check your logic grid again.`);
-      await astroSay('Which cell did the marked paper come from? Work out who sat there. Use every statement.');
+      await C.mysteryWrong(dlg, MYSTERY.suspects.find(x => x.id === accused).name);
     }
     $('dialogue').classList.add('hidden');
     mode = 'play'; talkingTo = null; save();
@@ -412,11 +440,12 @@ async function updateHunt(dt, t) {
       state.found.push(id); save(); sfx.collect();
       await inventionCard(g.userData.inv, state.found.length, INVENTIONS.length);
       if (state.found.length === INVENTIONS.length) {
-        state.flags.huntDone = true; setMarker('kid', null);
+        const HD = C.HUNT_DONE;
+        state.flags.huntDone = true; setMarker(HD.kid, null);
         $('radar').classList.add('hidden');
         await giveReward(20, 'All 5 inventions found!');
-        api.artifact('Song inventions display', 'Compass, gunpowder, movable type, a water clock and iron. Not bad for one dynasty.');
-        astroBubble('All five! Go and tell Little Mei. She will be insufferable about it.');
+        api.artifact(...HD.artifact);
+        astroBubble(HD.bubble);
       }
       mode = 'play'; collecting = false;
     }
@@ -482,13 +511,8 @@ marker3d.rotation.x = -Math.PI / 2; marker3d.visible = false; scene.add(marker3d
 let markerT = 0;
 
 // ---------- Movement ----------
-const BRIDGES = [0, -16];
-function groundY(x, z) {
-  for (const bx of BRIDGES) {
-    if (Math.abs(x - bx) < 1.8 && Math.abs(z + 4) < 2.8) { const t = (z + 6.8) / 5.6; return 0.4 + Math.sin(Math.max(0, Math.min(1, t)) * Math.PI) * 0.6; }
-  }
-  return 0;
-}
+const groundY = (x, z) => world.groundY ? world.groundY(x, z) : 0;
+const isOnBridge = (x, z) => world.onBridge ? world.onBridge(x, z) : false;
 function tryMove(obj, dx, dz, r = 0.32) {
   const p = obj.position;
   let moved = false;
@@ -496,7 +520,6 @@ function tryMove(obj, dx, dz, r = 0.32) {
   if (!isBlocked(world.obstacles, p.x, p.z + dz, r) || isOnBridge(p.x, p.z + dz)) { p.z += dz; moved = true; }
   return moved;
 }
-function isOnBridge(x, z) { return BRIDGES.some(bx => Math.abs(x - bx) < 1.45 && Math.abs(z + 4) < 3.2); }
 
 let nearNPC = null, stepT = 0;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -543,7 +566,7 @@ function updatePlayer(dt) {
   if (best && mode === 'play') { tb.textContent = `Talk to ${CAST[best].name}  (E)`; tb.classList.remove('hidden'); } else tb.classList.add('hidden');
 
   // portal
-  if (world.portal.visible && Math.hypot(player.position.x - 0, player.position.z - 24) < 1.6 && mode === 'play') levelComplete();
+  if (world.portal.visible && Math.hypot(player.position.x - world.portalPos[0], player.position.z - world.portalPos[1]) < 1.6 && mode === 'play') levelComplete();
 }
 
 function updateNPCs(dt) {
@@ -652,13 +675,10 @@ function openJournal() {
   const row = (done, started, name, hint, g) => `<div class="art"><div class="ic">${done ? '✓' : started ? '…' : '•'}</div><div style="flex:1"><b>${name}</b><br><span style="opacity:.8">${done ? 'Complete' : hint}</span></div>${stars(g)}</div>`;
   const arts = state.artifacts.length ? state.artifacts.map(a => `<div class="art"><div class="ic">★</div><div><b>${a.name}</b><br><span style="opacity:.8">${a.desc}</span></div></div>`).join('') : '<p style="opacity:.7;font-size:14px">None yet.</p>';
   openModal(`<h2>Traveller's Journal</h2>
-    <p style="margin:0"><b>${state.name}</b> · ${LEVEL.place} · <b>${state.huizi}</b> huizi</p>
-    <div class="journal-sec"><h3>Hangzhou</h3>
-      ${row(f.canalDone, f.weiStarted, 'Big puzzle: Grand Canal network', f.weiStarted ? 'Old Gao, by the west bridge.' : 'Talk to Scholar Wei first.', 'canal')}
-      ${row(f.quiz1Done, f.weiFed, 'Game show: Time Trivia Round 1', f.weiFed ? 'Madam Liu\'s teahouse.' : 'Locked.', 'quiz1')}
-      ${row(f.mysteryDone, f.mysteryStarted, 'Big puzzle: Exam Hall mystery', f.mysteryStarted ? `Interviews ${Object.keys(state.notes || {}).length}/5 · Clues ${(state.clues || []).length}/2 · Then accuse in your Casebook.` : 'Locked.', 'mystery')}
-      ${row(f.finalDone, f.mysteryDone, 'Game show: Grand Final', f.mysteryDone ? 'Scholar Wei, by the Exam Hall.' : 'Locked.', 'final')}
-      ${row(f.huntDone, f.huntStarted, 'Inventions hunt (optional)', f.huntStarted ? `Found ${(state.found || []).length} of 5. Follow the radar.` : 'Little Mei, on the main street.')}
+    <p style="margin:0"><b>${state.name}</b> · ${LEVEL.place} · <b>${state.huizi}</b> ${CUR}</p>
+    <div class="journal-sec"><h3>${LEVEL.cityName}</h3>
+      ${C.journal(state).map(r => row(r.done, r.started, r.name, r.hint, r.game)).join('')}
+      ${row(f.huntDone, f.huntStarted, 'Inventions hunt (optional)', f.huntStarted ? `Found ${(state.found || []).length} of ${INVENTIONS.length}. Follow the radar.` : C.HUNT_HINT || 'Look for the curious kid.')}
     </div>
     <div class="journal-sec"><h3>Artifacts for your base: ${state.artifacts.length} / ${LEVEL.artifactsTotal}</h3>${arts}</div>
     <div class="modal-actions"><button class="big" id="jClose">Close</button></div>`);
@@ -680,7 +700,7 @@ function openMenu() {
     </div>`);
   $('mCopy').onclick = async () => { const t = $('codeOut'); t.select(); try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } toast('Save code copied'); };
   $('mCine').onclick = async () => { closeModal(); await playCinematic(); mode = 'play'; };
-  $('mRestart').onclick = () => { if (confirm('Start Level 1 again? Your progress on this device will be reset.')) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
+  $('mRestart').onclick = () => { if (confirm(`Start ${LEVEL.cityName} again? Your progress in this city on this device will be reset.`)) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
   $('mClose').onclick = () => { closeModal(); mode = 'play'; };
 }
 $('btn-journal').onclick = openJournal;
@@ -748,10 +768,9 @@ function playCinematic() {
     const vBtn = $('cineVoice');
     vBtn.textContent = cineMuted ? 'Narrator: off' : 'Narrator: on';
     vBtn.onclick = () => { cineMuted = !cineMuted; vBtn.textContent = cineMuted ? 'Narrator: off' : 'Narrator: on'; if (cineAudio) cineAudio.muted = cineMuted; };
-    const durations = [6.9, 10.8, 12.6, 8.2, 9.6, 10.7, 9.0];
     for (let si = 0; si < CINEMATIC.length && !skipped; si++) {
       const shot = CINEMATIC[si];
-      const dur = (durations[si] || 8) + 0.8;
+      const dur = (shot.dur || 8) + 0.8;
       $('cineCap').classList.remove('show'); void $('cineCap').offsetWidth;
       $('cineCap').textContent = shot.text; $('cineCap').classList.add('show');
       $('cineCredit').textContent = '';
@@ -839,6 +858,7 @@ async function startPlay(first = false) {
   $('title').classList.add('hidden');
   $('hud').classList.remove('hidden');
   $('hud-level').textContent = LEVEL.title; $('hud-place').textContent = LEVEL.place;
+  document.querySelector('.coin-icon').textContent = LEVEL.currency.glyph || '¤'; $('coin-label').textContent = LEVEL.currency.label;
   spawnPlayer();
   applyMarkers();
   world.portal.visible = !!state.flags.portal;
@@ -851,7 +871,8 @@ async function startPlay(first = false) {
   playMusic(MUSIC.walk, { volume: 0.3, fade: 2500 });
   mode = 'play';
   save();
-  setTimeout(() => { if (!state.flags.weiStarted) astroBubble('See the <b>!</b> over someone\'s head? That means a mission. Scholar Wei is north, across the canal bridge.'); }, 1200);
+  if (state.exchanged && !state.exchanged.shown) { state.exchanged.shown = true; setTimeout(() => astroBubble(`Exchange Desk: your ${state.exchanged.amount} ${state.exchanged.cur} became <b>${state.exchanged.got} ${CUR}</b>. Different era, different money.`, 7000), 400); save(); }
+  else setTimeout(() => { if (!Object.keys(state.flags).length) astroBubble(C.START_HINT); }, 1200);
 }
 
 async function levelComplete() {
@@ -859,29 +880,52 @@ async function levelComplete() {
   state.flags.levelDone = true; save();
   const st = state.stars || {};
   const line = (k, n) => `<div class="art"><div class="ic">${st[k] ? '✓' : '–'}</div><div style="flex:1"><b>${n}</b></div><span class="jstars">${st[k] ? '★'.repeat(st[k]) + '☆'.repeat(3 - st[k]) : ''}</span></div>`;
+  const next = C.NEXT;
   openModal(rich(`<h2>Portal charged!</h2>
-    <p>You earned <b>${state.huizi} huizi</b> in Hangzhou. Astro converts them at the <b>Exchange Desk</b> for the next city.</p>
-    <div class="journal-sec"><h3>Your results</h3>${line('canal', 'Grand Canal network')}${line('quiz1', 'Time Trivia Round 1')}${line('mystery', 'Exam Hall mystery')}${line('final', 'Grand Final')}</div>
-    <div class="journal-sec"><h3>What you learned</h3>
-    <p style="font-size:15px;margin:0">The Song ruled through a {{bureaucracy}} of scholar-officials chosen by the {{exam|civil service exam}}. {{neo|Neo-Confucianism}} stressed hierarchy and {{filial|filial piety}}, reinforcing {{patriarchy}}. {{champa|Champa rice}} and the {{canal|Grand Canal}} fed a booming, commercial economy with {{paper|paper money}} and mass-produced {{porcelain}}.</p></div>
-    <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> End of the Hangzhou build. Next stop in the full game: {{dai-viet|Đại Việt}}, where they borrowed China's exam but definitely not China's emperor.</div></div>
-    <div class="modal-actions"><button class="big secondary" id="lcStay">Keep exploring</button></div>`));
-  $('lcStay').onclick = () => { closeModal(); mode = 'play'; player.position.z = 20; };
+    <p>You earned <b>${state.huizi} ${CUR}</b> in ${LEVEL.cityName}.${next ? ` Astro will convert them at the <b>Exchange Desk</b> when you arrive in ${next.name}.` : ''}</p>
+    <div class="journal-sec"><h3>Your results</h3>${C.RESULTS.map(([k, n]) => line(k, n)).join('')}</div>
+    <div class="journal-sec"><h3>What you learned</h3><p style="font-size:15px;margin:0">${C.LEARNED}</p></div>
+    <div class="modal-actions"><button class="big secondary" id="lcStay">Keep exploring</button>${next ? `<button class="big" id="lcGo">Travel to ${next.name} ▸</button>` : ''}</div>`));
+  $('lcStay').onclick = () => { closeModal(); mode = 'play'; player.position.z -= 3; };
+  if (next) $('lcGo').onclick = () => travelTo(next.id);
+}
+function travelTo(id) {
+  save();
+  try { localStorage.setItem('ageofap.carry', JSON.stringify({ from: CITY_ID, cur: CUR, amount: state.huizi })); } catch (e) {}
+  localStorage.setItem('ageofap.city', id);
+  location.href = location.pathname + '?city=' + id;
 }
 
 // ---------- Title screen ----------
 const existing = loadSave();
+$('title-city').textContent = `Current city: ${LEVEL.place}`;
+if (existing && existing.started) $('btn-new').textContent = 'Restart this city';
 if (!existing || !existing.started) $('btn-continue').classList.add('hidden');
 $('btn-new').onclick = async () => {
   sfx.click();
-  if (existing && existing.started && !confirm('Start a new game? This replaces your saved progress on this device.')) return;
+  if (existing && existing.started && !confirm(`Start ${LEVEL.cityName} from the beginning? This replaces your saved progress in this city on this device.`)) return;
   state = freshState();
   $('title').classList.add('hidden');
-  await creator();
+  const prof = loadProfile();
+  if (prof && prof.name && CITY_ID !== 'hangzhou') { state.name = prof.name; state.look = prof.look; }
+  else { playMusic(MUSIC.walk, { volume: 0.2 }); await creator(); saveProfile(); }
+  // currency exchange from the previous city
+  try {
+    const carry = JSON.parse(localStorage.getItem('ageofap.carry'));
+    if (carry && carry.from !== CITY_ID && LEVEL.currency.rate) { state.huizi = Math.floor(carry.amount / LEVEL.currency.rate); state.exchanged = { ...carry, got: state.huizi }; localStorage.removeItem('ageofap.carry'); }
+  } catch (e) {}
   state.started = true;
   startPlay(true);
 };
 $('btn-continue').onclick = () => { state = existing; startPlay(); };
+$('btn-city').onclick = () => {
+  const prog = id => { try { const v = JSON.parse(localStorage.getItem(saveKeyOf(id))); return v ? (v.flags && v.flags.levelDone ? 'Complete' : 'In progress') : 'Not started'; } catch (e) { return 'Not started'; } };
+  openModal(`<h2>Choose a city</h2><p>Level 1 · The Global Tapestry (c. 1200 to 1450)</p>
+    ${CITIES.map(c => `<button class="city-pick${c.id === CITY_ID ? ' cur' : ''}" data-c="${c.id}"><b>${c.name}</b><span>${c.sub} · ${c.topic}</span><small>${prog(c.id)}</small></button>`).join('')}
+    <div class="modal-actions"><button class="big secondary" id="cpClose">Close</button></div>`);
+  document.querySelectorAll('.city-pick').forEach(b => b.onclick = () => { localStorage.setItem('ageofap.city', b.dataset.c); location.href = location.pathname + '?city=' + b.dataset.c; });
+  $('cpClose').onclick = closeModal;
+};
 $('btn-film').onclick = async () => { sfx.click(); $('title').classList.add('hidden'); await playCinematic(); $('hud').classList.add('hidden'); $('title').classList.remove('hidden'); mode = 'title'; };
 $('btn-load').onclick = () => {
   openModal(`<h2>Load a save code</h2><p>Paste the code you copied from the Menu on another device.</p>
@@ -891,7 +935,7 @@ $('btn-load').onclick = () => {
   $('ldCancel').onclick = closeModal;
   $('codeIn').oninput = () => $('codeErr').classList.add('hidden');
   $('ldGo').onclick = () => {
-    try { state = decodeSave($('codeIn').value); state.started = true; closeModal(); startPlay(); }
+    try { const all = decodeSave($('codeIn').value); applyAllSaves(all); location.href = location.pathname + '?city=' + (all.city || 'hangzhou'); }
     catch (e) { $('codeErr').classList.remove('hidden'); }
   };
 };
