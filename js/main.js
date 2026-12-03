@@ -695,13 +695,15 @@ function openMenu() {
     <div class="modal-actions" style="justify-content:space-between">
       <button class="big secondary" id="mCopy">Copy code</button>
       <button class="big secondary" id="mCine">Replay intro film</button>
-      <button class="big secondary" id="mRestart">Restart level</button>
+      <button class="big secondary" id="mMap">◂ Back to map</button>
+      <button class="big secondary" id="mRestart">Restart city</button>
       <button class="big" id="mClose">Back to game</button>
     </div>`);
   $('mCopy').onclick = async () => { const t = $('codeOut'); t.select(); try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } toast('Save code copied'); };
   $('mCine').onclick = async () => { closeModal(); await playCinematic(); mode = 'play'; };
   $('mRestart').onclick = () => { if (confirm(`Start ${LEVEL.cityName} again? Your progress in this city on this device will be reset.`)) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
   $('mClose').onclick = () => { closeModal(); mode = 'play'; };
+  $('mMap').onclick = () => { save(); location.href = location.pathname + '?map=1'; };
 }
 $('btn-journal').onclick = openJournal;
 $('btn-menu').onclick = openMenu;
@@ -880,14 +882,14 @@ async function levelComplete() {
   state.flags.levelDone = true; save();
   const st = state.stars || {};
   const line = (k, n) => `<div class="art"><div class="ic">${st[k] ? '✓' : '–'}</div><div style="flex:1"><b>${n}</b></div><span class="jstars">${st[k] ? '★'.repeat(st[k]) + '☆'.repeat(3 - st[k]) : ''}</span></div>`;
-  const next = C.NEXT;
+  const next = true;
   openModal(rich(`<h2>Portal charged!</h2>
-    <p>You earned <b>${state.huizi} ${CUR}</b> in ${LEVEL.cityName}.${next ? ` Astro will convert them at the <b>Exchange Desk</b> when you arrive in ${next.name}.` : ''}</p>
+    <p>You earned <b>${state.huizi} ${CUR}</b> in ${LEVEL.cityName}. Astro will convert them at the <b>Exchange Desk</b> in your next city.</p>
     <div class="journal-sec"><h3>Your results</h3>${C.RESULTS.map(([k, n]) => line(k, n)).join('')}</div>
     <div class="journal-sec"><h3>What you learned</h3><p style="font-size:15px;margin:0">${C.LEARNED}</p></div>
-    <div class="modal-actions"><button class="big secondary" id="lcStay">Keep exploring</button>${next ? `<button class="big" id="lcGo">Travel to ${next.name} ▸</button>` : ''}</div>`));
+    <div class="modal-actions"><button class="big secondary" id="lcStay">Keep exploring</button><button class="big" id="lcGo">Back to the map ▸</button></div>`));
   $('lcStay').onclick = () => { closeModal(); mode = 'play'; player.position.z -= 3; };
-  if (next) $('lcGo').onclick = () => travelTo(next.id);
+  $('lcGo').onclick = () => { save(); try { localStorage.setItem('ageofap.carry', JSON.stringify({ from: CITY_ID, cur: CUR, amount: state.huizi })); } catch (e) {} location.href = location.pathname + '?map=1&done=' + CITY_ID; };
 }
 function travelTo(id) {
   save();
@@ -898,47 +900,28 @@ function travelTo(id) {
 
 // ---------- Title screen ----------
 const existing = loadSave();
-$('title-city').textContent = `Current city: ${LEVEL.place}`;
-if (existing && existing.started) $('btn-new').textContent = 'Restart this city';
-if (!existing || !existing.started) $('btn-continue').classList.add('hidden');
-$('btn-new').onclick = async () => {
-  sfx.click();
-  if (existing && existing.started && !confirm(`Start ${LEVEL.cityName} from the beginning? This replaces your saved progress in this city on this device.`)) return;
-  state = freshState();
-  $('title').classList.add('hidden');
+$('title').classList.add('hidden');
+{
   const prof = loadProfile();
-  if (prof && prof.name && CITY_ID !== 'hangzhou') { state.name = prof.name; state.look = prof.look; }
-  else { playMusic(MUSIC.walk, { volume: 0.2 }); await creator(); saveProfile(); }
-  // currency exchange from the previous city
-  try {
-    const carry = JSON.parse(localStorage.getItem('ageofap.carry'));
-    if (carry && carry.from !== CITY_ID && LEVEL.currency.rate) { state.huizi = Math.floor(carry.amount / LEVEL.currency.rate); state.exchanged = { ...carry, got: state.huizi }; localStorage.removeItem('ageofap.carry'); }
-  } catch (e) {}
-  state.started = true;
-  startPlay(true);
-};
-$('btn-continue').onclick = () => { state = existing; startPlay(); };
-$('btn-city').onclick = () => {
-  const prog = id => { try { const v = JSON.parse(localStorage.getItem(saveKeyOf(id))); return v ? (v.flags && v.flags.levelDone ? 'Complete' : 'In progress') : 'Not started'; } catch (e) { return 'Not started'; } };
-  openModal(`<h2>Choose a city</h2><p>Level 1 · The Global Tapestry (c. 1200 to 1450)</p>
-    ${CITIES.map(c => `<button class="city-pick${c.id === CITY_ID ? ' cur' : ''}" data-c="${c.id}"><b>${c.name}</b><span>${c.sub} · ${c.topic}</span><small>${prog(c.id)}</small></button>`).join('')}
-    <div class="modal-actions"><button class="big secondary" id="cpClose">Close</button></div>`);
-  document.querySelectorAll('.city-pick').forEach(b => b.onclick = () => { localStorage.setItem('ageofap.city', b.dataset.c); location.href = location.pathname + '?city=' + b.dataset.c; });
-  $('cpClose').onclick = closeModal;
-};
-$('btn-film').onclick = async () => { sfx.click(); $('title').classList.add('hidden'); await playCinematic(); $('hud').classList.add('hidden'); $('title').classList.remove('hidden'); mode = 'title'; };
-$('btn-load').onclick = () => {
-  openModal(`<h2>Load a save code</h2><p>Paste the code you copied from the Menu on another device.</p>
-    <textarea class="savecode" id="codeIn" placeholder="AOAP1-..."></textarea>
-    <p id="codeErr" class="hidden" style="color:var(--bad);font-size:14px">That code didn't work. Check you copied all of it.</p>
-    <div class="modal-actions"><button class="big secondary" id="ldCancel">Cancel</button><button class="big" id="ldGo">Load</button></div>`);
-  $('ldCancel').onclick = closeModal;
-  $('codeIn').oninput = () => $('codeErr').classList.add('hidden');
-  $('ldGo').onclick = () => {
-    try { const all = decodeSave($('codeIn').value); applyAllSaves(all); location.href = location.pathname + '?city=' + (all.city || 'hangzhou'); }
-    catch (e) { $('codeErr').classList.remove('hidden'); }
-  };
-};
+  if (!prof) location.href = location.pathname;
+  else {
+    const go = () => {
+      unlock(); closeModal();
+      if (existing && existing.started) { state = existing; startPlay(); return; }
+      state = freshState(); state.name = prof.name; state.look = prof.look;
+      try {
+        const carry = JSON.parse(localStorage.getItem('ageofap.carry'));
+        if (carry && carry.from !== CITY_ID && LEVEL.currency.rate) { state.huizi = Math.floor(carry.amount / LEVEL.currency.rate); state.exchanged = { ...carry, got: state.huizi }; localStorage.removeItem('ageofap.carry'); }
+      } catch (e) {}
+      state.started = true;
+      startPlay(true);
+    };
+    openModal(`<div class="arrive"><div class="lc-num">${LEVEL.title.split('·')[0].trim().toUpperCase()}</div><h2>${LEVEL.cityName}</h2><p class="lc-years">${LEVEL.place}</p>
+      <div class="modal-actions" style="justify-content:center"><button class="big secondary" id="arBack">◂ Map</button><button class="big" id="arGo">${existing && existing.started ? 'Continue ▸' : 'Enter the city ▸'}</button></div></div>`);
+    $('arGo').onclick = go;
+    $('arBack').onclick = () => { location.href = location.pathname + '?map=1'; };
+  }
+}
 
 // debug hook for automated testing
 window.__aoap = { get mode() { return mode; }, get state() { return state; }, get player() { return player; }, talkTo, npcs, games: GAMES, runCasebook };
