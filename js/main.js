@@ -1,0 +1,599 @@
+import * as THREE from 'three';
+import { buildWorld, isBlocked } from './world.js';
+import { makeFigure, animateFigure, makeLabel, makeAstro, portraitOf } from './characters.js';
+import { sfx, setMuted, isMuted } from './audio.js';
+import { LEVEL, GLOSSARY, CAST, INTRO, OBJECTIVE_START, quests } from './level1-hangzhou.js';
+
+const $ = id => document.getElementById(id);
+const SAVE_KEY = 'ageofap.save.v1';
+const GFX_KEY = 'ageofap.lowgfx';
+const SHIRTS = [0x2e6fb5, 0xa8281c, 0x2f8a4a, 0x7a3a8a, 0xe67e22, 0x1b1b1b, 0xf1c40f, 0x16a2b8];
+const HATS = [['traveller', 'Explorer hat'], ['spiky', 'Spiky hair'], ['bun', 'Hair bun'], ['hood', 'Hood'], ['none', 'Bald and bold']];
+
+// ---------- State ----------
+function freshState() {
+  return { v: 1, name: 'Traveller', look: { shirt: 0x2e6fb5, hat: 'traveller', hatColor: 0x6b4423 }, huizi: 0, flags: {}, items: {}, artifacts: [], objective: OBJECTIVE_START, markers: {}, pos: { ...LEVEL.start }, started: false };
+}
+let state = freshState();
+function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
+function save() { try { const p = player ? { x: player.position.x, z: player.position.z } : state.pos; state.pos = p; localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+const encodeSave = () => 'AOAP1-' + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+function decodeSave(code) {
+  const c = code.trim().replace(/^AOAP1-/, '');
+  const s = JSON.parse(decodeURIComponent(escape(atob(c))));
+  if (!s || s.v !== 1) throw new Error('bad');
+  return s;
+}
+
+// ---------- Renderer / scene ----------
+const lowGfx = localStorage.getItem(GFX_KEY) === '1';
+$('lowgfx').checked = lowGfx;
+$('lowgfx').addEventListener('change', e => { localStorage.setItem(GFX_KEY, e.target.checked ? '1' : '0'); location.reload(); });
+
+const canvas = $('game');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowGfx, powerPreference: 'high-performance' });
+renderer.setPixelRatio(lowGfx ? 1 : Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = !lowGfx;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 200);
+const world = buildWorld(scene, lowGfx);
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+// ---------- Characters ----------
+let player = null, playerLabel = null;
+const astro3d = makeAstro(); scene.add(astro3d);
+const npcs = {};
+const portraits = {};
+
+function spawnPlayer() {
+  if (player) scene.remove(player);
+  player = makeFigure({ shirt: state.look.shirt, pants: 0x3a3a44, hat: state.look.hat, hatColor: state.look.hatColor, face: 'smile', belt: 0x6b4423 });
+  player.position.set(state.pos.x, 0, state.pos.z);
+  playerLabel = makeLabel(state.name, { bg: 'rgba(46,111,181,0.9)' });
+  playerLabel.position.y = 2.05; player.add(playerLabel);
+  scene.add(player);
+  portraits.player = portraitOf(player, '#cfe3f2');
+}
+
+for (const [id, c] of Object.entries(CAST)) {
+  const f = makeFigure(c.look);
+  f.position.set(c.pos[0], 0, c.pos[1]);
+  f.rotation.y = c.face || 0;
+  const lab = makeLabel(c.name); lab.position.y = 2.0; f.add(lab); f.userData.label = lab;
+  const mk = makeLabel(c.marker || '!', { marker: true, bg: '#ffd65c', color: '#a8281c', size: 64 });
+  mk.position.y = 2.75; mk.visible = !!c.marker; f.add(mk);
+  f.userData.npcId = id;
+  f.userData.home = { x: c.pos[0], z: c.pos[1] };
+  f.userData.target = null; f.userData.wait = Math.random() * 3;
+  f.userData.marker = mk;
+  scene.add(f);
+  npcs[id] = f;
+}
+function setMarker(id, m) {
+  state.markers[id] = m;
+  const mk = npcs[id].userData.marker;
+  if (!m) { mk.visible = false; return; }
+  mk.visible = true;
+  const fresh = makeLabel(m, { marker: true, bg: m === '?' ? '#9fe1cb' : '#ffd65c', color: '#a8281c', size: 64 });
+  mk.material = fresh.material;
+}
+function applyMarkers() { for (const id of Object.keys(npcs)) { const m = id in state.markers ? state.markers[id] : CAST[id].marker; setMarker(id, m); } }
+
+// Portraits (rendered once)
+for (const id of Object.keys(CAST)) portraits[id] = portraitOf(npcs[id]);
+{ const w = new THREE.Group(); const a = makeAstro(); a.position.y = 1.15; a.scale.setScalar(1.25); w.add(a); portraits.astro = portraitOf(w, '#2e4a5e'); }
+const NAMES = { astro: ['Astro', 'Grumpy time-machine part'] };
+
+// ---------- Text helpers ----------
+const LOWER = new Set(['bureaucracy', 'porcelain', 'patriarchy', 'meritocracy', 'commerce', 'paper', 'filial', 'proto', 'exam', 'confucianism', 'buddhism']);
+function rich(text) {
+  return text.replace(/\{\{([\w-]+)(?:\|([^}]+))?\}\}/g, (_, k, disp) => {
+    const g = GLOSSARY[k]; if (!g) return disp || k;
+    let d = disp || g.term;
+    if (!disp && LOWER.has(k)) d = d.charAt(0).toLowerCase() + d.slice(1);
+    return `<span class="term" data-k="${k}">${d}</span>`;
+  });
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('.term');
+  const pop = $('vocab');
+  if (t) {
+    e.stopPropagation(); e.preventDefault();
+    const g = GLOSSARY[t.dataset.k];
+    $('vocab-term').textContent = g.term; $('vocab-def').textContent = g.def; $('vocab-vi').textContent = g.vi;
+    pop.classList.remove('hidden');
+    const r = t.getBoundingClientRect();
+    const pw = Math.min(300, innerWidth - 20);
+    pop.style.left = Math.max(10, Math.min(innerWidth - pw - 10, r.left)) + 'px';
+    const ph = pop.offsetHeight;
+    pop.style.top = (r.top - ph - 10 > 10 ? r.top - ph - 10 : r.bottom + 10) + 'px';
+    sfx.click();
+    learned.add(t.dataset.k);
+    return;
+  }
+  if (!pop.classList.contains('hidden')) { pop.classList.add('hidden'); if (pop.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }
+}, true);
+const learned = new Set();
+
+let toastTimer = 0;
+function toast(html, ms = 2200) {
+  const t = $('toast'); t.innerHTML = html; t.classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), ms);
+}
+let bubbleTimer = 0;
+function astroBubble(text, ms = 6000) {
+  $('astro-text').innerHTML = rich(text); $('astro-bubble').classList.remove('hidden');
+  clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => $('astro-bubble').classList.add('hidden'), ms);
+}
+function updateHUD() {
+  $('hud-coins').textContent = state.huizi;
+  $('obj-text').innerHTML = rich(state.objective || '');
+}
+function bumpCoin() { const c = document.querySelector('.coin'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+
+// ---------- Dialogue system ----------
+let mode = 'title'; // title | play | talk | modal
+let talkingTo = null;
+let advanceResolve = null;
+
+function showDialogue(who) {
+  const d = $('dialogue'); d.classList.remove('hidden');
+  const [name, title] = who === 'player' ? [state.name, 'Time traveller'] : who === 'astro' ? NAMES.astro : [CAST[who].name, CAST[who].title];
+  $('dlg-portrait').src = portraits[who] || '';
+  $('dlg-name').textContent = name; $('dlg-title').textContent = title;
+}
+function waitAdvance() {
+  $('dlg-next').classList.remove('hidden');
+  return new Promise(r => { advanceResolve = r; });
+}
+function advance() { $('vocab').classList.add('hidden'); if (advanceResolve) { const r = advanceResolve; advanceResolve = null; sfx.click(); r(); } }
+$('dialogue').addEventListener('click', e => { if (e.target.closest('.choice') || e.target.closest('.term')) return; advance(); });
+
+async function say(who, text) {
+  showDialogue(who); sfx.talk();
+  $('dlg-choices').innerHTML = '';
+  const el = $('dlg-text'); el.innerHTML = rich(text);
+  el.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 220 });
+  await waitAdvance();
+}
+const astroSay = text => say('astro', text);
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+async function ask(who, prompt, options, full = 10) {
+  showDialogue(who); sfx.talk();
+  $('dlg-next').classList.add('hidden');
+  const el = $('dlg-text'); el.innerHTML = rich(prompt);
+  const box = $('dlg-choices'); box.innerHTML = '';
+  let misses = 0;
+  await new Promise(resolve => {
+    for (const opt of shuffle(options)) {
+      const b = document.createElement('button');
+      b.className = 'choice'; b.innerHTML = rich(opt.t);
+      b.onclick = async () => {
+        if (opt.ok) {
+          b.classList.add('right'); sfx.right();
+          [...box.children].forEach(c => { if (c !== b && c.classList.contains('choice')) c.disabled = true; });
+          resolve();
+        } else {
+          misses++; b.classList.add('wrong'); sfx.wrong();
+          let fb = box.querySelector('.fb');
+          if (!fb) { fb = document.createElement('div'); fb.className = 'modal-astro fb'; box.prepend(fb); }
+          fb.innerHTML = `<div class="astro-icon" style="flex:0 0 34px;height:34px"></div><div><b>Astro:</b> ${rich(opt.why || 'Not quite.')} <i>Try again.</i></div>`;
+          fb.animate([{ transform: 'scale(.96)' }, { transform: 'none' }], { duration: 200 });
+        }
+      };
+      box.appendChild(b);
+    }
+  });
+  const earned = misses === 0 ? full : misses === 1 ? Math.ceil(full / 2) : Math.max(1, Math.ceil(full / 4));
+  await giveReward(earned, misses === 0 ? 'First try!' : 'Correct on a retry');
+  $('dlg-next').classList.remove('hidden');
+  await waitAdvance();
+}
+
+async function giveReward(n, why = '') {
+  state.huizi += n; updateHUD(); bumpCoin(); sfx.coin();
+  toast(`+${n} huizi${why ? ` <small style="font-weight:500">· ${why}</small>` : ''}`);
+  save();
+}
+
+function openModal(html) { $('modal-card').innerHTML = html; $('modal').classList.remove('hidden'); }
+function closeModal() { $('modal').classList.add('hidden'); }
+
+async function match(cfg) {
+  $('dialogue').classList.add('hidden');
+  const right = shuffle(cfg.right.map((t, i) => ({ t, i })));
+  openModal(`<h2>${cfg.title}</h2><p>${rich(cfg.intro)}</p>
+    <div class="match"><div class="col" id="mL"><h4>Superior</h4></div><div class="col" id="mR"><h4>Owes respect</h4></div></div>
+    <p id="mStatus" style="margin-bottom:0;font-size:14px;opacity:.8">Tap a superior, then tap their partner.</p>
+    <div class="modal-actions"><button class="big hidden" id="mDone">Continue</button></div>`);
+  let sel = null, done = 0, misses = 0;
+  await new Promise(resolve => {
+    cfg.left.forEach((t, i) => {
+      const b = document.createElement('button'); b.className = 'tile'; b.textContent = t;
+      b.onclick = () => { document.querySelectorAll('#mL .tile').forEach(x => x.classList.remove('sel')); sel = { i, b }; b.classList.add('sel'); sfx.click(); };
+      $('mL').appendChild(b);
+    });
+    right.forEach(({ t, i }) => {
+      const b = document.createElement('button'); b.className = 'tile'; b.textContent = t;
+      b.onclick = () => {
+        if (!sel) { $('mStatus').textContent = 'Pick a superior on the left first.'; return; }
+        if (sel.i === i) {
+          sel.b.classList.remove('sel'); sel.b.classList.add('done'); b.classList.add('done'); sfx.right(); sel = null; done++;
+          if (done === cfg.left.length) { $('mStatus').innerHTML = misses ? `Done, with ${misses} slip${misses > 1 ? 's' : ''}.` : 'Perfect! Confucius would be proud.'; $('mDone').classList.remove('hidden'); $('mDone').onclick = resolve; }
+        } else {
+          misses++; sfx.wrong(); b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400);
+          $('mStatus').textContent = 'Not that pair. Think about who gives orders and who obeys.';
+        }
+      };
+      $('mR').appendChild(b);
+    });
+  });
+  closeModal();
+  await giveReward(Math.max(3, cfg.reward - misses * 3), misses ? 'Relationships matched' : 'Perfect match!');
+}
+
+const api = {
+  say, astro: astroSay, ask, match,
+  async pay(n) {
+    if (state.huizi < n) { await astroSay(`We only have ${state.huizi} huizi. Jaya is generous today and gives you a discount. Do not get used to it.`); n = state.huizi; }
+    state.huizi -= n; updateHUD(); bumpCoin(); sfx.coin(); toast(`-${n} huizi · Paid Jaya`); save();
+  },
+  reward: giveReward,
+  flag(k, v) { if (v === undefined) return !!state.flags[k]; state.flags[k] = v; save(); },
+  item(k, v) { if (v === undefined) return !!state.items[k]; state.items[k] = v; save(); },
+  artifact(name, desc) { if (!state.artifacts.find(a => a.name === name)) { state.artifacts.push({ name, desc }); sfx.quest(); toast(`New artifact for your base<br><span style="font-weight:500">${name}</span>`, 2800); save(); } },
+  objective(t) { state.objective = t; updateHUD(); save(); },
+  marker: setMarker,
+  portal() { state.flags.portal = true; world.portal.visible = true; sfx.portal(); save(); },
+};
+const QUESTS = quests(api, CAST);
+
+async function talkTo(id) {
+  if (mode !== 'play') return;
+  mode = 'talk'; talkingTo = id;
+  $('talk-btn').classList.add('hidden');
+  const n = npcs[id];
+  n.rotation.y = Math.atan2(player.position.x - n.position.x, player.position.z - n.position.z);
+  player.rotation.y = Math.atan2(n.position.x - player.position.x, n.position.z - player.position.z);
+  n.userData.target = null;
+  try { await QUESTS[id](); } catch (e) { console.error(e); }
+  $('dialogue').classList.add('hidden');
+  mode = 'play'; talkingTo = null; save();
+}
+
+// ---------- Input ----------
+const keys = new Set();
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (mode === 'talk' && (k === ' ' || k === 'enter' || k === 'e')) { e.preventDefault(); advance(); return; }
+  if (mode === 'play' && k === 'e' && nearNPC) { talkTo(nearNPC); return; }
+  if (mode === 'play' && k === 'j') { openJournal(); return; }
+  keys.add(k);
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+});
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+addEventListener('blur', () => keys.clear());
+
+let moveTarget = null;
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+let downAt = null;
+canvas.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+canvas.addEventListener('pointerup', e => {
+  if (mode !== 'play' || !downAt) return;
+  if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 12) return;
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const npcHits = raycaster.intersectObjects(Object.values(npcs), true);
+  if (npcHits.length) {
+    let o = npcHits[0].object; while (o && !o.userData.npcId) o = o.parent;
+    if (o) { moveTarget = { x: o.position.x, z: o.position.z, npc: o.userData.npcId }; return; }
+  }
+  const hits = raycaster.intersectObjects(scene.children, true);
+  const h = hits.find(x => x.object.name === 'ground' || x.object.parent?.userData?.bridge);
+  if (h) { moveTarget = { x: h.point.x, z: h.point.z }; marker3d.position.set(h.point.x, 0.12, h.point.z); marker3d.visible = true; markerT = 0; }
+});
+let zoom = 1;
+canvas.addEventListener('wheel', e => { zoom = Math.min(1.6, Math.max(0.55, zoom + Math.sign(e.deltaY) * 0.08)); }, { passive: true });
+$('talk-btn').onclick = () => nearNPC && talkTo(nearNPC);
+
+// tap marker ring
+const marker3d = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.45, 24), new THREE.MeshBasicMaterial({ color: 0xffd65c, transparent: true }));
+marker3d.rotation.x = -Math.PI / 2; marker3d.visible = false; scene.add(marker3d);
+let markerT = 0;
+
+// ---------- Movement ----------
+const BRIDGES = [0, -16];
+function groundY(x, z) {
+  for (const bx of BRIDGES) {
+    if (Math.abs(x - bx) < 1.8 && Math.abs(z + 4) < 2.8) { const t = (z + 6.8) / 5.6; return 0.4 + Math.sin(Math.max(0, Math.min(1, t)) * Math.PI) * 0.6; }
+  }
+  return 0;
+}
+function tryMove(obj, dx, dz, r = 0.32) {
+  const p = obj.position;
+  let moved = false;
+  if (!isBlocked(world.obstacles, p.x + dx, p.z, r) || isOnBridge(p.x + dx, p.z)) { p.x += dx; moved = true; }
+  if (!isBlocked(world.obstacles, p.x, p.z + dz, r) || isOnBridge(p.x, p.z + dz)) { p.z += dz; moved = true; }
+  return moved;
+}
+function isOnBridge(x, z) { return BRIDGES.some(bx => Math.abs(x - bx) < 1.45 && Math.abs(z + 4) < 3.2); }
+
+let nearNPC = null, stepT = 0;
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+let titleT = 0;
+
+function updatePlayer(dt) {
+  let dx = 0, dz = 0;
+  if (keys.has('w') || keys.has('arrowup')) dz -= 1;
+  if (keys.has('s') || keys.has('arrowdown')) dz += 1;
+  if (keys.has('a') || keys.has('arrowleft')) dx -= 1;
+  if (keys.has('d') || keys.has('arrowright')) dx += 1;
+  if (dx || dz) moveTarget = null;
+  else if (moveTarget) {
+    const vx = moveTarget.x - player.position.x, vz = moveTarget.z - player.position.z;
+    const d = Math.hypot(vx, vz);
+    const stop = moveTarget.npc ? 1.6 : 0.15;
+    if (d < stop) { const n = moveTarget.npc; moveTarget = null; marker3d.visible = false; if (n) talkTo(n); }
+    else { dx = vx / d; dz = vz / d; }
+  }
+  const len = Math.hypot(dx, dz);
+  let moving = false;
+  if (len > 0) {
+    dx /= len; dz /= len;
+    const sp = 5.2 * dt;
+    moving = tryMove(player, dx * sp, dz * sp);
+    if (!moving && moveTarget) { moveTarget = null; marker3d.visible = false; }
+    const target = Math.atan2(dx, dz);
+    let diff = target - player.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    player.rotation.y += diff * Math.min(1, dt * 14);
+    stepT += dt; if (moving && stepT > 0.32) { stepT = 0; sfx.step(); }
+  }
+  player.position.y += (groundY(player.position.x, player.position.z) - player.position.y) * Math.min(1, dt * 12);
+  animateFigure(player, dt, moving);
+
+  // nearest NPC
+  let best = null, bd = 2.4;
+  for (const [id, n] of Object.entries(npcs)) {
+    const d = Math.hypot(n.position.x - player.position.x, n.position.z - player.position.z);
+    if (d < bd) { bd = d; best = id; }
+  }
+  nearNPC = best;
+  const tb = $('talk-btn');
+  if (best && mode === 'play') { tb.textContent = `Talk to ${CAST[best].name}  (E)`; tb.classList.remove('hidden'); } else tb.classList.add('hidden');
+
+  // portal
+  if (world.portal.visible && Math.hypot(player.position.x - 0, player.position.z - 24) < 1.6 && mode === 'play') levelComplete();
+}
+
+function updateNPCs(dt) {
+  for (const [id, n] of Object.entries(npcs)) {
+    const u = n.userData; const c = CAST[id];
+    let moving = false;
+    if (c.wander && talkingTo !== id && mode !== 'title') {
+      if (!u.target) {
+        u.wait -= dt;
+        if (u.wait <= 0) { const a = Math.random() * Math.PI * 2, r = Math.random() * c.wander; u.target = { x: u.home.x + Math.cos(a) * r, z: u.home.z + Math.sin(a) * r }; }
+      } else {
+        const vx = u.target.x - n.position.x, vz = u.target.z - n.position.z, d = Math.hypot(vx, vz);
+        if (d < 0.1) { u.target = null; u.wait = 2 + Math.random() * 4; }
+        else {
+          const sp = 1.5 * dt;
+          if (!tryMove(n, vx / d * sp, vz / d * sp, 0.3)) { u.target = null; u.wait = 1; }
+          else { moving = true; n.rotation.y = Math.atan2(vx, vz); }
+        }
+      }
+    }
+    n.position.y = groundY(n.position.x, n.position.z);
+    animateFigure(n, dt, moving, 0.6);
+    if (u.marker.visible) u.marker.position.y = 2.75 + Math.sin(performance.now() / 300) * 0.08;
+  }
+}
+
+function updateCamera(dt, t) {
+  if (mode === 'title') {
+    titleT += dt * 0.06;
+    camPos.set(Math.sin(titleT) * 30, 16, Math.cos(titleT) * 30);
+    camera.position.lerp(camPos, 0.05); camera.lookAt(0, 2, -4);
+    return;
+  }
+  const p = player.position;
+  const talking = mode === 'talk' && talkingTo;
+  const z = talking ? 0.6 : zoom;
+  camPos.set(p.x, p.y + 9 * z, p.z + 11 * z);
+  camLook.set(p.x, p.y + 1, p.z - 1);
+  if (talking) { const n = npcs[talkingTo].position; camLook.set((p.x + n.x) / 2, 0.1, (p.z + n.z) / 2); camPos.set(camLook.x + 2.2, 3.6, camLook.z + 6.5); }
+  const showLabels = !talking;
+  if (playerLabel) playerLabel.visible = showLabels;
+  for (const n of Object.values(npcs)) { n.userData.label.visible = showLabels; if (talking) n.userData.marker.visible = false; else if (state.markers && (n.userData.npcId in state.markers ? state.markers[n.userData.npcId] : CAST[n.userData.npcId].marker)) n.userData.marker.visible = true; }
+  camera.position.lerp(camPos, 1 - Math.pow(0.002, dt));
+  const cur = new THREE.Vector3(); camera.getWorldDirection(cur);
+  camera.lookAt(camLook);
+}
+
+function updateAstro(dt, t) {
+  const a = astro3d;
+  const base = player && mode !== 'title' ? player.position : new THREE.Vector3(0, 0, 18);
+  const tx = base.x + 0.9, ty = base.y + 2.1 + Math.sin(t * 2) * 0.12, tz = base.z + 0.2;
+  a.position.x += (tx - a.position.x) * Math.min(1, dt * 4);
+  a.position.y += (ty - a.position.y) * Math.min(1, dt * 4);
+  a.position.z += (tz - a.position.z) * Math.min(1, dt * 4);
+  a.userData.outer.rotation.y += dt * 1.6;
+  a.userData.inner.rotation.x += dt * 2.2;
+  a.lookAt(camera.position.x, a.position.y, camera.position.z);
+}
+
+// ---------- Screens ----------
+function openJournal() {
+  if (mode !== 'play') return;
+  mode = 'modal';
+  const quest = (done, started, name, hint) => `<div class="art"><div class="ic">${done ? '✓' : started ? '…' : '!'}</div><div><b>${name}</b><br><span style="opacity:.8">${done ? 'Complete' : hint}</span></div></div>`;
+  const f = state.flags;
+  const arts = state.artifacts.length ? state.artifacts.map(a => `<div class="art"><div class="ic">★</div><div><b>${a.name}</b><br><span style="opacity:.8">${a.desc}</span></div></div>`).join('') : '<p style="opacity:.7;font-size:14px">None yet. Complete missions and side quests to collect them.</p>';
+  openModal(`<h2>Traveller's Journal</h2>
+    <p style="margin:0"><b>${state.name}</b> · ${LEVEL.place} · <b>${state.huizi}</b> huizi</p>
+    <div class="journal-sec"><h3>Missions</h3>
+      ${quest(f.weiDone, f.weiStarted, 'Cram for the Exam', f.riceBought ? 'Bring the rice to Scholar Wei.' : f.weiStarted ? 'Buy Champa rice from Jaya at the dock.' : 'Find Scholar Wei near the Examination Hall.')}
+      <h3>Side quests</h3>
+      ${quest(f.teaDone, false, 'A Pot of Tea, Paid in Paper', 'Visit Madam Liu at the teahouse.')}
+      ${quest(f.boDone, false, 'Fragile Goods', 'Visit Merchant Bo at the market.')}
+    </div>
+    <div class="journal-sec"><h3>Artifacts for your base</h3>${arts}</div>
+    <div class="modal-actions"><button class="big" id="jClose">Close</button></div>`);
+  $('jClose').onclick = () => { closeModal(); mode = 'play'; };
+}
+
+function openMenu() {
+  if (mode !== 'play') return;
+  mode = 'modal';
+  save();
+  openModal(`<h2>Menu</h2>
+    <p><b>Your save code.</b> Progress saves automatically on this device. To continue on another device, copy this code and paste it there using "Load a save code".</p>
+    <textarea class="savecode" readonly id="codeOut">${encodeSave()}</textarea>
+    <div class="modal-actions" style="justify-content:space-between">
+      <button class="big secondary" id="mCopy">Copy code</button>
+      <button class="big secondary" id="mRestart">Restart level</button>
+      <button class="big" id="mClose">Back to game</button>
+    </div>`);
+  $('mCopy').onclick = async () => { const t = $('codeOut'); t.select(); try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } toast('Save code copied'); };
+  $('mRestart').onclick = () => { if (confirm('Start Level 1 again? Your progress on this device will be reset.')) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
+  $('mClose').onclick = () => { closeModal(); mode = 'play'; };
+}
+$('btn-journal').onclick = openJournal;
+$('btn-menu').onclick = openMenu;
+$('btn-sound').onclick = () => { setMuted(!isMuted()); $('btn-sound').textContent = isMuted() ? 'Sound: off' : 'Sound: on'; sfx.click(); };
+
+function creator() {
+  return new Promise(resolve => {
+    const look = { ...state.look };
+    let name = '';
+    const render = () => {
+      const fig = makeFigure({ shirt: look.shirt, pants: 0x3a3a44, hat: look.hat, hatColor: look.hatColor, face: 'smile', belt: 0x6b4423 });
+      $('cPrev').src = portraitOf(fig, '#cfe3f2');
+    };
+    openModal(`<h2>Create your time traveller</h2>
+      <div class="creator"><img id="cPrev" alt="Your traveller">
+      <div>
+        <label for="cName">Name</label><input type="text" id="cName" maxlength="16" placeholder="Your traveller's name">
+        <label>Outfit</label><div class="swatches" id="cShirt"></div>
+        <label>Head</label><div class="swatches" id="cHat"></div>
+        <p id="cErr" style="color:var(--bad);font-size:14px;margin:8px 0 0" class="hidden">Give your traveller a name first.</p>
+      </div></div>
+      <div class="modal-actions"><button class="big" id="cGo">Start the adventure</button></div>`);
+    SHIRTS.forEach(c => {
+      const s = document.createElement('div'); s.className = 'sw' + (c === look.shirt ? ' sel' : ''); s.style.background = '#' + c.toString(16).padStart(6, '0');
+      s.onclick = () => { look.shirt = c; document.querySelectorAll('#cShirt .sw').forEach(x => x.classList.remove('sel')); s.classList.add('sel'); sfx.click(); render(); };
+      $('cShirt').appendChild(s);
+    });
+    HATS.forEach(([h, label]) => {
+      const b = document.createElement('button'); b.className = 'opt' + (h === look.hat ? ' sel' : ''); b.textContent = label;
+      b.onclick = () => { look.hat = h; look.hatColor = h === 'traveller' ? 0x6b4423 : h === 'hood' ? 0x5a3a1a : 0x2b1a10; document.querySelectorAll('#cHat .opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sfx.click(); render(); };
+      $('cHat').appendChild(b);
+    });
+    $('cName').oninput = e => { name = e.target.value.trim(); $('cErr').classList.add('hidden'); };
+    $('cGo').onclick = () => {
+      if (!name) { $('cErr').classList.remove('hidden'); $('cName').focus(); return; }
+      state.name = name; state.look = look; closeModal(); resolve();
+    };
+    render();
+  });
+}
+
+async function intro() {
+  for (let i = 0; i < INTRO.length; i++) {
+    const c = INTRO[i];
+    await new Promise(res => {
+      openModal(`<h2>${c.title}</h2><p>${rich(c.body)}</p>
+        <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> ${rich(c.astro)}</div></div>
+        <div class="modal-actions"><span style="margin-right:auto;align-self:center;font-size:13px;opacity:.7">${i + 1} / ${INTRO.length}</span><button class="big" id="iNext">${i === INTRO.length - 1 ? 'Let\'s go' : 'Next'}</button></div>`);
+      $('iNext').onclick = () => { sfx.click(); res(); };
+    });
+  }
+  closeModal();
+}
+
+function startPlay() {
+  $('title').classList.add('hidden');
+  $('hud').classList.remove('hidden');
+  $('hud-level').textContent = LEVEL.title; $('hud-place').textContent = LEVEL.place;
+  spawnPlayer();
+  applyMarkers();
+  world.portal.visible = !!state.flags.portal;
+  updateHUD();
+  camera.position.set(player.position.x, 12, player.position.z + 14);
+  mode = 'play';
+  save();
+  setTimeout(() => { if (!state.flags.weiStarted) astroBubble('See the <b>!</b> over someone\'s head? That means a mission. A <b>?</b> means a side quest. Scholar Wei is north, across the canal bridge.'); }, 1200);
+}
+
+async function levelComplete() {
+  mode = 'modal'; sfx.portal();
+  state.flags.levelDone = true; save();
+  openModal(`<h2>Portal charged!</h2>
+    <p>You helped Hangzhou and earned <b>${state.huizi} huizi</b>. Astro converts them at the <b>Exchange Desk</b> for the next era.</p>
+    <div class="journal-sec"><h3>What you learned</h3>
+    <p style="font-size:15px;margin:0">The Song ruled through a {{bureaucracy}} of scholar-officials chosen by the {{exam|civil service exam}}. {{neo|Neo-Confucianism}} stressed hierarchy and {{filial|filial piety}}, reinforcing {{patriarchy}}. {{champa|Champa rice}} and the {{canal|Grand Canal}} fed a booming, commercial economy with {{paper|paper money}} and mass-produced {{porcelain}}.</p></div>
+    <div class="journal-sec"><h3>Artifacts collected: ${state.artifacts.length} / 3</h3>${state.artifacts.map(a => `<div class="art"><div class="ic">★</div><div><b>${a.name}</b></div></div>`).join('')}</div>
+    <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> End of the prototype. Next stop in the full game: {{dai-viet|Đại Việt}}, where they borrowed China's exam but definitely not China's emperor.</div></div>
+    <div class="modal-actions"><button class="big secondary" id="lcStay">Keep exploring</button></div>`.replace(/\{\{/g, '{{'));
+  $('modal-card').innerHTML = rich($('modal-card').innerHTML);
+  $('lcStay').onclick = () => { closeModal(); mode = 'play'; player.position.z = 20; };
+}
+
+// ---------- Title screen ----------
+const existing = loadSave();
+if (!existing || !existing.started) $('btn-continue').classList.add('hidden');
+$('btn-new').onclick = async () => {
+  sfx.click();
+  if (existing && existing.started && !confirm('Start a new game? This replaces your saved progress on this device.')) return;
+  state = freshState();
+  $('title').classList.add('hidden');
+  await creator();
+  await intro();
+  state.started = true;
+  startPlay();
+};
+$('btn-continue').onclick = () => { state = existing; startPlay(); };
+$('btn-load').onclick = () => {
+  openModal(`<h2>Load a save code</h2><p>Paste the code you copied from the Menu on another device.</p>
+    <textarea class="savecode" id="codeIn" placeholder="AOAP1-..."></textarea>
+    <p id="codeErr" class="hidden" style="color:var(--bad);font-size:14px">That code didn't work. Check you copied all of it.</p>
+    <div class="modal-actions"><button class="big secondary" id="ldCancel">Cancel</button><button class="big" id="ldGo">Load</button></div>`);
+  $('ldCancel').onclick = closeModal;
+  $('codeIn').oninput = () => $('codeErr').classList.add('hidden');
+  $('ldGo').onclick = () => {
+    try { state = decodeSave($('codeIn').value); state.started = true; closeModal(); startPlay(); }
+    catch (e) { $('codeErr').classList.remove('hidden'); }
+  };
+};
+
+// debug hook for automated testing
+window.__aoap = { get state() { return state; }, get player() { return player; }, talkTo, npcs };
+
+// ---------- Loop ----------
+const clock = new THREE.Clock();
+let saveT = 0;
+function loop() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  for (const u of world.updaters) u(dt, t);
+  if (player && mode === 'play') updatePlayer(dt);
+  else if (player) animateFigure(player, dt, false);
+  updateNPCs(dt);
+  updateAstro(dt, t);
+  updateCamera(dt, t);
+  if (marker3d.visible) { markerT += dt; marker3d.material.opacity = Math.max(0, 1 - markerT); marker3d.scale.setScalar(1 + markerT * 0.5); }
+  if (mode === 'play') { saveT += dt; if (saveT > 5) { saveT = 0; save(); } }
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+camera.position.set(0, 16, 30);
+loop();
+$('loading').classList.add('hidden');

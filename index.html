@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="favicon.svg">
+<title>Age of AP · Time Traveller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-left">
+    <div class="level-chip"><span id="hud-level">Level 1</span><small id="hud-place"></small></div>
+  </div>
+  <div class="hud-right">
+    <div class="coin" title="Your huizi"><span class="coin-icon">貨</span><span id="hud-coins">0</span></div>
+    <button class="hbtn" id="btn-journal" title="Journal">Journal</button>
+    <button class="hbtn" id="btn-sound" title="Sound">Sound: off</button>
+    <button class="hbtn" id="btn-menu" title="Menu">Menu</button>
+  </div>
+  <div id="objective"><b>Objective</b><span id="obj-text"></span></div>
+</div>
+
+<div id="astro-bubble" class="hidden"><div class="astro-icon"></div><div><b>Astro</b><p id="astro-text"></p></div></div>
+<button id="talk-btn" class="hidden">Talk</button>
+
+<!-- Dialogue -->
+<div id="dialogue" class="hidden">
+  <div class="portrait-wrap"><img id="dlg-portrait" alt=""><div id="dlg-name"></div><div id="dlg-title"></div></div>
+  <div class="dlg-body">
+    <div id="dlg-text"></div>
+    <div id="dlg-choices"></div>
+    <div id="dlg-next">Click or press Space ▸</div>
+  </div>
+</div>
+
+<!-- Generic modal (minigames, journal, menu, prelude) -->
+<div id="modal" class="hidden"><div id="modal-card"></div></div>
+
+<div id="vocab" class="hidden"><div id="vocab-term"></div><div id="vocab-def"></div><div id="vocab-vi"></div></div>
+<div id="toast" class="hidden"></div>
+
+<!-- Title screen -->
+<div id="title">
+  <div class="title-card">
+    <div class="logo">AGE <span>of</span> AP</div>
+    <div class="tag">A time-travelling adventure through AP World History</div>
+    <div id="title-buttons">
+      <button class="big" id="btn-new">New game</button>
+      <button class="big secondary" id="btn-continue">Continue</button>
+      <button class="link" id="btn-load">Load a save code</button>
+    </div>
+    <label class="gfx"><input type="checkbox" id="lowgfx"> Low graphics (older devices)</label>
+    <div class="credit">Prototype · Level 1 · Hangzhou, c. 1200 CE</div>
+  </div>
+</div>
+
+<div id="loading">Loading the past…</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
