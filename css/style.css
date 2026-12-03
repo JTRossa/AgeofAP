@@ -532,3 +532,34 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .hs-side p { margin: 0 0 8px; font-size: 15px; }
 @media (max-width: 700px) { .hs-wrap { grid-template-columns: 1fr; } }
 .qp-read { font-size: 11px; color: #9a8a6a; }
+
+/* ---------- Timbuktu: Mud Cloth ---------- */
+.nn-wrap { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; margin-top: 12px; align-items: start; }
+.nn-grid { display: grid; grid-template-columns: auto repeat(var(--c), minmax(0, 1fr)); background: #e9dcc0; border: 3px solid var(--ink); border-radius: 10px; padding: 6px; max-width: 520px; }
+.nn-corner { }
+.nn-cc { font-size: 12px; font-weight: 700; text-align: center; align-self: end; padding-bottom: 3px; line-height: 1.15; color: #3a2a1a; }
+.nn-rc { font-size: 12px; font-weight: 700; text-align: right; padding-right: 6px; align-self: center; white-space: nowrap; color: #3a2a1a; }
+.nn-cc.ok, .nn-rc.ok { color: #8a9a7a; }
+.nn-cell { aspect-ratio: 1; border: 1px solid #b9a57c; background: #f6ecd2; cursor: pointer; position: relative; }
+.nn-cell.br { border-right: 2px solid #5a3a1a; } .nn-cell.bb { border-bottom: 2px solid #5a3a1a; }
+.nn-cell.on { background: #3a2414; background-image: radial-gradient(#f6ecd2 1.2px, transparent 1.5px); background-size: 8px 8px; }
+.nn-cell.x::after { content: '✕'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #a89878; font-size: 12px; }
+.nn-cell.bad { outline: 2px solid #d03030; outline-offset: -2px; }
+.nn-grid.win .nn-cell.x::after { content: ''; }
+.nn-mode { display: flex; gap: 6px; margin-bottom: 8px; }
+/* ---------- Timbuktu: Salt for Gold ---------- */
+.cv-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; margin-top: 12px; align-items: start; }
+.cv-grid { display: grid; grid-template-columns: repeat(var(--w), 1fr); border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; max-width: 480px; }
+.cv-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: clamp(12px, 2.4vw, 22px); border: 1px solid rgba(120,90,40,.25); }
+.cv-cell.t0, .cv-cell.t4, .cv-cell.t5 { background: #efd9a0; }
+.cv-cell.t1 { background: repeating-linear-gradient(160deg, #e0b866 0 6px, #d4a752 6px 10px); }
+.cv-cell.t2 { background: #8a7a64; background-image: linear-gradient(135deg, #a0907a 25%, transparent 25%); }
+.cv-cell.t3 { background: #9fd0a0; }
+.cv-cell.trail { box-shadow: inset 0 0 0 3px rgba(168,40,28,.35); }
+.cv-cell.adj { cursor: pointer; outline: 2px dashed #a8281c; outline-offset: -3px; }
+.cv-cell.adj:hover { filter: brightness(1.08); }
+.cv-water { font-size: 15px; font-weight: 700; } .cv-water span { opacity: .25; } .cv-water span.full { opacity: 1; }
+.cv-days { font-weight: 700; font-size: 18px; margin: 6px 0; }
+.cv-k { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 4px; background: #efd9a0; }
+.cv-k.d { background: #d4a752; } .cv-k.o { background: #9fd0a0; } .cv-k.r { background: #8a7a64; color: #fff; }
+@media (max-width: 700px) { .nn-wrap, .cv-wrap { grid-template-columns: 1fr; } }
