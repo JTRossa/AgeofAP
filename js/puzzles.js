@@ -39,11 +39,12 @@ const STAGES = [
   },
 ];
 
-export function canalNetwork() {
+export function canalNetwork(progress = null) {
   return new Promise(async resolve => {
-    const results = [];
-    for (let s = 0; s < STAGES.length; s++) {
+    const results = progress && progress.results ? progress.results.slice() : [];
+    for (let s = results.length; s < STAGES.length; s++) {
       const r = await playStage(STAGES[s], s);
+      if (r.exit) { H.closeModal(); resolve({ exited: true, progress: { results } }); return; }
       results.push(r);
       if (s < STAGES.length - 1) await stageCard(STAGES[s], r, s);
     }
@@ -80,7 +81,7 @@ function finalCard(results, stars) {
 
 function playStage(st, idx) {
   return new Promise(resolve => {
-    H.openModal(`<div class="game-head"><h2>Grand Canal · ${st.title}</h2><div class="game-stats" id="gStats"></div></div>
+    H.openModal(`<div class="game-head"><h2>Grand Canal · ${st.title}</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="cnExit" title="Leave and come back later">✕ Leave</button></div>
       <canvas id="cnCv" width="760" height="300"></canvas>
       <div class="cn-bar">
         <button class="gbtn" id="cnL" aria-label="Move left">◀ Move</button>
@@ -266,6 +267,7 @@ function playStage(st, idx) {
     $('cnL').onclick = () => move(-1);
     $('cnR').onclick = () => move(1);
     $('cnReset').onclick = () => { sfx.click(); reset(); tip(st.tip); };
+    $('cnExit').onclick = () => { sfx.click(); cancelAnimationFrame(raf); resolve({ exit: true }); };
     reset();
     raf = requestAnimationFrame(loop);
   });

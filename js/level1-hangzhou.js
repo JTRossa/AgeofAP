@@ -109,6 +109,7 @@ export function quests(api) {
         await say('wei', 'You caught the cheat! Now the exam is fair, and I might actually have a chance.');
         await say('wei', 'Oh! Astro\'s game show crew has set up on the Exam Hall steps for the <b>Grand Final</b>. Win it and Astro says the portal will be fully charged!');
         const r = await play('final');
+        if (r.exited) { await say('wei', 'Not ready yet? Fair enough. The Grand Final will wait for you.'); return; }
         flag('finalDone', true); marker('wei', null);
         artifact('Examination brush', 'A scholar\'s writing brush, worn down by fifteen years of study.');
         await astro('That is enough huizi. The portal is open at the south end of the main street. Next stop on this level: {{dai-viet|Đại Việt}}, where they borrowed China\'s exam but kept their own emperor.');
@@ -138,9 +139,13 @@ export function quests(api) {
 
     async boatman() {
       if (flag('weiStarted') && !flag('canalDone')) {
+        if (api.progressOf('canal')) { await say('boatman', 'Back for more? Right, we carry on from where you stopped.'); }
+        else {
         await say('boatman', 'The scholar\'s rice? Aye. These old eyes cannot tell a gate from a goat any more. You work the gates and the water, I will shout encouragement.');
-        await astro('A lock is a box of water with a gate at each end. Make the water level match before you open a gate. Five stages, and it gets harder. Water is scarce, so do not waste it.');
-        await play('canal');
+        await astro('A lock is a box of water with a gate at each end. Make the water level match before you open a gate. Five stages, and it gets harder. Water is scarce, so do not waste it. You can leave and come back at any time.');
+        }
+        const r = await play('canal');
+        if (r.exited) { await say('boatman', 'Take a breather. The barge is not going anywhere. Come back when you are ready and we will carry on from the stage you reached.'); return; }
         await say('boatman', 'Hah! Smooth as silk. Every barge through, and barely a drop wasted. Take the rice to your hungry scholar.');
         artifact('Lock keeper\'s key', 'An iron key to the sluice gates of the Grand Canal. Pound locks were a Song invention.');
         flag('canalDone', true); marker('boatman', null); marker('wei', '!');
@@ -153,7 +158,8 @@ export function quests(api) {
     async liu() {
       if (flag('weiFed') && !flag('quiz1Done')) {
         await say('liu', 'Welcome to the Jade Spring Teahouse, now a TV studio, apparently. Whatever a "TV" is. The audience is seated. You are on!');
-        await play('quiz1');
+        const r = await play('quiz1');
+        if (r.exited) { await say('liu', 'No rush. The studio audience will wait. They have tea.'); return; }
         flag('quiz1Done', true); marker('liu', null); marker('official', '!');
         artifact('Golden huizi note', 'A commemorative banknote from Astro\'s Time Trivia. Not legal tender. Astro insists it is "priceless".');
         await say('liu', 'Wonderful show! Oh, but did you see Examiner Zhang storm past? He was shouting something about a <b>bribe</b> at the Examination Hall.');

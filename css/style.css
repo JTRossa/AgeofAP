@@ -354,3 +354,6 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 #cineCredit { position: absolute; left: 14px; bottom: calc(11vh + 6px); color: rgba(255,244,214,.75); font-size: 11.5px; max-width: 60vw; text-shadow: 0 1px 3px #000; }
 #cineCap { z-index: 2; }
 .cine-btns, #cinema .bar { z-index: 3; }
+.exit-btn { padding: 6px 10px; font-size: 13px; background: #f3e1d2; }
+.game-head .exit-btn { margin-left: auto; }
+.show-top .exit-btn { background: #43308a; color: #fff4d6; border-color: #ffd65c; box-shadow: none; }

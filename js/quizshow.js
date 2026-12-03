@@ -24,16 +24,17 @@ export function quizShow(cfg) {
         <div class="show-sub">${cfg.subtitle}</div>
         <div class="show-rules"><div><b>${Q.length}</b> questions</div><div><b>${T}s</b> each</div><div>Streaks <b>multiply</b> points</div><div>2 lifelines: <b>50:50</b> and <b>Phone a friend</b></div></div>
         <div class="modal-astro"><div class="astro-icon" style="flex:0 0 34px;height:34px"></div><div><b>Astro:</b> Good evening, Hangzhou! I am your host, and tonight's contestant has already broken one time machine. Let's see if they can break a record!</div></div>
-        <div class="modal-actions" style="justify-content:center"><button class="big" id="qsGo">Let's play!</button></div></div>`);
+        <div class="modal-actions" style="justify-content:center"><button class="big secondary" id="qsLater">Maybe later</button><button class="big" id="qsGo">Let's play!</button></div></div>`);
       $('modal-card').classList.add('show-card');
       $('qsGo').onclick = () => { sfx.quest(); ask(); };
+      $('qsLater').onclick = () => { sfx.click(); $('modal-card').classList.remove('show-card'); H.closeModal(); resolve({ exited: true }); };
     };
 
     const ask = () => {
       const q = Q[i];
       let left = T, answered = false, removed = new Set();
       H.openModal(`<div class="show">
-        <div class="show-top"><span>Question <b>${i + 1}</b> / ${Q.length}</span><span class="streak${streak >= 2 ? ' hot' : ''}">Streak ×${Math.min(3, 1 + Math.floor(streak / 2))}</span><span>Score <b>${score}</b></span></div>
+        <div class="show-top"><button class="gbtn exit-btn" id="qsExit" title="Leave and come back later">✕ Leave</button><span>Question <b>${i + 1}</b> / ${Q.length}</span><span class="streak${streak >= 2 ? ' hot' : ''}">Streak ×${Math.min(3, 1 + Math.floor(streak / 2))}</span><span>Score <b>${score}</b></span></div>
         <div class="show-timer"><i id="qsT"></i></div>
         ${q.source ? `<div class="source"><div class="src-h">${q.source.h}</div>${q.source.text}</div>` : ''}
         <div class="show-q">${H.rich(q.q)}</div>
@@ -42,6 +43,7 @@ export function quizShow(cfg) {
         <div id="qsFb"></div></div>`);
       $('modal-card').classList.add('show-card');
       const btns = [...document.querySelectorAll('.show-opt')];
+      $('qsExit').onclick = () => { clearInterval(timer); sfx.click(); $('modal-card').classList.remove('show-card'); H.closeModal(); resolve({ exited: true }); };
       const finish = k => {
         if (answered) return; answered = true; clearInterval(timer);
         const ok = k !== null && q.options[k].ok;

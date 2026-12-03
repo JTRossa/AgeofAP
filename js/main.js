@@ -279,7 +279,14 @@ const api = {
   portal() { state.flags.portal = true; world.portal.visible = true; sfx.portal(); save(); },
   async play(name) {
     $('dialogue').classList.add('hidden');
-    const r = await GAMES[name]();
+    state.progress = state.progress || {};
+    const r = await GAMES[name](state.progress[name]);
+    if (r.exited) {
+      if (r.progress) state.progress[name] = r.progress;
+      save(); toast(r.progress && r.progress.results.length ? `Progress saved: ${r.progress.results.length} stage${r.progress.results.length > 1 ? 's' : ''} done. Come back anytime.` : 'Come back anytime.');
+      return r;
+    }
+    delete state.progress[name];
     state.stars = state.stars || {};
     state.stars[name] = Math.max(state.stars[name] || 0, r.stars);
     await giveReward([0, 15, 25, 35][r.stars], `${'★'.repeat(r.stars)} ${GAME_NAMES[name]}`);
@@ -287,11 +294,12 @@ const api = {
   },
   note(id, text) { state.notes = state.notes || {}; if (!state.notes[id]) { state.notes[id] = text; toast('Added to your Casebook'); } save(); },
   inventionsFound: () => (state.found || []).length,
+  progressOf: name => !!(state.progress && state.progress[name] && state.progress[name].results && state.progress[name].results.length),
   startHunt() { spawnHunt(); astroBubble('Radar on! Watch the bars at the top of the screen.'); },
   startMystery() { spawnClues(); updateHUD(); },
   casebook: () => runCasebook(),
 };
-const GAMES = { canal: canalNetwork, quiz1: () => quizShow(QUIZ1), final: () => quizShow(QUIZ_FINAL) };
+const GAMES = { canal: p => canalNetwork(p), quiz1: () => quizShow(QUIZ1), final: () => quizShow(QUIZ_FINAL) };
 const GAME_NAMES = { canal: 'Grand Canal network', quiz1: 'Time Trivia: Round 1', final: 'Time Trivia: Grand Final', mystery: 'Exam Hall mystery' };
 initMinigames({ openModal, closeModal, rich });
 initPuzzles({ openModal, closeModal, rich });
