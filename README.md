@@ -4,15 +4,15 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Level 1 prototype (Hangzhou, c. 1200 CE)
-- Walkable LEGO/Roblox-style Hangzhou: Examination Hall, canal and bridges, West Lake pagoda, teahouse, market, rice paddies
-- Main mission **Cram for the Exam** (Scholar Wei, Jaya the Cham merchant, Old Gao the boatman)
-- Eight mini-games, each scored 1 to 3 stars and replayable: Canal lock run, Two harvests before winter, Teahouse rush, Kiln assembly line, Inventions hunt (3D radar search), Exam cell lockdown, Inflation panic, Pack the junk
-- Covers CED Topic 1.1: Song bureaucracy and civil service exam, Neo-Confucianism and filial piety, Champa rice, Grand Canal, commercialization, paper money, porcelain and proto-industrialization
-- Tap-to-define vocabulary with Vietnamese glosses
-- Wrong answers explained by Astro, then retry (fewer huizi on a retry)
-- Auto-save in the browser plus a save code to move between devices
-- Keyboard (WASD/arrows, E to talk) or tap-to-move on phones and tablets; low-graphics mode for older devices
+## Current build: Level 1, city 1 (Hangzhou, c. 1200 CE)
+Each city follows the same structure: **opening cinematic → 2 big puzzles + 2 game-show quizzes**, plus an optional **inventions hunt**.
+- **Opening cinematic:** a camera flythrough of Hangzhou with narrated captions (browser voice), skippable and replayable from the Menu
+- **Big puzzle 1, Grand Canal network:** 5-stage lock logic puzzle (tutorial, two locks, limited reservoir water, opposite-direction barges, convoy)
+- **Game show, Astro's Time Trivia Round 1:** 8 MCQs with timer, streak multiplier, 50:50 and Phone-a-friend lifelines
+- **Big puzzle 2, Exam Hall mystery:** interview 5 candidates, find 2 clues in the 3D world, deduce with a logic grid, accuse the culprit
+- **Game show Grand Final:** 10 harder MCQs including an AP-style source pair
+- **Inventions hunt (optional):** radar search for 5 Song inventions
+- Covers CED Topic 1.1. Tap-to-define vocabulary with Vietnamese glosses. Auto-save plus save codes. Keyboard or touch.
 
 ## Running locally
 Any static server works, for example `python3 -m http.server`, then open `http://localhost:8000`.
@@ -23,5 +23,7 @@ Any static server works, for example `python3 -m http.server`, then open `http:/
 - `js/world.js`: 3D scene builder
 - `js/characters.js`: blocky characters, Astro, portraits
 - `js/level1-hangzhou.js`: all Level 1 content (cast, missions, glossary)
-- `js/minigames.js`: the mini-games
+- `js/puzzles.js`: Grand Canal network and Exam Hall casebook
+- `js/quizshow.js`: Astro's Time Trivia game show
+- `js/minigames.js`: older mini-game engines (kept for reuse) and the inventions hunt
 - `vendor/three.module.min.js`: Three.js r170 (MIT licence)

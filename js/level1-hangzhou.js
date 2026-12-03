@@ -1,5 +1,6 @@
-// Level 1 prototype content: Hangzhou (Lin'an), Southern Song China, c. 1200 CE
+// Level 1 · City 1: Hangzhou (Lin'an), Southern Song China, c. 1200 CE
 // AP World History: Modern, Topic 1.1 Developments in East Asia
+// Structure: opening cinematic → 2 big puzzles + 2 game-show quizzes, plus the inventions hunt.
 
 export const LEVEL = {
   id: 'L1-hangzhou',
@@ -7,9 +8,9 @@ export const LEVEL = {
   place: 'Hangzhou, Song China · c. 1200 CE',
   currency: { name: 'huizi', label: 'Huizi', note: 'Song paper money' },
   start: { x: 0, z: 18 },
+  artifactsTotal: 5,
 };
 
-// Tap-able vocabulary: definition + Vietnamese gloss
 export const GLOSSARY = {
   'song': { term: 'Song dynasty', def: 'The dynasty that ruled China from 960 to 1279. After 1127 it ruled only the south, with Hangzhou as its capital.', vi: 'nhà Tống' },
   'exam': { term: 'Civil service exam', def: 'A test on the Confucian classics used to choose government officials based on learning, not just family background.', vi: 'khoa cử' },
@@ -30,250 +31,213 @@ export const GLOSSARY = {
   'meritocracy': { term: 'Meritocracy', def: 'A system where people gain positions because of their ability or achievement.', vi: 'chế độ trọng dụng nhân tài' },
 };
 
-// Character looks (blocky figures)
+// Character looks (blocky figures). showIf: only appears once that flag is set.
 export const CAST = {
   wei: { name: 'Scholar Wei', title: 'Nervous exam candidate', look: { shirt: 0x6a3a8a, pants: 0x3a2a4a, hat: 'scholar', hatColor: 0x1b1b1b, face: 'worried', robe: true, belt: 0xc8973a }, pos: [1.6, -9.6], face: Math.PI, marker: '!' },
+  boatman: { name: 'Old Gao', title: 'Canal boatman', look: { shirt: 0x5d6d7e, pants: 0x2c3e50, hat: 'conical', hatColor: 0xb08a52, face: 'beard' }, pos: [-13.5, -1.2], face: 0, marker: null },
+  liu: { name: 'Madam Liu', title: 'Teahouse owner', look: { shirt: 0x2e86c1, pants: 0x1f3a5a, hat: 'bun', hatColor: 0x1b1b1b, face: 'smile', robe: true, belt: 0xf1c40f }, pos: [-9, 7.2], face: 0, marker: null },
+  official: { name: 'Examiner Zhang', title: 'Chief examiner', look: { shirt: 0xa8281c, pants: 0x3a1a1a, hat: 'futou', hatColor: 0x111111, face: 'stern', robe: true, belt: 0xc8973a }, pos: [-1.8, -17], face: 0, marker: null },
   jaya: { name: 'Jaya', title: 'Cham rice merchant', look: { shirt: 0xc0392b, pants: 0x7a4a22, hat: 'turban', hatColor: 0xf1c40f, face: 'grin', belt: 0x1b1b1b }, pos: [9.4, -0.3], face: 0, marker: null },
-  liu: { name: 'Madam Liu', title: 'Teahouse owner', look: { shirt: 0x2e86c1, pants: 0x1f3a5a, hat: 'bun', hatColor: 0x1b1b1b, face: 'smile', robe: true, belt: 0xf1c40f }, pos: [-9, 7.2], face: 0, marker: '?' },
-  bo: { name: 'Merchant Bo', title: 'Porcelain dealer', look: { shirt: 0x2f7a4a, pants: 0x333a44, hat: 'conical', hatColor: 0xd9b26a, face: 'grin' }, pos: [8, 7.2], face: 0, marker: '?' },
-  official: { name: 'Official Zhang', title: 'Chief examiner', look: { shirt: 0xa8281c, pants: 0x3a1a1a, hat: 'futou', hatColor: 0x111111, face: 'stern', robe: true, belt: 0xc8973a }, pos: [-1.8, -17], face: 0, marker: '?' },
-  lu: { name: 'Treasurer Lu', title: 'Keeper of the mint', look: { shirt: 0x1f6f5a, pants: 0x1a3a30, hat: 'futou', hatColor: 0x111111, face: 'worried', robe: true, belt: 0xc8973a }, pos: [9, -13], face: -Math.PI / 2, marker: '?' },
-  farmer: { name: 'Farmer Chen', title: 'Rice farmer', look: { shirt: 0x8a6a3a, pants: 0x5a4a2a, hat: 'conical', hatColor: 0xd9b26a, face: 'smile' }, pos: [11.5, 17], face: Math.PI / 2, marker: '?' },
+  bo: { name: 'Merchant Bo', title: 'Porcelain dealer', look: { shirt: 0x2f7a4a, pants: 0x333a44, hat: 'conical', hatColor: 0xd9b26a, face: 'grin' }, pos: [8, 7.2], face: 0, marker: null },
+  lu: { name: 'Treasurer Lu', title: 'Keeper of the mint', look: { shirt: 0x1f6f5a, pants: 0x1a3a30, hat: 'futou', hatColor: 0x111111, face: 'worried', robe: true, belt: 0xc8973a }, pos: [9, -13], face: -Math.PI / 2, marker: null },
+  farmer: { name: 'Farmer Chen', title: 'Rice farmer', look: { shirt: 0x8a6a3a, pants: 0x5a4a2a, hat: 'conical', hatColor: 0xd9b26a, face: 'smile' }, pos: [11.5, 17], face: Math.PI / 2, marker: null, wander: 3 },
   monk: { name: 'Brother Huiming', title: 'Buddhist monk', look: { shirt: 0xe67e22, pants: 0xb35a12, hat: 'none', face: 'smile', robe: true }, pos: [-9, -17.6], face: 0, marker: null },
-  boatman: { name: 'Old Gao', title: 'Canal boatman', look: { shirt: 0x5d6d7e, pants: 0x2c3e50, hat: 'conical', hatColor: 0xb08a52, face: 'beard' }, pos: [-13.5, -1.2], face: 0, marker: null, wander: 2 },
   kid: { name: 'Little Mei', title: 'Curious kid', look: { shirt: 0xf39c12, pants: 0x784212, hat: 'bun', hatColor: 0x1b1b1b, face: 'grin' }, pos: [3, 12], face: 0, marker: '?' },
+  // Exam Hall mystery suspects (appear when the case opens), lined up in the courtyard
+  s_lin: { name: 'Candidate Lin', title: 'Exam candidate', look: { shirt: 0x8e44ad, pants: 0x3a2a4a, hat: 'scholar', hatColor: 0x1b1b1b, face: 'smile', robe: true }, pos: [-4.4, -14.6], face: 0, showIf: 'mysteryStarted' },
+  s_zhao: { name: 'Candidate Zhao', title: 'Exam candidate', look: { shirt: 0xc0392b, pants: 0x3a1a1a, hat: 'scholar', hatColor: 0x1b1b1b, face: 'stern', robe: true, belt: 0xf1c40f }, pos: [-2.2, -14.6], face: 0, showIf: 'mysteryStarted' },
+  s_chen: { name: 'Candidate Chen', title: 'Exam candidate', look: { shirt: 0x7a6a4a, pants: 0x4a3a2a, hat: 'scholar', hatColor: 0x1b1b1b, face: 'worried', robe: true }, pos: [0, -14.6], face: 0, showIf: 'mysteryStarted' },
+  s_fang: { name: 'Candidate Fang', title: 'Exam candidate', look: { shirt: 0x16a2b8, pants: 0x1f3a5a, hat: 'scholar', hatColor: 0x1b1b1b, face: 'grin', robe: true }, pos: [2.2, -14.6], face: 0, showIf: 'mysteryStarted' },
+  s_gu: { name: 'Candidate Gu', title: 'Exam candidate', look: { shirt: 0x2f8a4a, pants: 0x27500a, hat: 'scholar', hatColor: 0x1b1b1b, face: 'smile', robe: true }, pos: [4.4, -14.6], face: 0, showIf: 'mysteryStarted' },
 };
-
-// Each NPC's talk handler is an async function given the game API.
-// api: say(who, text), astro(text), ask(who, prompt, options, reward), match(config), pay(n), reward(n, why),
-//      flag(k[,v]), item(k[,v]), artifact(name, desc), objective(text), done(questId), marker(npcId, m), portal()
 
 export const OBJECTIVE_START = 'Find the nervous scholar near the Examination Hall (north, across the canal).';
 
-export const INTRO = [
-  { title: 'Bzzzt. Crunch. Oops.', body: 'Your time machine has crash-landed somewhere in the past. The only part still talking is the navigation astrolabe, <b>Astro</b>. He is not happy about it.', astro: 'Congratulations. You broke a machine that crosses all of human history. To fix it, we need to earn the money of every era we land in. Try not to embarrass me.' },
-  { title: 'Prelude · Hangzhou, c. 1200 CE', body: 'You are in <b>Hangzhou</b>, capital of the {{song|Song dynasty}}. In 1127 northern invaders, the Jurchen, took northern China, so the Song moved south and rebuilt here. With perhaps a million people, Hangzhou may be the largest city on Earth.<br><br>The Song are famous for an <b>expert government</b>: officials are chosen through the {{exam|civil service exam}}, and they run a large {{bureaucracy}}. Thinkers are reviving Confucian ideas as {{neo|Neo-Confucianism}}.', astro: 'Translation: this is the most organized, most paperwork-heavy empire you have ever seen. I love it here.' },
-  { title: 'Prelude · Why so rich?', body: 'Fast-growing {{champa|Champa rice}} from Southeast Asia means more food and more people. The {{canal|Grand Canal}} carries rice and goods north and south. Markets are booming, workshops pump out silk and {{porcelain}}, and the government prints {{paper|paper money}}.<br><br><b>Your goal:</b> earn <b>huizi</b> (Song paper money) by helping the people of Hangzhou. Collect enough and Astro can power up the time portal.', astro: 'Walk with WASD or the arrow keys, or tap the ground. Press E or tap the Talk button near people. Tap any <u>underlined word</u> if your brain needs help. It probably will.' },
+// Opening cinematic: camera flies through the city while a narrator reads the captions.
+export const CINEMATIC = [
+  { from: [0, 46, 70], to: [0, 38, 55], look: [0, 0, 0], lookTo: [0, 0, 0], text: 'Somewhere in time, a small, badly maintained time machine is falling out of the sky.', flash: true },
+  { from: [-42, 22, -2], to: [-30, 13, -10], look: [-18, 4, -24], lookTo: [-15, 5, -24], text: 'Hangzhou, around the year 1200. Capital of the Song dynasty, and perhaps the largest city on Earth, with around a million people.' },
+  { from: [-24, 8.5, 5], to: [22, 8.5, 5], look: [-14, 0, -4], lookTo: [30, 0, -4], text: 'In 1127, Jurchen invaders from the north captured the old Song capital, Kaifeng. The Song fled south and rebuilt their empire here, linked by the Grand Canal.' },
+  { from: [0, 5, -5], to: [0, 9, -11], look: [0, 3, -22], lookTo: [0, 4, -22], text: 'The empire is run by scholar-officials. They earn their jobs by passing the civil service exam, after years of studying the Confucian classics.' },
+  { from: [20, 7, 26], to: [5, 10, 12], look: [14, 1, 14], lookTo: [9, 1, 6], text: 'Fast-ripening Champa rice feeds the crowds. Markets buzz, workshops turn out silk and porcelain, and people pay with paper money.' },
+  { from: [0, 26, 36], to: [0, 9, 29], look: [0, 1, 18], lookTo: [0, 1, 18], text: 'And into the middle of all this... you crash-land. Your only companion: Astro, the time machine\'s grumpy navigation astrolabe.', end: true },
 ];
 
-export function quests(api, cast) {
-  const { say, astro, ask, match, pay, reward, flag, item, artifact, objective, marker, portal, game } = api;
+export const INTRO = [
+  { title: 'How to play', body: '<b>Move:</b> WASD or arrow keys, or tap the ground.<br><b>Talk:</b> walk up to someone and press E, or tap the Talk button.<br><b>!</b> means a mission. <b>?</b> means something optional.<br>Tap any <span class="term" data-k="song">underlined word</span> for a definition and the Vietnamese.', astro: 'Our goal: earn enough huizi, Song paper money, to recharge the time portal. Two big puzzles, two rounds of my game show, and you are out of here. Try to keep up.' },
+];
+
+// ---------- Exam Hall mystery ----------
+// Solution: Chen-Cell1-Hangzhou, Lin-Cell2-Suzhou, Gu-Cell3-Fuzhou, Zhao-Cell4-Kaifeng family (CULPRIT), Fang-Cell5-Quanzhou
+export const MYSTERY = {
+  culprit: 's_zhao',
+  suspects: [
+    { id: 's_lin', name: 'Lin' }, { id: 's_zhao', name: 'Zhao' }, { id: 's_chen', name: 'Chen' }, { id: 's_fang', name: 'Fang' }, { id: 's_gu', name: 'Gu' },
+  ],
+  clues: [
+    { id: 'paper', name: 'Marked exam paper', ic: '📜', pos: [3.6, -18.1], text: 'A paper with a tiny ink mark in the corner, the secret signal for the bribed examiner. The clerk\'s label says it came from <b>Cell 4</b>.' },
+    { id: 'letter', name: 'Letter in the bribe envelope', ic: '✉️', pos: [-5.8, -10.6], text: '"Look kindly on the paper with the mark. The writer\'s grandfather served the emperor in the <b>old northern capital</b>, before the Jurchen took it in 1127. Your silver is inside."' },
+  ],
+};
+
+export function quests(api) {
+  const { say, astro, flag, artifact, objective, marker, portal, play, note } = api;
+
+  const suspect = (id, text, comment) => async () => {
+    if (!flag('mysteryStarted') || flag('mysteryDone')) { await say(id, 'I just want to know my results. Is that too much to ask?'); return; }
+    await say(id, text);
+    note(id, text.replace(/<[^>]+>/g, ''));
+    if (comment) await astro(comment);
+  };
 
   return {
     async wei() {
-      if (flag('weiDone')) {
-        await say('wei', 'I feel ready! If I pass, my whole village eats for a year. If I fail... my mother will remind me for the rest of my life.');
+      if (flag('finalDone')) { await say('wei', 'Results day is next week. Whatever happens, I understand WHY the exam matters now. Thank you, traveller.'); return; }
+      if (flag('mysteryDone')) {
+        await say('wei', 'You caught the cheat! Now the exam is fair, and I might actually have a chance.');
+        await say('wei', 'Oh! Astro\'s game show crew has set up on the Exam Hall steps for the <b>Grand Final</b>. Win it and Astro says the portal will be fully charged!');
+        const r = await play('final');
+        flag('finalDone', true); marker('wei', null);
+        artifact('Examination brush', 'A scholar\'s writing brush, worn down by fifteen years of study.');
+        await astro('That is enough huizi. The portal is open at the south end of the main street. Next stop on this level: {{dai-viet|Đại Việt}}, where they borrowed China\'s exam but kept their own emperor.');
+        objective('Walk into the time portal at the south end of the main street.');
+        portal();
         return;
       }
-      if (flag('riceBought') && !flag('weiDone')) return weiFinal();
-      if (flag('weiStarted')) {
-        await say('wei', 'Did you find the {{champa|Champa rice}}? The merchant Jaya sells it at the canal dock. I cannot study on an empty stomach!');
+      if (flag('weiFed')) { await say('wei', flag('quiz1Done') ? 'Examiner Zhang looked furious just now. Something about a bribe? Go and see him!' : 'Go! Astro\'s game show is filming at Madam Liu\'s teahouse. Win me some snacks!'); return; }
+      if (flag('canalDone')) {
+        await say('wei', 'The rice! You got the barge through the locks? *munch munch* I can think again!');
+        await say('wei', 'You know, you are clever for a stranger. Astro says his game show, <b>Astro\'s Time Trivia</b>, is filming at Madam Liu\'s teahouse tonight. Prize money in huizi!');
+        await astro('It is true. I am a star in several centuries.');
+        flag('weiFed', true); marker('wei', null); marker('liu', '!');
+        objective('Go to Madam Liu\'s teahouse (west of the main street) for Astro\'s Time Trivia.');
         return;
       }
+      if (flag('weiStarted')) { await say('wei', 'Old Gao is by the west bridge. Please hurry, my stomach is louder than a Jurchen army.'); return; }
       flag('weiStarted', true);
-      await say('wei', 'A stranger! With... a talking astrolabe? Never mind, I have no time to be amazed. The {{exam|civil service exam}} is in three days!');
-      await say('wei', 'I have studied the Confucian classics for <b>fifteen years</b>. If I pass the highest level, I become an official. Me! A farmer\'s son!');
-      await astro('Fifteen years of studying for one test. And you complain about a quiz on Friday.');
-      await ask('wei', 'Quick, test me. Why does the Song emperor choose officials with an exam instead of just giving jobs to noble families?', [
-        { t: 'To choose officials based on learning and ability, building a loyal, expert bureaucracy', ok: true },
-        { t: 'To find the best generals to fight wars against the Mongols', why: 'The exam tested Confucian classics and writing, not military skill. The Song actually kept generals under the control of scholar-officials.' },
-        { t: 'Because only Buddhist monks were allowed to govern', why: 'Monks did not run the government. Song officials were Confucian-educated scholars chosen by exam.' },
-        { t: 'To make sure only the emperor\'s relatives held power', why: 'The opposite! The exam opened government jobs to men from many backgrounds (though rich families could still afford more study time).' },
-      ], 15);
-      await astro('Key idea: the exam created a {{meritocracy}}, at least in theory. Wealthy families still had an advantage, because they could pay for years of study. And only men could sit the exam.');
-
-      await say('wei', 'Next, the <b>Five Relationships</b> of {{confucianism|Confucianism}}. Every relationship has a superior and an inferior. I keep mixing them up!');
-      await match({
-        title: 'The Five Relationships',
-        intro: 'Match each <b>superior</b> to the person who owes them respect and obedience. In return, the superior must be kind and set a good example.',
-        left: ['Ruler', 'Father', 'Husband', 'Elder brother', 'Friend'],
-        right: ['Subject', 'Son', 'Wife', 'Younger brother', 'Friend'],
-        reward: 15,
-      });
-      await say('wei', 'Yes! Order in the family creates order in the empire. If every son obeys his father, every subject obeys the emperor.');
-      await astro('Notice something? Women only appear in one relationship, and they are on the bottom. {{neo|Neo-Confucianism}} strengthened {{patriarchy}} in Song China. That is AP exam gold.');
-
-      await ask('wei', 'Last one. My teacher follows the great Master Zhu Xi. What makes this <i>Neo</i>-Confucianism "new"?', [
-        { t: 'It mixes Confucian ethics with ideas borrowed from Buddhism and Daoism', ok: true },
-        { t: 'It rejects Confucius completely and replaces him with the Buddha', why: 'It is still Confucianism at heart. It borrowed some Buddhist and Daoist ideas about the universe and the mind, but Confucian duties stayed at the center.' },
-        { t: 'It was brought to China by Muslim merchants', why: 'Muslim merchants did trade in Song ports, but Neo-Confucianism was developed by Chinese scholars like Zhu Xi.' },
-        { t: 'It says women should sit the exam too', why: 'Sadly, no. Neo-Confucianism reinforced male authority. Women could not take the civil service exam.' },
-      ], 15);
-      await say('wei', 'I feel smarter already. But my stomach is roaring louder than a Jurchen army. Please, bring me a bag of {{champa|Champa rice}}. Jaya the merchant sells it at the canal dock.');
-      objective('Buy Champa rice from Jaya at the canal dock (east of the main bridge).');
-      marker('wei', null); marker('jaya', '!');
-    },
-
-    async jaya() {
-      if (!flag('weiStarted')) {
-        await say('jaya', 'Rice from Champa! Best rice in the world! Come back when you are hungry, friend.');
-        return;
-      }
-      if (flag('jayaPaid') && !flag('riceBought')) {
-        await say('jaya', 'Old Gao is by the west bridge. Help him bring the barge up through the locks, and the rice is yours.');
-        return;
-      }
-      if (flag('riceBought')) {
-        if (flag('cargoDone')) { await say('jaya', 'My ship is packed and the compass points south. Fair winds, friend!'); return; }
-        await say('jaya', 'Friend! My ship sails for Champa and the Indian Ocean tomorrow, and my crew packs like toddlers. Help me fill the hold?');
-        await game('cargo');
-        await say('jaya', 'Beautiful! Song silk and porcelain will sell for a fortune in Champa, India, even Africa.');
-        artifact('Ship\'s compass', 'A south-pointing needle in a bowl of water. It let Song ships sail out of sight of land.');
-        flag('cargoDone', true); marker('jaya', null);
-        return;
-      }
-      await say('jaya', 'Greetings! I am Jaya, from the kingdom of Champa, down south along the coast. You know it as part of Vietnam in your time, I think?');
-      await astro('Champa was a Hindu-Buddhist kingdom in central and southern Vietnam. Its neighbor to the north was {{dai-viet|Đại Việt}}.');
-      await say('jaya', 'Two hundred years ago a Song emperor sent officials to bring our rice to China. Now everyone here wants it. Good for business!');
-      await ask('jaya', 'Before I sell you any, tell me: why did {{champa|Champa rice}} change China so much?', [
-        { t: 'It ripened fast and survived drought, so farmers got two harvests a year and the population grew', ok: true },
-        { t: 'It was a luxury food that only the emperor was allowed to eat', why: 'Champa rice was the opposite of a luxury. It was a hardy everyday crop that fed millions of ordinary people.' },
-        { t: 'It could grow in the snowy north, so people moved there', why: 'Rice needs warm, wet land. The big growth was in the south, along rivers and canals.' },
-        { t: 'It replaced paper money as the main currency', why: 'Rice was often paid as taxes, but the Song also used copper coins and paper money like the huizi.' },
-      ], 15);
-      await say('jaya', 'Clever! That will be <b>5 huizi</b>, please.');
-      await astro('Paying with paper. In most of the world in 1200 people would laugh at you. Here, it works because the Song government backs it.');
-      await pay(5);
-      flag('jayaPaid', true);
-      await say('jaya', 'Ah. Small problem. The rice is on a barge stuck <b>below the canal locks</b>. Old Gao the boatman is by the west bridge. He knows the locks but his eyesight... is not what it was.');
-      objective('Find Old Gao by the west bridge and get the rice barge through the canal locks.');
-      marker('jaya', null); marker('boatman', '!');
+      await say('wei', 'A stranger! With... a talking astrolabe? Never mind. The {{exam|civil service exam}} is in three days, and I cannot think because I am STARVING.');
+      await say('wei', 'I have studied the Confucian classics for <b>fifteen years</b>. If I pass, I become an official. Me! A farmer\'s son! The {{song|Song}} chooses officials by talent, not by birth.');
+      await astro('Mostly by talent. Rich families could pay for more years of study. And only men could sit the exam. But compared to most of the world in 1200, it was a remarkable {{meritocracy}}.');
+      await say('wei', 'My family sent me a barge of {{champa|Champa rice}} down the {{canal|Grand Canal}}, but it is stuck below the canal locks. It is the dry season and the lock keepers are useless.');
+      await say('wei', 'Old Gao the boatman is by the west bridge. He knows the locks, but his eyes are bad. Please, help him get my rice up here!');
+      objective('Find Old Gao by the west bridge and work the canal locks.');
+      marker('wei', null); marker('boatman', '!');
     },
 
     async boatman() {
-      if (flag('jayaPaid') && !flag('riceBought')) {
-        await say('boatman', 'Jaya\'s rice? Aye, it is down below the locks. These old eyes cannot tell a gate from a goat any more. You work the gates, I will shout encouragement.');
-        await astro('A lock is a box of water with a gate at each end. Fill or drain it until it matches the canal on the side you want to open. Simple. Probably.');
-        await game('canal');
-        await say('boatman', 'Hah! Smooth as silk. The rice is at the granary dock. Off you go to your hungry scholar.');
-        item('champaRice', true); flag('riceBought', true);
-        objective('Bring the Champa rice back to Scholar Wei near the Examination Hall.');
-        marker('boatman', null); marker('wei', '!'); marker('jaya', '?');
+      if (flag('weiStarted') && !flag('canalDone')) {
+        await say('boatman', 'The scholar\'s rice? Aye. These old eyes cannot tell a gate from a goat any more. You work the gates and the water, I will shout encouragement.');
+        await astro('A lock is a box of water with a gate at each end. Make the water level match before you open a gate. Five stages, and it gets harder. Water is scarce, so do not waste it.');
+        await play('canal');
+        await say('boatman', 'Hah! Smooth as silk. Every barge through, and barely a drop wasted. Take the rice to your hungry scholar.');
+        artifact('Lock keeper\'s key', 'An iron key to the sluice gates of the Grand Canal. Pound locks were a Song invention.');
+        flag('canalDone', true); marker('boatman', null); marker('wei', '!');
+        objective('Take the rice to Scholar Wei near the Examination Hall.');
         return;
       }
-      await say('boatman', 'The {{canal|Grand Canal}}! Built long ago by the Sui emperors. Grain, silk, and tax rice all float along it. And me. Mostly me.');
+      await say('boatman', 'The {{canal|Grand Canal}}! Built long ago by the Sui emperors to link the rice lands of the south with the north. Grain, silk, and tax rice all float along it. And me. Mostly me.');
     },
 
     async liu() {
-      if (flag('teaDone')) {
-        await say('liu', 'Come back any time. Second cup is half price. Paper money only, no chickens.');
+      if (flag('weiFed') && !flag('quiz1Done')) {
+        await say('liu', 'Welcome to the Jade Spring Teahouse, now a TV studio, apparently. Whatever a "TV" is. The audience is seated. You are on!');
+        await play('quiz1');
+        flag('quiz1Done', true); marker('liu', null); marker('official', '!');
+        artifact('Golden huizi note', 'A commemorative banknote from Astro\'s Time Trivia. Not legal tender. Astro insists it is "priceless".');
+        await say('liu', 'Wonderful show! Oh, but did you see Examiner Zhang storm past? He was shouting something about a <b>bribe</b> at the Examination Hall.');
+        objective('Go to the Examination Hall. Examiner Zhang needs help.');
         return;
       }
-      await say('liu', 'Welcome to the Jade Spring Teahouse! Oh thank heavens, an extra pair of hands. The lunch rush is starting and my waiter ran off to watch the exam results!');
-      await game('tea');
-      await say('liu', 'You survived! Did you notice which customers were easier? The ones paying with {{huizi|huizi}}, paper notes printed by the government.');
-      await ask('liu', 'So, why does the Song government print {{paper|paper money}}?', [
-        { t: 'Trade was booming, and huge piles of copper coins were too heavy to carry for big deals', ok: true },
-        { t: 'Because China had run out of all metals', why: 'China still minted many copper coins. Paper money was simply easier to carry as {{commerce|commerce}} grew.' },
-        { t: 'Because the Mongols ordered it', why: 'The Mongols had not conquered China yet. They would later use paper money too, but the Song (and earlier Chinese merchants) came first.' },
-        { t: 'To pay for building the pyramids', why: 'Wrong continent, wrong millennium. Astro is embarrassed for you.' },
-      ], 10);
-      artifact('Huizi banknote', 'A printed Southern Song note. Proof that paper can be money if a government stands behind it.');
-      flag('teaDone', true); marker('liu', null);
-    },
-
-    async bo() {
-      if (flag('boDone')) {
-        await say('bo', 'Mind the vases. You break it, you buy it. In huizi.');
-        return;
-      }
-      await say('bo', 'Celadon! Green as jade, smooth as a pond! And I have a HUGE export order due. Can you help at the kilns?');
-      await game('kiln');
-      await ask('bo', 'Ships take my {{porcelain}} all the way to Southeast Asia, India, and East Africa. So, what does that tell you about the Song economy?', [
-        { t: 'China was producing goods on a huge scale and was linked to trade networks across Afro-Eurasia', ok: true },
-        { t: 'China refused all trade with foreigners', why: 'Not in the Song era! Song ports like Quanzhou were full of foreign merchants. (Later dynasties restricted trade at times.)' },
-        { t: 'Porcelain was only made for the emperor', why: 'Some porcelain was imperial, but most was made for sale at home and abroad.' },
-        { t: 'Everything was made in large factories with steam engines', why: 'Steam engines are about 600 years in the future (Unit 5). Song production used skilled hand labor in big workshops.' },
-      ], 10);
-      artifact('Celadon bowl', 'Song celadon ware. Shipped across the Indian Ocean, and proof of China\'s manufacturing power.');
-      flag('boDone', true); marker('bo', null);
+      await say('liu', 'In Hangzhou we pay with {{huizi}}, paper notes printed by the government. My customers used to bring strings of copper coins so heavy they needed a servant to carry them!');
     },
 
     async official() {
-      if (flag('examDone')) {
-        await say('official', 'The candidates are locked in. Three days, no talking, no cheating. Bliss.');
+      if (flag('mysteryDone')) { await say('official', 'The cheat is caught and the exam is fair again. The emperor\'s bureaucracy thanks you. Formally. In triplicate.'); return; }
+      if (flag('mysteryStarted')) {
+        await say('official', 'Have you worked out who it is? Use your <b>Casebook</b>. When you are sure, make your accusation. Choose carefully, a false accusation is a serious matter.');
+        await api.casebook();
         return;
       }
-      await say('official', 'Silence! I am Chief Examiner Zhang. See my hat? Legend says the long wings stop officials whispering to each other at court.');
-      await say('official', 'Thousands of candidates arrive today, and half of them are trying to cheat. You! You look honest. Ish. Help me.');
-      await game('exam');
-      await say('official', 'Excellent work. If the exam is fair, the best men rise, and they owe their jobs to the emperor. That is how one man governs millions.');
-      artifact('Examiner\'s seal', 'Stamped on every recopied exam paper. Anonymous, fair, and extremely bureaucratic.');
-      flag('examDone', true); marker('official', null);
+      if (!flag('quiz1Done')) { await say('official', 'Silence! I am Chief Examiner Zhang. The exam begins in three days and I have four thousand forms to stamp. Go away.'); return; }
+      await say('official', 'You! The game show winner. I need a clever mind. One of my assistant examiners was <b>bribed</b>. A candidate paid silver to have his exam paper marked as a pass!');
+      await say('official', 'If officials can buy their way in, the whole system collapses. The emperor relies on the exam to find honest, able men who owe their posts to him, not to their families\' wealth.');
+      await say('official', 'I have gathered the five candidates who sat in Cells 1 to 5 in the courtyard: <b>Lin, Zhao, Chen, Fang and Gu</b>. Interview each one. Search the Examination Hall for evidence.');
+      await astro('Your Casebook has a logic grid. Use it to work out who sat in which cell and where each candidate comes from. Some clues only make sense if you know your history. Hint hint.');
+      flag('mysteryStarted', true); marker('official', '!');
+      api.startMystery();
+      objective('Solve the bribery: interview the 5 candidates in the courtyard, find 2 clues in the Exam Hall, then open your Casebook and accuse.');
     },
 
+    s_lin: suspect('s_lin', 'I am from <b>Suzhou</b>, the silk city. I did not see anything suspicious. I sat right <b>next to the candidate from Hangzhou</b>, and he snored the entire time.'),
+    s_zhao: suspect('s_zhao', 'A bribe? Ridiculous. In the Song, the <b>top posts go to noble families</b> like mine anyway. My grandfather served at court. And no, I do not remember which cell I was in.', 'Hmm. Write that down. Is that really how the Song chose its officials?'),
+    s_chen: suspect('s_chen', 'I was in <b>Cell 1</b>, right by the gate, freezing all night. The fellow from the big <b>port city sat in the very last cell</b>, Cell 5.'),
+    s_fang: suspect('s_fang', 'I am from <b>Quanzhou</b>, the great port! Ships from India, Arabia and even Africa dock there. I studied with a merchant\'s money, but honestly.', 'Quanzhou was one of the busiest ports in the world, full of foreign merchants. Remember that for Unit 2.'),
+    s_gu: suspect('s_gu', 'I sat in the <b>middle cell</b>. My family farms {{champa|Champa rice}} near <b>Fuzhou</b>. Two harvests a year paid for my books.'),
+
+    async jaya() {
+      await say('jaya', 'Greetings! I am Jaya, from the kingdom of Champa, down the coast. You know it as part of Vietnam in your time? Our rice changed China!');
+      await astro('{{champa|Champa rice}} ripened fast and survived drought, so farmers could get two harvests a year. More food meant China\'s population roughly doubled during the Song.');
+    },
+    async bo() {
+      await say('bo', 'Celadon! Green as jade! My kilns have hundreds of workers, each doing one job: shaping, glazing, firing. We make thousands of pieces for ships going to India and Africa.');
+      await astro('Huge workshops with specialized workers but no machines. Historians call it {{proto|proto-industrialization}}.');
+    },
     async lu() {
-      if (flag('inflDone')) {
-        await say('lu', 'I have hidden the printing blocks. For everyone\'s safety.');
-        return;
-      }
-      await say('lu', 'Ah, a fresh face. I am Treasurer Lu. The army in the north needs paying, taxes are not enough, and everyone says "just print more huizi". What could possibly go wrong?');
-      await astro('Everything. Everything could go wrong. Let us find out together.');
-      await game('inflation');
-      await say('lu', 'So printing money is not free money. Who knew? Well. You knew. Now.');
-      artifact('Printing block', 'A carved block used to print huizi. Print too many and your money melts away.');
-      flag('inflDone', true); marker('lu', null);
+      await say('lu', 'I am Treasurer Lu. The war with the Jin in the north costs a fortune, so we pay them tribute for peace and print more huizi. Prices keep going up. I cannot think why.');
+      await astro('Print too much {{paper|paper money}} and each note buys less. That is inflation. The Song learned that the hard way.');
     },
-
     async farmer() {
-      if (flag('farmDone')) {
-        await say('farmer', 'Two harvests a year with this rice! My grandfather only got one. Now I sell the extra in the city.');
-        return;
-      }
-      await say('farmer', 'Traveller! My sons have gone to the city and the planting season is starting. Help me fill the granary before winter?');
-      await game('farm');
-      await say('farmer', 'A full granary! Extra food to sell in Hangzhou. That is how a farmer\'s son gets money for books... and the exam.');
-      await astro('Extra food means surplus. Surplus feeds cities, workshops, and armies. Almost every empire in this course starts with food.');
-      artifact('Sack of Champa rice', 'The fast-ripening, drought-proof rice that helped China\'s population boom.');
-      flag('farmDone', true); marker('farmer', null);
+      await say('farmer', 'Two harvests a year with Champa rice! My grandfather only got one. Now I sell the extra in the city and my youngest son studies for the exam.');
+      await astro('Extra food means surplus. Surplus feeds cities, workshops and armies. Almost every empire in this course starts with food.');
     },
-
     async monk() {
-      await say('monk', 'Peace, traveller. {{buddhism|Buddhism}} came to China from India long ago, along the trade routes.');
-      await say('monk', 'Now many scholars mix our ideas into their Confucian books. They will not admit it, of course.');
-      await astro('He means {{neo|Neo-Confucianism}}. Buddhism changed as it spread too. Chan Buddhism here is famous for meditation. In Japan it is called Zen.');
+      await say('monk', 'Peace, traveller. {{buddhism|Buddhism}} came to China from India long ago, along the trade routes. Now scholars quietly borrow our ideas for their Confucian books.');
+      await astro('He means {{neo|Neo-Confucianism}}. And Chan Buddhism, famous for meditation, spread to Japan, where it is called Zen.');
     },
-
     async kid() {
-      if (flag('huntDone')) {
-        await say('kid', 'You found ALL of them! When I grow up I am going to invent something too. Maybe a talking astrolabe.');
-        await astro('Absolutely not.');
-        return;
-      }
-      if (flag('huntStarted')) {
-        await say('kid', `You have found ${api.inventionsFound()} of 5 inventions! Use Astro's radar. Warmer means closer!`);
-        return;
-      }
+      if (flag('huntDone')) { await say('kid', 'You found ALL of them! When I grow up I am going to invent something too. Maybe a talking astrolabe.'); await astro('Absolutely not.'); return; }
+      if (flag('huntStarted')) { await say('kid', `You have found ${api.inventionsFound()} of 5 inventions! Use Astro's radar. More bars means closer!`); return; }
       await say('kid', 'Is that a talking astrolabe? Can it find things? My big brother hid five AMAZING Song inventions around the city. Bet you cannot find them all!');
       await astro('Challenge accepted. Watch the radar at the top of the screen. The more bars, the closer you are.');
       flag('huntStarted', true);
       api.startHunt();
     },
   };
-
-  async function weiFinal() {
-    await say('wei', 'The rice! You are a hero. *munch munch* Now I can face the final practice question. Read this with me:');
-    await ask('wei', `<div class="source"><div class="src-h">Source: an imagined memorial from a Song official to the emperor, written for practice</div>"Since our dynasty began, the empire has been governed by men who passed the examinations. They come from every province, and they owe their positions to Your Majesty, not to great families. Thus the generals obey the civil officials, and the realm is at peace."</div>Which conclusion is BEST supported by the source?`, [
-        { t: 'The exam system helped emperors build a bureaucracy loyal to the state and limited the power of aristocrats and generals', ok: true },
-        { t: 'The Song had no army and relied only on diplomacy', why: 'The source says generals obeyed civil officials, so there was an army. It was just controlled by scholar-officials.' },
-        { t: 'Officials were chosen mainly by their family background', why: 'The source says the opposite: they owe their posts to the emperor, not to great families.' },
-        { t: 'The exam was introduced by the Mongols', why: 'China\'s exam system was centuries old (it grew in the Sui and Tang eras). The Song expanded it.' },
-      ], 30);
-    await say('wei', 'I understand it now! The exam is not just a test. It is how the emperor holds the whole empire together. Thank you, traveller!');
-    artifact('Examination brush', 'A scholar\'s writing brush, used for fifteen years of study. Hopefully not fifteen more.');
-    item('champaRice', false);
-    flag('weiDone', true); marker('wei', null);
-    await reward(20, 'Mission complete: Cram for the Exam');
-    await astro('Excellent. We have enough huizi to power the portal. It is opening at the south end of the main street. Next stop: {{dai-viet|Đại Việt}}, where they borrowed the exam but kicked out the Chinese rulers.');
-    objective('Walk into the time portal at the south end of the main street.');
-    portal();
-  }
 }
 
-export const AMBIENT = {
-  wei: 'Ruler and subject, father and son... ruler and subject, father and...',
-  liu: 'Hot tea! Fresh dumplings!',
-  bo: 'Celadon! Finest in the empire!',
-  jaya: 'Champa rice! Two harvests a year!',
-  official: 'Hmph. Forms, forms, forms.',
+// ---------- Game show question sets ----------
+export const QUIZ1 = {
+  title: 'Round 1 · The Song Dynasty',
+  subtitle: 'Live from the Jade Spring Teahouse, Hangzhou',
+  time: 25,
+  friend: { name: 'Scholar Wei' },
+  questions: [
+    { q: 'How did the Song choose most of its government officials?', options: [{ t: 'Through the civil service exam on the Confucian classics', ok: true }, { t: 'By inheritance within noble families' }, { t: 'By election in each province' }, { t: 'By choosing the best generals' }], why: 'The {{exam|civil service exam}} built a {{bureaucracy}} of scholar-officials loyal to the emperor.' },
+    { q: 'What made {{neo|Neo-Confucianism}} "new"?', options: [{ t: 'It blended Confucian ethics with Buddhist and Daoist ideas', ok: true }, { t: 'It rejected Confucius completely' }, { t: 'It was brought to China by Muslim merchants' }, { t: 'It allowed women to take the exam' }], why: 'Thinkers like Zhu Xi borrowed Buddhist and Daoist ideas about the universe, but kept Confucian duties at the center.' },
+    { q: 'Which of these is NOT one of Confucianism\'s Five Relationships?', options: [{ t: 'Merchant and customer', ok: true }, { t: 'Ruler and subject' }, { t: 'Father and son' }, { t: 'Elder brother and younger brother' }], why: 'The five are ruler-subject, father-son, husband-wife, elder-younger brother, and friend-friend. Merchants ranked LOW in Confucian thinking.' },
+    { q: 'How did Neo-Confucianism affect women in Song China?', options: [{ t: 'It reinforced patriarchy and women\'s inferior status', ok: true }, { t: 'It gave women equal rights to men' }, { t: 'It let women become officials' }, { t: 'It had no effect on family life' }], why: 'The husband-wife relationship put wives below husbands. Practices like footbinding also spread among elite families in this era.' },
+    { q: 'Why did {{champa|Champa rice}} matter so much?', options: [{ t: 'It ripened fast and survived drought, allowing two harvests and population growth', ok: true }, { t: 'It was a luxury food for the emperor only' }, { t: 'It grew in the snowy north' }, { t: 'It replaced paper money' }], why: 'More food meant more people, bigger cities, and more workers for trade and industry.' },
+    { q: 'What was the main purpose of the {{canal|Grand Canal}}?', options: [{ t: 'To move rice, goods and taxes between southern and northern China', ok: true }, { t: 'To defend China from the Mongols' }, { t: 'To bring water to the Gobi Desert' }, { t: 'To link China and India' }], why: 'Cheap water transport tied the empire\'s economy together.' },
+    { q: 'Why did {{paper|paper money}} spread in Song China?', options: [{ t: 'Trade boomed, and strings of copper coins were too heavy for big deals', ok: true }, { t: 'China had run out of all metal' }, { t: 'The Mongols forced the Song to use it' }, { t: 'Merchants were banned from using coins' }], why: 'Paper notes like the {{huizi}} were light and easy to carry as {{commerce|commerce}} grew.' },
+    { q: 'Song kilns had hundreds of workers each doing one job, but no machines. This is an example of...', options: [{ t: 'Proto-industrialization', ok: true }, { t: 'The Industrial Revolution' }, { t: 'Feudalism' }, { t: 'Mercantilism' }], why: '{{proto|Proto-industrialization}} means large-scale production before factories and machines. The Industrial Revolution is Unit 5.' },
+  ],
+};
+
+export const QUIZ_FINAL = {
+  title: 'Grand Final · Hangzhou',
+  subtitle: 'Live from the steps of the Examination Hall',
+  time: 30,
+  friend: { name: 'Scholar Wei' },
+  questions: [
+    { q: 'Why was the Song capital in Hangzhou in 1200, not in the north?', options: [{ t: 'The Jurchen (Jin) had conquered northern China in 1127', ok: true }, { t: 'The Mongols had already taken Beijing' }, { t: 'Floods destroyed the northern capital' }, { t: 'The emperor preferred the weather' }], why: 'The Song lost the north and its capital, Kaifeng, to the Jurchen. The "Southern Song" ruled from Hangzhou.' },
+    { q: 'The Southern Song paid tribute to the Jin. What does this suggest?', options: [{ t: 'The Song was rich but militarily weaker, and bought peace', ok: true }, { t: 'The Jin were a Song colony' }, { t: 'The Song had conquered the Jin' }, { t: 'Tribute was a type of tax on Song farmers' }], why: 'Wealthy but militarily weaker, the Song often paid neighbors for peace.' },
+    { q: 'What happens when a government prints too much paper money?', options: [{ t: 'Inflation: each note buys less, so prices rise', ok: true }, { t: 'Everyone becomes richer' }, { t: 'Prices fall' }, { t: 'Trade stops completely' }], why: 'The Southern Song printed huge amounts of {{huizi}} to pay for wars, and prices rose.' },
+    { q: 'Which Chinese idea did Korea, Japan and {{dai-viet|Đại Việt}} adapt for their own governments?', options: [{ t: 'Confucian ideas and the civil service exam model', ok: true }, { t: 'The Grand Canal' }, { t: 'Rule by Jurchen chieftains' }, { t: 'Paper money backed by gold' }], why: 'Neighbors borrowed Chinese ideas selectively. Đại Việt adopted exams but stayed politically independent.' },
+    { q: 'Chan Buddhism, popular in Song China, spread to Japan and became known as...', options: [{ t: 'Zen Buddhism', ok: true }, { t: 'Theravada Buddhism' }, { t: 'Shinto' }, { t: 'Neo-Confucianism' }], why: '{{buddhism|Buddhism}} changed as it spread. Chan stressed meditation.' },
+    { q: 'Which Song-era technology helped sailors navigate out of sight of land?', options: [{ t: 'The magnetic compass', ok: true }, { t: 'The astrolabe' }, { t: 'The steam engine' }, { t: 'The printing press' }], why: 'The compass later spread west along trade routes. (Astro would like to point out that astrolabes are ALSO very useful.)' },
+    { q: 'Song iron production boomed. What fuel helped make that possible?', options: [{ t: 'Coal', ok: true }, { t: 'Oil' }, { t: 'Electricity' }, { t: 'Whale blubber' }], why: 'Coal replaced wood in many furnaces as forests were cut down.' },
+    { q: 'Which statement best compares the Song government with most European states in 1200?', options: [{ t: 'The Song had a centralized bureaucracy of trained officials, while Europe relied more on local feudal lords', ok: true }, { t: 'Both were ruled by elected parliaments' }, { t: 'Europe had civil service exams, the Song did not' }, { t: 'Both were controlled by the Mongols' }], why: 'Comparison is a key AP skill. Song China was far more centralized than feudal Europe (Topic 1.6).' },
+    { source: { h: 'Source: an imagined merchant\'s account of Hangzhou, written for practice', text: '"The markets of this city never close. Barges bring rice from the countryside along the canals. Silk and porcelain leave by ship for distant ports. Men pay with printed notes instead of carrying strings of coins, and there are more shops than I could visit in a year."' }, q: 'The account best illustrates which development?', options: [{ t: 'The commercialization of the Song economy', ok: true }, { t: 'The decline of trade under the Song' }, { t: 'The spread of feudalism in China' }, { t: 'The Mongol conquest of Hangzhou' }], why: 'Markets, long-distance trade and paper money are signs of {{commerce|commercialization}}.' },
+    { source: { h: 'Same source', text: '"...Barges bring rice from the countryside along the canals..."' }, q: 'Which development most directly made a city this large possible?', options: [{ t: 'Higher farm output from Champa rice, moved by an expanding canal network', ok: true }, { t: 'The invention of steam-powered ships' }, { t: 'Grain imported from the Americas' }, { t: 'The end of the civil service exam' }], why: 'Causation: food surplus + cheap transport = big cities. The Americas are not connected to Afro-Eurasia until Unit 4!' },
+  ],
 };

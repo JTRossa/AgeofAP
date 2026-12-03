@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { buildWorld, isBlocked } from './world.js';
 import { makeFigure, animateFigure, makeLabel, makeAstro, portraitOf } from './characters.js';
 import { sfx, setMuted, isMuted } from './audio.js';
-import { LEVEL, GLOSSARY, CAST, INTRO, OBJECTIVE_START, quests } from './level1-hangzhou.js';
-import { initMinigames, canalLocks, twoHarvests, teahouseRush, kilnLine, examLockdown, inflationPanic, cargoPacking, INVENTIONS, inventionCard } from './minigames.js';
+import { LEVEL, GLOSSARY, CAST, INTRO, CINEMATIC, MYSTERY, QUIZ1, QUIZ_FINAL, OBJECTIVE_START, quests } from './level1-hangzhou.js';
+import { initMinigames, INVENTIONS, inventionCard } from './minigames.js';
+import { initPuzzles, canalNetwork, openCasebook } from './puzzles.js';
+import { initQuiz, quizShow } from './quizshow.js';
 
 const $ = id => document.getElementById(id);
 const SAVE_KEY = 'ageofap.save.v1';
@@ -76,6 +78,7 @@ for (const [id, c] of Object.entries(CAST)) {
   scene.add(f);
   npcs[id] = f;
 }
+const npcActive = id => !CAST[id].showIf || !!state.flags[CAST[id].showIf];
 function setMarker(id, m) {
   state.markers[id] = m;
   const mk = npcs[id].userData.marker;
@@ -134,6 +137,7 @@ function astroBubble(text, ms = 6000) {
 }
 function updateHUD() {
   $('hud-coins').textContent = state.huizi;
+  $('btn-case').classList.toggle('hidden', !(state.flags.mysteryStarted && !state.flags.mysteryDone));
   $('obj-text').innerHTML = rich(state.objective || '');
 }
 function bumpCoin() { const c = document.querySelector('.coin'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
@@ -243,10 +247,6 @@ async function match(cfg) {
 
 const api = {
   say, astro: astroSay, ask, match,
-  async pay(n) {
-    if (state.huizi < n) { await astroSay(`We only have ${state.huizi} huizi. Jaya is generous today and gives you a discount. Do not get used to it.`); n = state.huizi; }
-    state.huizi -= n; updateHUD(); bumpCoin(); sfx.coin(); toast(`-${n} huizi · Paid Jaya`); save();
-  },
   reward: giveReward,
   flag(k, v) { if (v === undefined) return !!state.flags[k]; state.flags[k] = v; save(); },
   item(k, v) { if (v === undefined) return !!state.items[k]; state.items[k] = v; save(); },
@@ -254,20 +254,96 @@ const api = {
   objective(t) { state.objective = t; updateHUD(); save(); },
   marker: setMarker,
   portal() { state.flags.portal = true; world.portal.visible = true; sfx.portal(); save(); },
-  async game(name) {
+  async play(name) {
     $('dialogue').classList.add('hidden');
     const r = await GAMES[name]();
     state.stars = state.stars || {};
     state.stars[name] = Math.max(state.stars[name] || 0, r.stars);
-    await giveReward([0, 10, 15, 20][r.stars], `${'★'.repeat(r.stars)} ${GAME_NAMES[name]}`);
-    return r.stars;
+    await giveReward([0, 15, 25, 35][r.stars], `${'★'.repeat(r.stars)} ${GAME_NAMES[name]}`);
+    return r;
   },
+  note(id, text) { state.notes = state.notes || {}; if (!state.notes[id]) { state.notes[id] = text; toast('Added to your Casebook'); } save(); },
   inventionsFound: () => (state.found || []).length,
   startHunt() { spawnHunt(); astroBubble('Radar on! Watch the bars at the top of the screen.'); },
+  startMystery() { spawnClues(); updateHUD(); },
+  casebook: () => runCasebook(),
 };
-const GAMES = { canal: canalLocks, farm: twoHarvests, tea: teahouseRush, kiln: kilnLine, exam: examLockdown, inflation: inflationPanic, cargo: cargoPacking };
-const GAME_NAMES = { canal: 'Canal lock run', farm: 'Two harvests', tea: 'Teahouse rush', kiln: 'Kiln assembly line', exam: 'Exam cell lockdown', inflation: 'Inflation panic', cargo: 'Pack the junk' };
+const GAMES = { canal: canalNetwork, quiz1: () => quizShow(QUIZ1), final: () => quizShow(QUIZ_FINAL) };
+const GAME_NAMES = { canal: 'Grand Canal network', quiz1: 'Time Trivia: Round 1', final: 'Time Trivia: Grand Final', mystery: 'Exam Hall mystery' };
 initMinigames({ openModal, closeModal, rich });
+initPuzzles({ openModal, closeModal, rich });
+initQuiz({ openModal, closeModal, rich });
+
+// ---------- Exam Hall mystery: clues in the world + casebook ----------
+let collecting = false;
+const clueObjs = {};
+function spawnClues() {
+  state.clues = state.clues || [];
+  for (const c of MYSTERY.clues) {
+    if (state.clues.includes(c.id) || clueObjs[c.id]) continue;
+    const g = new THREE.Group();
+    const icon = makeLabel(c.ic, { marker: true, bg: '#ffe9a8', color: '#3a2510', size: 58 }); icon.position.y = 0.9; g.add(icon);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 32), new THREE.MeshBasicMaterial({ color: 0xff8a3c, transparent: true, opacity: 0.85, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.1; g.add(ring);
+    g.position.set(c.pos[0], 0, c.pos[1]);
+    g.userData = { clue: c, icon, ring };
+    scene.add(g); clueObjs[c.id] = g;
+  }
+}
+async function updateClues(dt, t) {
+  for (const id of Object.keys(clueObjs)) {
+    const g = clueObjs[id];
+    g.userData.icon.position.y = 0.9 + Math.sin(t * 3) * 0.1;
+    g.userData.ring.scale.setScalar(1 + Math.sin(t * 4) * 0.12);
+    if (!player || mode !== 'play' || collecting) continue;
+    if (Math.hypot(g.position.x - player.position.x, g.position.z - player.position.z) < 1.5) {
+      collecting = true; mode = 'modal';
+      scene.remove(g); delete clueObjs[id];
+      state.clues.push(id); save(); sfx.quest();
+      const c = g.userData.clue;
+      await new Promise(res => {
+        openModal(`<div class="result"><div class="inv-ic">${c.ic}</div><h2>Clue: ${c.name}</h2><p>${rich(c.text)}</p><p class="rline">Clues found: <b>${state.clues.length} / ${MYSTERY.clues.length}</b> · Added to your Casebook</p>
+          <div class="modal-actions"><button class="big" id="clOk">Got it</button></div></div>`);
+        $('modal-card').classList.remove('wide');
+        $('clOk').onclick = () => { closeModal(); res(); };
+      });
+      mode = 'play'; collecting = false;
+    }
+  }
+}
+async function runCasebook() {
+  const prev = mode; mode = 'modal';
+  $('dialogue').classList.add('hidden');
+  const accused = await openCasebook({ state, suspects: MYSTERY.suspects, clues: MYSTERY.clues });
+  save();
+  if (accused) {
+    mode = 'talk'; talkingTo = talkingTo || 'official';
+    if (accused === MYSTERY.culprit) {
+      await say('official', 'Zhao?! ... Guards, search his bags. ... Silver! And a draft of the letter! It WAS him.');
+      await say('s_zhao', 'But... my grandfather served at court! The best posts SHOULD go to families like mine!');
+      await say('official', 'Not in the Song. Here, officials earn their posts by passing the exam, and they owe their loyalty to the emperor, not to their family name. Take him away.');
+      await astroSay('Case closed. Zhao gave himself away twice: his family came from the old capital Kaifeng, and he thought birth mattered more than the exam.');
+      const wrong = state.flags.wrongAcc || 0, allClues = (state.clues || []).length === MYSTERY.clues.length && Object.keys(state.notes || {}).length === 5;
+      const stars = wrong === 0 && allClues ? 3 : wrong <= 1 ? 2 : 1;
+      state.stars = state.stars || {}; state.stars.mystery = Math.max(state.stars.mystery || 0, stars);
+      showStars(stars, 'Exam Hall mystery solved!');
+      await giveReward([0, 15, 25, 35][stars], `${'★'.repeat(stars)} Exam Hall mystery`);
+      api.artifact('Examiner\'s seal', 'Stamped on every exam paper after names were covered and the papers recopied by clerks. Fair, anonymous, and extremely bureaucratic.');
+      state.flags.mysteryDone = true; setMarker('official', null); setMarker('wei', '!');
+      api.objective('Return to Scholar Wei for the Grand Final of Astro\'s Time Trivia.');
+      updateHUD();
+    } else {
+      state.flags.wrongAcc = (state.flags.wrongAcc || 0) + 1; sfx.wrong();
+      const nm = MYSTERY.suspects.find(x => x.id === accused).name;
+      await say('official', `${nm}? I questioned ${nm} myself. The evidence does not fit. A false accusation could ruin an honest man! Check your logic grid again.`);
+      await astroSay('Which cell did the marked paper come from? Work out who sat there. Use every statement.');
+    }
+    $('dialogue').classList.add('hidden');
+    mode = 'play'; talkingTo = null; save();
+  } else mode = prev === 'talk' ? 'play' : prev;
+}
+function showStars(n, title) { toast(`<span style="font-size:26px;color:#a8281c">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span><br>${title}`, 3000); sfx.quest(); }
+$('btn-case').onclick = () => { if (mode === 'play') runCasebook(); };
 
 // ---------- Inventions hunt (in the 3D world) ----------
 const huntObjs = {};
@@ -288,7 +364,6 @@ function spawnHunt() {
   }
   $('radar').classList.remove('hidden');
 }
-let collecting = false;
 async function updateHunt(dt, t) {
   const ids = Object.keys(huntObjs);
   if (!ids.length) return;
@@ -319,7 +394,7 @@ async function updateHunt(dt, t) {
   $('radar-bars').innerHTML = [1, 2, 3, 4, 5].map(i => `<i class="${i <= bars ? 'on' : ''}"></i>`).join('');
   $('radar-left').textContent = `${INVENTIONS.length - ids.length}/${INVENTIONS.length}`;
 }
-const QUESTS = quests(api, CAST);
+const QUESTS = quests(api);
 
 async function talkTo(id) {
   if (mode !== 'play') return;
@@ -357,7 +432,7 @@ canvas.addEventListener('pointerup', e => {
   if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 12) return;
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
-  const npcHits = raycaster.intersectObjects(Object.values(npcs), true);
+  const npcHits = raycaster.intersectObjects(Object.entries(npcs).filter(([id]) => npcActive(id)).map(([, n]) => n), true);
   if (npcHits.length) {
     let o = npcHits[0].object; while (o && !o.userData.npcId) o = o.parent;
     if (o) { moveTarget = { x: o.position.x, z: o.position.z, npc: o.userData.npcId }; return; }
@@ -428,6 +503,7 @@ function updatePlayer(dt) {
   // nearest NPC
   let best = null, bd = 2.4;
   for (const [id, n] of Object.entries(npcs)) {
+    if (!npcActive(id)) continue;
     const d = Math.hypot(n.position.x - player.position.x, n.position.z - player.position.z);
     if (d < bd) { bd = d; best = id; }
   }
@@ -441,6 +517,7 @@ function updatePlayer(dt) {
 
 function updateNPCs(dt) {
   for (const [id, n] of Object.entries(npcs)) {
+    n.visible = mode === 'title' ? !CAST[id].showIf : npcActive(id);
     const u = n.userData; const c = CAST[id];
     let moving = false;
     if (c.wander && talkingTo !== id && mode !== 'title') {
@@ -464,6 +541,16 @@ function updateNPCs(dt) {
 }
 
 function updateCamera(dt, t) {
+  if (mode === 'cinema' && cine) {
+    cine.t += dt;
+    const sh = cine.shot, k = ease(Math.min(1, cine.t / Math.max(cine.dur, 5)));
+    const L = (a, b) => a + (b - a) * k;
+    camera.position.set(L(sh.from[0], sh.to[0]), L(sh.from[1], sh.to[1]), L(sh.from[2], sh.to[2]));
+    camera.lookAt(L(sh.look[0], sh.lookTo[0]), L(sh.look[1], sh.lookTo[1]), L(sh.look[2], sh.lookTo[2]));
+    if (playerLabel) playerLabel.visible = false;
+    for (const n of Object.values(npcs)) { n.userData.label.visible = false; n.userData.marker.visible = false; }
+    return;
+  }
   if (mode === 'title') {
     titleT += dt * 0.06;
     camPos.set(Math.sin(titleT) * 30, 16, Math.cos(titleT) * 30);
@@ -500,24 +587,20 @@ function updateAstro(dt, t) {
 function openJournal() {
   if (mode !== 'play') return;
   mode = 'modal';
-  const st = state.stars || {};
-  const quest = (done, started, name, hint, g) => `<div class="art"><div class="ic">${done ? '✓' : started ? '…' : '?'}</div><div style="flex:1"><b>${name}</b><br><span style="opacity:.8">${done ? 'Complete' : hint}</span></div>${g && st[g] ? `<span class="jstars">${'★'.repeat(st[g])}${'☆'.repeat(3 - st[g])}</span>` : ''}</div>`;
-  const f = state.flags;
-  const arts = state.artifacts.length ? state.artifacts.map(a => `<div class="art"><div class="ic">★</div><div><b>${a.name}</b><br><span style="opacity:.8">${a.desc}</span></div></div>`).join('') : '<p style="opacity:.7;font-size:14px">None yet. Complete missions and side quests to collect them.</p>';
+  const st = state.stars || {}, f = state.flags;
+  const stars = g => st[g] ? `<span class="jstars">${'★'.repeat(st[g])}${'☆'.repeat(3 - st[g])}</span>` : '';
+  const row = (done, started, name, hint, g) => `<div class="art"><div class="ic">${done ? '✓' : started ? '…' : '•'}</div><div style="flex:1"><b>${name}</b><br><span style="opacity:.8">${done ? 'Complete' : hint}</span></div>${stars(g)}</div>`;
+  const arts = state.artifacts.length ? state.artifacts.map(a => `<div class="art"><div class="ic">★</div><div><b>${a.name}</b><br><span style="opacity:.8">${a.desc}</span></div></div>`).join('') : '<p style="opacity:.7;font-size:14px">None yet.</p>';
   openModal(`<h2>Traveller's Journal</h2>
     <p style="margin:0"><b>${state.name}</b> · ${LEVEL.place} · <b>${state.huizi}</b> huizi</p>
-    <div class="journal-sec"><h3>Main mission</h3>
-      ${quest(f.weiDone, f.weiStarted, 'Cram for the Exam', f.riceBought ? 'Bring the rice to Scholar Wei.' : f.jayaPaid ? 'Help Old Gao bring the barge through the locks.' : f.weiStarted ? 'Buy Champa rice from Jaya at the dock.' : 'Find Scholar Wei near the Examination Hall.', 'canal')}
-      <h3>Side quests</h3>
-      ${quest(f.teaDone, false, 'Teahouse rush', 'Madam Liu, teahouse (west of the main street).', 'tea')}
-      ${quest(f.boDone, false, 'Kiln assembly line', 'Merchant Bo, porcelain market (east).', 'kiln')}
-      ${quest(f.farmDone, false, 'Two harvests before winter', 'Farmer Chen, by the granary (south-east).', 'farm')}
-      ${quest(f.examDone, false, 'Exam cell lockdown', 'Official Zhang, outside the Examination Hall.', 'exam')}
-      ${quest(f.inflDone, false, 'Inflation panic', 'Treasurer Lu, east of the Examination Hall.', 'inflation')}
-      ${quest(f.cargoDone, false, 'Pack the junk', f.riceBought ? 'Jaya, at the canal dock.' : 'Unlocks during the main mission.', 'cargo')}
-      ${quest(f.huntDone, f.huntStarted, 'Inventions hunt', f.huntStarted ? `Found ${(state.found || []).length} of 5. Follow the radar.` : 'Little Mei, on the main street.')}
+    <div class="journal-sec"><h3>Hangzhou</h3>
+      ${row(f.canalDone, f.weiStarted, 'Big puzzle: Grand Canal network', f.weiStarted ? 'Old Gao, by the west bridge.' : 'Talk to Scholar Wei first.', 'canal')}
+      ${row(f.quiz1Done, f.weiFed, 'Game show: Time Trivia Round 1', f.weiFed ? 'Madam Liu\'s teahouse.' : 'Locked.', 'quiz1')}
+      ${row(f.mysteryDone, f.mysteryStarted, 'Big puzzle: Exam Hall mystery', f.mysteryStarted ? `Interviews ${Object.keys(state.notes || {}).length}/5 · Clues ${(state.clues || []).length}/2 · Then accuse in your Casebook.` : 'Locked.', 'mystery')}
+      ${row(f.finalDone, f.mysteryDone, 'Game show: Grand Final', f.mysteryDone ? 'Scholar Wei, by the Exam Hall.' : 'Locked.', 'final')}
+      ${row(f.huntDone, f.huntStarted, 'Inventions hunt (optional)', f.huntStarted ? `Found ${(state.found || []).length} of 5. Follow the radar.` : 'Little Mei, on the main street.')}
     </div>
-    <div class="journal-sec"><h3>Artifacts for your base</h3>${arts}</div>
+    <div class="journal-sec"><h3>Artifacts for your base: ${state.artifacts.length} / ${LEVEL.artifactsTotal}</h3>${arts}</div>
     <div class="modal-actions"><button class="big" id="jClose">Close</button></div>`);
   $('jClose').onclick = () => { closeModal(); mode = 'play'; };
 }
@@ -531,16 +614,69 @@ function openMenu() {
     <textarea class="savecode" readonly id="codeOut">${encodeSave()}</textarea>
     <div class="modal-actions" style="justify-content:space-between">
       <button class="big secondary" id="mCopy">Copy code</button>
+      <button class="big secondary" id="mCine">Replay intro film</button>
       <button class="big secondary" id="mRestart">Restart level</button>
       <button class="big" id="mClose">Back to game</button>
     </div>`);
   $('mCopy').onclick = async () => { const t = $('codeOut'); t.select(); try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } toast('Save code copied'); };
+  $('mCine').onclick = async () => { closeModal(); await playCinematic(); mode = 'play'; };
   $('mRestart').onclick = () => { if (confirm('Start Level 1 again? Your progress on this device will be reset.')) { localStorage.removeItem(SAVE_KEY); location.reload(); } };
   $('mClose').onclick = () => { closeModal(); mode = 'play'; };
 }
 $('btn-journal').onclick = openJournal;
 $('btn-menu').onclick = openMenu;
 $('btn-sound').onclick = () => { setMuted(!isMuted()); $('btn-sound').textContent = isMuted() ? 'Sound: off' : 'Sound: on'; sfx.click(); };
+
+// ---------- Opening cinematic ----------
+let cine = null;
+function speak(text) {
+  return new Promise(res => {
+    const synth = window.speechSynthesis;
+    if (!synth || cineMuted) { setTimeout(res, 1500 + text.length * 55); return; }
+    const u = new SpeechSynthesisUtterance(text.replace(/\.\.\./g, ','));
+    const voices = synth.getVoices();
+    const v = voices.find(v => /en-GB/i.test(v.lang) && /male|daniel|george|arthur/i.test(v.name)) || voices.find(v => /en-GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+    if (v) u.voice = v;
+    u.rate = 0.95; u.pitch = 0.95;
+    let done = false; const fin = () => { if (!done) { done = true; res(); } };
+    u.onend = fin; u.onerror = fin;
+    setTimeout(fin, 2500 + text.length * 90);
+    synth.cancel(); synth.speak(u);
+  });
+}
+let cineMuted = false;
+function playCinematic() {
+  return new Promise(async resolve => {
+    mode = 'cinema';
+    $('hud').classList.add('hidden'); $('astro-bubble').classList.add('hidden'); $('talk-btn').classList.add('hidden');
+    const ov = $('cinema'); ov.classList.remove('hidden');
+    let skipped = false;
+    $('cineSkip').onclick = () => { skipped = true; window.speechSynthesis && speechSynthesis.cancel(); };
+    $('cineVoice').textContent = cineMuted ? 'Narrator: off' : 'Narrator: on';
+    $('cineVoice').onclick = () => { cineMuted = !cineMuted; $('cineVoice').textContent = cineMuted ? 'Narrator: off' : 'Narrator: on'; if (cineMuted && window.speechSynthesis) speechSynthesis.cancel(); };
+    for (const shot of CINEMATIC) {
+      if (skipped) break;
+      cine = { shot, t: 0, dur: 1 };
+      $('cineCap').classList.remove('show'); void $('cineCap').offsetWidth;
+      $('cineCap').textContent = shot.text; $('cineCap').classList.add('show');
+      if (shot.flash) { const f = $('cineFlash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); sfx.portal(); }
+      const t0 = performance.now();
+      const minDur = 4200;
+      await Promise.race([
+        Promise.all([speak(shot.text), new Promise(r => setTimeout(r, minDur))]),
+        new Promise(r => { const iv = setInterval(() => { if (skipped) { clearInterval(iv); r(); } }, 100); }),
+      ]);
+      cine.dur = Math.max(1, (performance.now() - t0) / 1000);
+    }
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    cine = null;
+    ov.classList.add('hidden');
+    $('hud').classList.remove('hidden');
+    if (player) camera.position.set(player.position.x, 9, player.position.z + 11);
+    resolve();
+  });
+}
+const ease = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 
 function creator() {
   return new Promise(resolve => {
@@ -578,20 +714,22 @@ function creator() {
   });
 }
 
+
 async function intro() {
   for (let i = 0; i < INTRO.length; i++) {
     const c = INTRO[i];
+    mode = 'modal';
     await new Promise(res => {
       openModal(`<h2>${c.title}</h2><p>${rich(c.body)}</p>
         <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> ${rich(c.astro)}</div></div>
-        <div class="modal-actions"><span style="margin-right:auto;align-self:center;font-size:13px;opacity:.7">${i + 1} / ${INTRO.length}</span><button class="big" id="iNext">${i === INTRO.length - 1 ? 'Let\'s go' : 'Next'}</button></div>`);
+        <div class="modal-actions"><button class="big" id="iNext">${i === INTRO.length - 1 ? 'Let\'s go' : 'Next'}</button></div>`);
       $('iNext').onclick = () => { sfx.click(); res(); };
     });
   }
   closeModal();
 }
 
-function startPlay() {
+async function startPlay(first = false) {
   $('title').classList.add('hidden');
   $('hud').classList.remove('hidden');
   $('hud-level').textContent = LEVEL.title; $('hud-place').textContent = LEVEL.place;
@@ -600,24 +738,27 @@ function startPlay() {
   world.portal.visible = !!state.flags.portal;
   state.stars = state.stars || {}; state.found = state.found || [];
   if (state.flags.huntStarted && !state.flags.huntDone) spawnHunt();
+  if (state.flags.mysteryStarted && !state.flags.mysteryDone) spawnClues();
   updateHUD();
   camera.position.set(player.position.x, 12, player.position.z + 14);
+  if (first) { await playCinematic(); await intro(); }
   mode = 'play';
   save();
-  setTimeout(() => { if (!state.flags.weiStarted) astroBubble('See the <b>!</b> over someone\'s head? That means a mission. A <b>?</b> means a side quest. Scholar Wei is north, across the canal bridge.'); }, 1200);
+  setTimeout(() => { if (!state.flags.weiStarted) astroBubble('See the <b>!</b> over someone\'s head? That means a mission. Scholar Wei is north, across the canal bridge.'); }, 1200);
 }
 
 async function levelComplete() {
   mode = 'modal'; sfx.portal();
   state.flags.levelDone = true; save();
-  openModal(`<h2>Portal charged!</h2>
-    <p>You helped Hangzhou and earned <b>${state.huizi} huizi</b>. Astro converts them at the <b>Exchange Desk</b> for the next era.</p>
+  const st = state.stars || {};
+  const line = (k, n) => `<div class="art"><div class="ic">${st[k] ? '✓' : '–'}</div><div style="flex:1"><b>${n}</b></div><span class="jstars">${st[k] ? '★'.repeat(st[k]) + '☆'.repeat(3 - st[k]) : ''}</span></div>`;
+  openModal(rich(`<h2>Portal charged!</h2>
+    <p>You earned <b>${state.huizi} huizi</b> in Hangzhou. Astro converts them at the <b>Exchange Desk</b> for the next city.</p>
+    <div class="journal-sec"><h3>Your results</h3>${line('canal', 'Grand Canal network')}${line('quiz1', 'Time Trivia Round 1')}${line('mystery', 'Exam Hall mystery')}${line('final', 'Grand Final')}</div>
     <div class="journal-sec"><h3>What you learned</h3>
     <p style="font-size:15px;margin:0">The Song ruled through a {{bureaucracy}} of scholar-officials chosen by the {{exam|civil service exam}}. {{neo|Neo-Confucianism}} stressed hierarchy and {{filial|filial piety}}, reinforcing {{patriarchy}}. {{champa|Champa rice}} and the {{canal|Grand Canal}} fed a booming, commercial economy with {{paper|paper money}} and mass-produced {{porcelain}}.</p></div>
-    <div class="journal-sec"><h3>Artifacts collected: ${state.artifacts.length} / 8</h3>${state.artifacts.map(a => `<div class="art"><div class="ic">★</div><div><b>${a.name}</b></div></div>`).join('')}</div>
-    <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> End of the prototype. Next stop in the full game: {{dai-viet|Đại Việt}}, where they borrowed China's exam but definitely not China's emperor.</div></div>
-    <div class="modal-actions"><button class="big secondary" id="lcStay">Keep exploring</button></div>`.replace(/\{\{/g, '{{'));
-  $('modal-card').innerHTML = rich($('modal-card').innerHTML);
+    <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> End of the Hangzhou build. Next stop in the full game: {{dai-viet|Đại Việt}}, where they borrowed China's exam but definitely not China's emperor.</div></div>
+    <div class="modal-actions"><button class="big secondary" id="lcStay">Keep exploring</button></div>`));
   $('lcStay').onclick = () => { closeModal(); mode = 'play'; player.position.z = 20; };
 }
 
@@ -630,9 +771,8 @@ $('btn-new').onclick = async () => {
   state = freshState();
   $('title').classList.add('hidden');
   await creator();
-  await intro();
   state.started = true;
-  startPlay();
+  startPlay(true);
 };
 $('btn-continue').onclick = () => { state = existing; startPlay(); };
 $('btn-load').onclick = () => {
@@ -649,7 +789,7 @@ $('btn-load').onclick = () => {
 };
 
 // debug hook for automated testing
-window.__aoap = { get state() { return state; }, get player() { return player; }, talkTo, npcs, games: GAMES };
+window.__aoap = { get mode() { return mode; }, get state() { return state; }, get player() { return player; }, talkTo, npcs, games: GAMES, runCasebook };
 
 // ---------- Loop ----------
 const clock = new THREE.Clock();
@@ -662,6 +802,7 @@ function loop() {
   updateNPCs(dt);
   updateAstro(dt, t);
   updateHunt(dt, t);
+  updateClues(dt, t);
   updateCamera(dt, t);
   if (marker3d.visible) { markerT += dt; marker3d.material.opacity = Math.max(0, 1 - markerT); marker3d.scale.setScalar(1 + markerT * 0.5); }
   if (mode === 'play') { saveT += dt; if (saveT > 5) { saveT = 0; save(); } }
