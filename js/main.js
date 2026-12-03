@@ -817,6 +817,7 @@ $('btn-new').onclick = async () => {
   startPlay(true);
 };
 $('btn-continue').onclick = () => { state = existing; startPlay(); };
+$('btn-film').onclick = async () => { sfx.click(); $('title').classList.add('hidden'); await playCinematic(); $('hud').classList.add('hidden'); $('title').classList.remove('hidden'); mode = 'title'; };
 $('btn-load').onclick = () => {
   openModal(`<h2>Load a save code</h2><p>Paste the code you copied from the Menu on another device.</p>
     <textarea class="savecode" id="codeIn" placeholder="AOAP1-..."></textarea>
