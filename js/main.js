@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { buildWorld, isBlocked } from './world.js';
 import { makeFigure, animateFigure, makeLabel, makeAstro, portraitOf } from './characters.js';
-import { sfx, setMuted, isMuted } from './audio.js';
+import { sfx, babble, playMusic, stopMusic, duckMusic, isSfxOn, isMusicOn, setSfx, setMusic, unlock } from './audio.js';
+const MUSIC = { intro: 'audio/music/hangzhou-intro.mp3', walk: 'audio/music/hangzhou-walk.mp3' };
+const VOICES = { astro: 650, player: 300, wei: 250, boatman: 150, liu: 380, official: 165, jaya: 340, bo: 230, lu: 205, farmer: 190, monk: 200, kid: 430, s_lin: 260, s_zhao: 175, s_chen: 240, s_fang: 290, s_gu: 220 };
 import { LEVEL, GLOSSARY, CAST, INTRO, CINEMATIC, MYSTERY, QUIZ1, QUIZ_FINAL, OBJECTIVE_START, quests } from './level1-hangzhou.js';
 import { initMinigames, INVENTIONS, inventionCard } from './minigames.js';
 import { initPuzzles, canalNetwork, openCasebook } from './puzzles.js';
@@ -148,7 +150,7 @@ let talkingTo = null;
 let advanceResolve = null;
 
 function showDialogue(who) {
-  const d = $('dialogue'); d.classList.remove('hidden');
+  const d = $('dialogue'); d.classList.remove('hidden'); $('astro-bubble').classList.add('hidden');
   const [name, title] = who === 'player' ? [state.name, 'Time traveller'] : who === 'astro' ? NAMES.astro : [CAST[who].name, CAST[who].title];
   $('dlg-portrait').src = portraits[who] || '';
   $('dlg-name').textContent = name; $('dlg-title').textContent = title;
@@ -157,14 +159,35 @@ function waitAdvance() {
   $('dlg-next').classList.remove('hidden');
   return new Promise(r => { advanceResolve = r; });
 }
-function advance() { $('vocab').classList.add('hidden'); if (advanceResolve) { const r = advanceResolve; advanceResolve = null; sfx.click(); r(); } }
+function advance() { $('vocab').classList.add('hidden'); if (typing) { typing.finish(); return; } if (advanceResolve) { const r = advanceResolve; advanceResolve = null; sfx.click(); r(); } }
 $('dialogue').addEventListener('click', e => { if (e.target.closest('.choice') || e.target.closest('.term')) return; advance(); });
 
+let typing = null;
+function typeInto(el, html, voice) {
+  el.innerHTML = html;
+  const nodes = []; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) nodes.push(w.currentNode);
+  const texts = nodes.map(n => n.textContent); nodes.forEach(n => n.textContent = '');
+  let ni = 0, ci = 0;
+  return new Promise(res => {
+    const iv = setInterval(() => {
+      for (let k = 0; k < 2; k++) {
+        if (ni >= nodes.length) { typing.finish(); return; }
+        const t = texts[ni]; ci++;
+        nodes[ni].textContent = t.slice(0, ci);
+        const ch = t[ci - 1];
+        if (ci % 3 === 0 && /[A-Za-z0-9À-ỹ]/.test(ch)) babble(voice);
+        if (ci >= t.length) { ni++; ci = 0; }
+      }
+    }, 26);
+    typing = { finish() { clearInterval(iv); nodes.forEach((n, i) => n.textContent = texts[i]); typing = null; res(); } };
+  });
+}
 async function say(who, text) {
-  showDialogue(who); sfx.talk();
+  showDialogue(who);
   $('dlg-choices').innerHTML = '';
-  const el = $('dlg-text'); el.innerHTML = rich(text);
-  el.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 220 });
+  $('dlg-next').classList.add('hidden');
+  const el = $('dlg-text');
+  await typeInto(el, rich(text), VOICES[who] || 240);
   await waitAdvance();
 }
 const astroSay = text => say('astro', text);
@@ -172,7 +195,7 @@ const astroSay = text => say('astro', text);
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 async function ask(who, prompt, options, full = 10) {
-  showDialogue(who); sfx.talk();
+  showDialogue(who); for (let k = 0; k < 4; k++) setTimeout(() => babble(VOICES[who] || 240), k * 60);
   $('dlg-next').classList.add('hidden');
   const el = $('dlg-text'); el.innerHTML = rich(prompt);
   const box = $('dlg-choices'); box.innerHTML = '';
@@ -299,7 +322,7 @@ async function updateClues(dt, t) {
     if (Math.hypot(g.position.x - player.position.x, g.position.z - player.position.z) < 1.5) {
       collecting = true; mode = 'modal';
       scene.remove(g); delete clueObjs[id];
-      state.clues.push(id); save(); sfx.quest();
+      state.clues.push(id); save(); sfx.collect();
       const c = g.userData.clue;
       await new Promise(res => {
         openModal(`<div class="result"><div class="inv-ic">${c.ic}</div><h2>Clue: ${c.name}</h2><p>${rich(c.text)}</p><p class="rline">Clues found: <b>${state.clues.length} / ${MYSTERY.clues.length}</b> · Added to your Casebook</p>
@@ -378,7 +401,7 @@ async function updateHunt(dt, t) {
     if (d < 1.6 && mode === 'play' && !collecting) {
       collecting = true; mode = 'modal';
       scene.remove(g); delete huntObjs[id];
-      state.found.push(id); save();
+      state.found.push(id); save(); sfx.collect();
       await inventionCard(g.userData.inv, state.found.length, INVENTIONS.length);
       if (state.found.length === INVENTIONS.length) {
         state.flags.huntDone = true; setMarker('kid', null);
@@ -398,7 +421,7 @@ const QUESTS = quests(api);
 
 async function talkTo(id) {
   if (mode !== 'play') return;
-  mode = 'talk'; talkingTo = id;
+  mode = 'talk'; talkingTo = id; duckMusic(true);
   $('talk-btn').classList.add('hidden');
   const n = npcs[id];
   n.rotation.y = Math.atan2(player.position.x - n.position.x, player.position.z - n.position.z);
@@ -406,7 +429,7 @@ async function talkTo(id) {
   n.userData.target = null;
   try { await QUESTS[id](); } catch (e) { console.error(e); }
   $('dialogue').classList.add('hidden');
-  mode = 'play'; talkingTo = null; save();
+  mode = 'play'; talkingTo = null; duckMusic(false); save();
 }
 
 // ---------- Input ----------
@@ -563,7 +586,13 @@ function updateCamera(dt, t) {
   const z = talking ? 0.6 : zoom;
   camPos.set(p.x, p.y + 9 * z, p.z + 11 * z);
   camLook.set(p.x, p.y + 1, p.z - 1);
-  if (talking) { const n = npcs[talkingTo].position; camLook.set((p.x + n.x) / 2, 0.1, (p.z + n.z) / 2); camPos.set(camLook.x + 2.2, 3.6, camLook.z + 6.5); }
+  if (talking) {
+    const n = npcs[talkingTo].position;
+    camLook.set((p.x + n.x) / 2, 0.1, (p.z + n.z) / 2);
+    let dx = n.x - p.x, dz = n.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+    let px = -dz, pz = dx; if (pz < 0) { px = -px; pz = -pz; } // perpendicular, on the viewer's (south) side
+    camPos.set(camLook.x + px * 6.2 + 0.6, 3.4, camLook.z + pz * 6.2 + 1.2);
+  }
   const showLabels = !talking;
   if (playerLabel) playerLabel.visible = showLabels;
   for (const n of Object.values(npcs)) { n.userData.label.visible = showLabels; if (talking) n.userData.marker.visible = false; else if (state.markers && (n.userData.npcId in state.markers ? state.markers[n.userData.npcId] : CAST[n.userData.npcId].marker)) n.userData.marker.visible = true; }
@@ -626,7 +655,10 @@ function openMenu() {
 }
 $('btn-journal').onclick = openJournal;
 $('btn-menu').onclick = openMenu;
-$('btn-sound').onclick = () => { setMuted(!isMuted()); $('btn-sound').textContent = isMuted() ? 'Sound: off' : 'Sound: on'; sfx.click(); };
+const syncAudioBtns = () => { $('btn-music').textContent = isMusicOn() ? '♪ Music: on' : '♪ Music: off'; $('btn-sound').textContent = isSfxOn() ? 'Sound: on' : 'Sound: off'; };
+$('btn-music').onclick = () => { unlock(); setMusic(!isMusicOn()); syncAudioBtns(); sfx.click(); };
+$('btn-sound').onclick = () => { unlock(); setSfx(!isSfxOn()); syncAudioBtns(); sfx.click(); };
+syncAudioBtns();
 
 // ---------- Opening film ----------
 let cine = null;
@@ -677,6 +709,7 @@ function playCinematic() {
     mode = 'cinema';
     $('hud').classList.add('hidden'); $('astro-bubble').classList.add('hidden'); $('talk-btn').classList.add('hidden');
     const ov = $('cinema'); ov.classList.remove('hidden'); ov.classList.add('dark');
+    unlock(); playMusic(MUSIC.intro, { loop: false, volume: 0.3, fade: 800 });
     $('cineStage').innerHTML = '';
     // preload images
     CINEMATIC.forEach(s => (s.imgs || []).forEach(i => { const im = new Image(); im.src = commons(i.file); }));
@@ -711,6 +744,7 @@ function playCinematic() {
     if (cineAudio) cineAudio.pause();
     if (window.speechSynthesis) speechSynthesis.cancel();
     cine = null;
+    stopMusic(1800);
     ov.classList.add('hidden'); ov.classList.remove('dark');
     $('cineStage').innerHTML = '';
     $('hud').classList.remove('hidden');
@@ -784,6 +818,7 @@ async function startPlay(first = false) {
   updateHUD();
   camera.position.set(player.position.x, 12, player.position.z + 14);
   if (first) { await playCinematic(); await intro(); }
+  playMusic(MUSIC.walk, { volume: 0.3, fade: 2500 });
   mode = 'play';
   save();
   setTimeout(() => { if (!state.flags.weiStarted) astroBubble('See the <b>!</b> over someone\'s head? That means a mission. Scholar Wei is north, across the canal bridge.'); }, 1200);

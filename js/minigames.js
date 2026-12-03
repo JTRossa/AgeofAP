@@ -579,7 +579,6 @@ export const INVENTIONS = [
 
 export function inventionCard(inv, found, total) {
   return new Promise(res => {
-    sfx.quest();
     H.openModal(`<div class="result"><div class="inv-ic">${inv.ic}</div><h2>${inv.name}</h2><p>${inv.text}</p><p class="rline">Inventions found: <b>${found} / ${total}</b></p>
       <div class="modal-actions"><button class="big" id="invOk">Nice!</button></div></div>`);
     $('modal-card').classList.remove('wide');
