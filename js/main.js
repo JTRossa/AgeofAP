@@ -6,11 +6,13 @@ import { initMinigames, inventionCard } from './minigames.js';
 import { initPuzzles, openCasebook } from './puzzles.js';
 import { initQuiz } from './quizshow.js';
 import { initPuzzles2 } from './puzzles2.js';
+import { initPuzzles3 } from './puzzles3.js';
 
 // ---------- City selection ----------
 export const CITIES = [
   { id: 'hangzhou', name: 'Hangzhou', sub: 'Song China · c. 1200 CE', topic: 'Topic 1.1 East Asia' },
   { id: 'baghdad', name: 'Baghdad', sub: 'Abbasid Caliphate · 1257 CE', topic: 'Topic 1.2 Dar al-Islam' },
+  { id: 'angkor', name: 'Angkor', sub: 'Khmer Empire · c. 1200 CE', topic: 'Topic 1.3 South and Southeast Asia' },
 ];
 const urlCity = new URLSearchParams(location.search).get('city');
 let CITY_ID = urlCity || localStorage.getItem('ageofap.city') || 'hangzhou';
@@ -335,6 +337,7 @@ initMinigames({ openModal, closeModal, rich });
 initPuzzles({ openModal, closeModal, rich });
 initQuiz({ openModal, closeModal, rich });
 initPuzzles2({ openModal, closeModal, rich });
+initPuzzles3({ openModal, closeModal, rich });
 
 // ---------- Exam Hall mystery: clues in the world + casebook ----------
 let collecting = false;
@@ -597,8 +600,28 @@ function updateNPCs(dt) {
 // Hide scenery that blocks the view of a conversation, restore it afterwards
 const hiddenOccluders = new Set();
 const occRay = new THREE.Raycaster();
+let occTick = 0;
 function updateOccluders(talking) {
-  if (!talking) { if (hiddenOccluders.size) { hiddenOccluders.forEach(o => o.visible = true); hiddenOccluders.clear(); } return; }
+  if (!talking) {
+    // while walking: hide whatever stands between the camera and the player (walls, gates, trees)
+    if (mode !== 'play' || (occTick++ % 5)) return;
+    const now = new Set();
+    const to = new THREE.Vector3(player.position.x, player.position.y + 1.0, player.position.z);
+    const back = camera.position.clone().sub(to).normalize();
+    const from = camera.position.clone().addScaledVector(back, 3);
+    const dir = to.clone().sub(from); const dist = dir.length(); dir.normalize();
+    occRay.set(from, dir); occRay.far = dist - 0.6; occRay.camera = camera;
+    for (const hit of occRay.intersectObjects(scene.children, true)) {
+      let o = hit.object; while (o.parent && o.parent !== scene) o = o.parent;
+      if (o === player || o === astro3d || o.name === 'ground' || hit.object.name === 'ground' || o.isLight || o.isSprite || hit.object.isSprite || o.userData.npcId) continue;
+      if (hit.object.geometry && hit.object.geometry.type === 'PlaneGeometry') continue;
+      now.add(o);
+    }
+    hiddenOccluders.forEach(o => { if (!now.has(o)) { o.visible = true; hiddenOccluders.delete(o); } });
+    now.forEach(o => { if (o.visible) { o.visible = false; hiddenOccluders.add(o); } });
+    return;
+  }
+  if (occTick !== -1) { hiddenOccluders.forEach(o => o.visible = true); hiddenOccluders.clear(); occTick = -1; }
   const n = npcs[talkingTo];
   const keep = new Set([player, n, astro3d]);
   for (const target of [player.position, n.position]) {

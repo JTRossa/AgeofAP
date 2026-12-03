@@ -28,7 +28,7 @@ export const LEVELS = [
 const CITIES = [
   { id: 'hangzhou', name: 'Hangzhou', lon: 120.2, lat: 30.3, place: 'Song China · c. 1200', topic: 'Topic 1.1 · East Asia', blurb: 'The Song dynasty: civil service exams, Neo-Confucianism, Champa rice, the Grand Canal and paper money.', built: true },
   { id: 'baghdad', name: 'Baghdad', lon: 44.4, lat: 33.3, place: 'Abbasid Caliphate · 1257', topic: 'Topic 1.2 · Dar al-Islam', blurb: 'The House of Wisdom, the translation movement, Turkic power, and the Mongols at the gates.', built: true },
-  { id: 'angkor', name: 'Angkor', lon: 103.9, lat: 13.4, place: 'Khmer Empire · c. 1200', topic: 'Topic 1.3 · South and Southeast Asia', blurb: 'Temple-cities, Hindu and Buddhist kingdoms, and the sea-trade states of Srivijaya and Majapahit.', built: false },
+  { id: 'angkor', name: 'Angkor', lon: 103.9, lat: 13.4, place: 'Khmer Empire · c. 1200', topic: 'Topic 1.3 · South and Southeast Asia', blurb: 'Temple-cities, Hindu and Buddhist kingdoms, and the sea-trade states of Srivijaya and Majapahit.', built: true },
   { id: 'cusco', name: 'Cusco', lon: -72.0, lat: -13.5, place: 'Inca and Mexica · c. 1450', topic: 'Topic 1.4 · The Americas', blurb: 'The Inca road network and mit\'a labor, the Mexica tribute empire, and Cahokia.', built: false },
   { id: 'timbuktu', name: 'Timbuktu', lon: -3.0, lat: 16.8, place: 'Mali Empire · c. 1324', topic: 'Topic 1.5 · Africa', blurb: 'Mansa Musa\'s gold, trans-Saharan trade, Great Zimbabwe and Christian Ethiopia.', built: false },
   { id: 'constantinople', name: 'Constantinople', lon: 29.0, lat: 41.0, place: 'Byzantium and Europe · 1204', topic: 'Topic 1.6 · Europe', blurb: 'Feudalism, the Catholic Church, the Byzantine Empire, and the Fourth Crusade.', built: false },

@@ -4,7 +4,13 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Level 1, cities 1 and 2
+## Current build: Level 1, cities 1 to 3
+
+### Angkor (c. 1200 CE, Topic 1.3 South and Southeast Asia)
+- Opening film with photos of Angkor Wat, the Bayon reliefs and the West Baray, narration and pinpeat-style music
+- **Big puzzle 1, Equinox Sunrise:** turn bronze mirrors to bring the dawn light to Vishnu's shrine (4 solver-verified chambers, `tools/gen_mirrors.py`)
+- **Big puzzle 2, Churning the Ocean of Milk:** balance gods and demons on the serpent, strength times distance (4 solver-verified stages, `tools/gen_churn.py`)
+- Two game shows (Khmer Empire, then all of Topic 1.3), inventions hunt, currency exchange (dinars to rice)
 
 ### Baghdad (1257 CE, Topic 1.2 Dar al-Islam)
 - Opening film with Abbasid-era artworks, narration and maqam-style music
