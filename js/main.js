@@ -563,6 +563,26 @@ function updateNPCs(dt) {
   }
 }
 
+// Hide scenery that blocks the view of a conversation, restore it afterwards
+const hiddenOccluders = new Set();
+const occRay = new THREE.Raycaster();
+function updateOccluders(talking) {
+  if (!talking) { if (hiddenOccluders.size) { hiddenOccluders.forEach(o => o.visible = true); hiddenOccluders.clear(); } return; }
+  const n = npcs[talkingTo];
+  const keep = new Set([player, n, astro3d]);
+  for (const target of [player.position, n.position]) {
+    for (const h of [0.6, 1.3]) {
+      const to = new THREE.Vector3(target.x, target.y + h, target.z);
+      const dir = to.clone().sub(camera.position); const dist = dir.length(); dir.normalize();
+      occRay.set(camera.position, dir); occRay.far = dist - 0.3; occRay.camera = camera;
+      for (const hit of occRay.intersectObjects(scene.children, true)) {
+        let o = hit.object; while (o.parent && o.parent !== scene) o = o.parent;
+        if (keep.has(o) || o.name === 'ground' || hit.object.name === 'ground' || o.isLight) continue;
+        if (o.visible) { o.visible = false; hiddenOccluders.add(o); }
+      }
+    }
+  }
+}
 function updateCamera(dt, t) {
   if (mode === 'cinema' && cine && cine.shot.type !== 'game') { camera.position.set(0, 30, 50); camera.lookAt(0, 0, 0); return; }
   if (mode === 'cinema' && cine) {
@@ -591,8 +611,9 @@ function updateCamera(dt, t) {
     camLook.set((p.x + n.x) / 2, 0.1, (p.z + n.z) / 2);
     let dx = n.x - p.x, dz = n.z - p.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     let px = -dz, pz = dx; if (pz < 0) { px = -px; pz = -pz; } // perpendicular, on the viewer's (south) side
-    camPos.set(camLook.x + px * 6.2 + 0.6, 3.4, camLook.z + pz * 6.2 + 1.2);
+    camPos.set(camLook.x + px * 4.6 + 0.4, 6.2, camLook.z + pz * 4.6 + 1.6);
   }
+  updateOccluders(talking);
   const showLabels = !talking;
   if (playerLabel) playerLabel.visible = showLabels;
   for (const n of Object.values(npcs)) { n.userData.label.visible = showLabels; if (talking) n.userData.marker.visible = false; else if (state.markers && (n.userData.npcId in state.markers ? state.markers[n.userData.npcId] : CAST[n.userData.npcId].marker)) n.userData.marker.visible = true; }
@@ -604,7 +625,8 @@ function updateCamera(dt, t) {
 function updateAstro(dt, t) {
   const a = astro3d;
   const base = player && mode !== 'title' ? player.position : new THREE.Vector3(0, 0, 18);
-  const tx = base.x + 0.9, ty = base.y + 2.1 + Math.sin(t * 2) * 0.12, tz = base.z + 0.2;
+  const tk = mode === 'talk';
+  const tx = base.x + (tk ? -0.9 : 0.9), ty = base.y + (tk ? 2.9 : 2.1) + Math.sin(t * 2) * 0.12, tz = base.z + (tk ? -0.6 : 0.2);
   a.position.x += (tx - a.position.x) * Math.min(1, dt * 4);
   a.position.y += (ty - a.position.y) * Math.min(1, dt * 4);
   a.position.z += (tz - a.position.z) * Math.min(1, dt * 4);
