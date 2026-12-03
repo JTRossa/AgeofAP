@@ -2,7 +2,7 @@
 
 A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. Students play a time traveller whose time machine has broken. Their grumpy astrolabe guide, Astro, helps them earn each era's currency by completing missions and side quests that build historical context.
 
-**Play:** https://jtrossa.github.io/ageofap/
+**Play:** https://jtrossa.github.io/AgeofAP/
 
 ## Current build: Level 1 prototype (Hangzhou, c. 1200 CE)
 - Walkable LEGO/Roblox-style Hangzhou: Examination Hall, canal and bridges, West Lake pagoda, teahouse, market, rice paddies
