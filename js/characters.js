@@ -190,13 +190,13 @@ export function animateFigure(fig, dt, moving, speed = 1) {
 }
 
 // Floating label sprite (name or ! / ? marker)
-export function makeLabel(text, { bg = 'rgba(40,24,10,0.85)', color = '#fff4d6', size = 40, marker = false } = {}) {
+export function makeLabel(text, { bg = 'rgba(40,24,10,0.85)', color = '#fff4d6', size = 40, marker = false, font = 'Georgia, serif' } = {}) {
   const c = document.createElement('canvas');
   const g = c.getContext('2d');
-  g.font = `bold ${size}px Georgia, serif`;
+  g.font = `bold ${size}px ${font}`;
   const w = Math.ceil(g.measureText(text).width) + (marker ? 30 : 40);
   c.width = marker ? 96 : w; c.height = marker ? 96 : size + 26;
-  g.font = `bold ${size}px Georgia, serif`;
+  g.font = `bold ${size}px ${font}`;
   if (marker) {
     g.fillStyle = bg; g.beginPath(); g.arc(48, 48, 40, 0, Math.PI * 2); g.fill();
     g.lineWidth = 6; g.strokeStyle = '#3a2510'; g.stroke();

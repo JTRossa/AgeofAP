@@ -65,7 +65,6 @@ export const CAST = {
 export const OBJECTIVE_START = 'Find Librarian Yahya outside the House of Wisdom (north, blue dome).';
 
 export const CINEMATIC = [
-  { type: 'vortex', audio: 'audio/l1b/cine0.mp3', dur: 5.3, text: 'The time machine shudders, spins, and crashes through the centuries once more.' },
   { type: 'image', audio: 'audio/l1b/cine1.mp3', dur: 12.8, text: 'Baghdad, 1257 CE. Five hundred years ago, the Abbasid caliphs built it as a perfect round city on the Tigris River, and made it the capital of the Islamic world.',
     imgs: [{ file: 'Baghdad_150_to_300_AH.png', kb: 'zoomIn', contain: true, bg: '#efe6cf', credit: 'Plan of Baghdad, 767 to 912 CE, showing the Round City on the Tigris. Public domain.' }] },
   { type: 'image', audio: 'audio/l1b/cine2.mp3', dur: 9.7, text: 'The Abbasid Caliphate once stretched from North Africa to Central Asia. But by now, the caliph rules little more than Baghdad itself.',
@@ -79,12 +78,12 @@ export const CINEMATIC = [
     ] },
   { type: 'image', audio: 'audio/l1b/cine5.mp3', dur: 6.4, text: 'But a storm is gathering in the east. The Mongol armies of Hulagu Khan are marching on Baghdad.',
     imgs: [{ file: 'Bagdad1258.jpg', kb: 'panRight', credit: 'Mongols besieging Baghdad in 1258, from a 14th-century Persian manuscript. Public domain.' }] },
-  { type: 'game', audio: 'audio/l1b/cine6.mp3', dur: 4.4, text: 'And once again, Astro has landed you right in the middle of it.',
+  { type: 'game', audio: 'audio/l1b/cine6.mp3', dur: 3.2, text: 'Now step through the gates. Welcome to Baghdad.',
     from: [0, 26, 40], to: [0, 9, 31], look: [0, 1, 20], lookTo: [0, 1, 20] },
 ];
 
 export const INTRO = [
-  { title: 'Welcome to Baghdad', body: 'Same controls as before. <b>!</b> means a mission, <b>?</b> means something optional. Tap <span class="term" data-k="abbasid">underlined words</span> for definitions and the Vietnamese.<br><br>The money here is <b>gold dinars</b>.', astro: 'Two big puzzles, two rounds of my game show, and we leave before things get... Mongol-y. Also, this city invented half of my design. I may get emotional.' },
+  { title: 'Welcome to Baghdad', body: 'Same controls as before. <b>!</b> means a mission, <b>?</b> means something optional. Tap <span class="term" data-k="abbasid">underlined words</span> for definitions and the Vietnamese.<br><br>The money here is <b>gold dinars</b>.', astro: 'Two big puzzles and two rounds of my game show, and we leave before things get... Mongol-y. Also, this city perfected half of my design. I may get emotional.' },
 ];
 
 export function quests(api) {

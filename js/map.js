@@ -5,6 +5,7 @@ import { studTexture } from './world.js';
 import { sfx, playMusic, stopMusic, isSfxOn, isMusicOn, setSfx, setMusic, unlock } from './audio.js';
 
 const $ = id => document.getElementById(id);
+document.body.classList.add('mapmode');
 const PROFILE_KEY = 'ageofap.profile';
 const INTRO_KEY = 'ageofap.introSeen';
 const GFX_KEY = 'ageofap.lowgfx';
@@ -33,8 +34,8 @@ const CITIES = [
   { id: 'constantinople', name: 'Constantinople', lon: 29.0, lat: 41.0, place: 'Byzantium and Europe · 1204', topic: 'Topic 1.6 · Europe', blurb: 'Feudalism, the Catholic Church, the Byzantine Empire, and the Fourth Crusade.', built: false },
 ];
 const ERA_LABELS = [
-  ['Song China', 108, 37], ['Dar al-Islam', 45, 27], ['Delhi Sultanate', 78, 25], ['Khmer Empire', 100, 18.5], ['Mali', -5, 14],
-  ['Latin Christendom', 6, 48], ['Byzantium', 30, 39], ['Mongol homelands', 105, 47], ['Mexica', -100, 21], ['Inca', -73, -10], ['Swahili Coast', 40, -6], ['Great Zimbabwe', 30, -19],
+  ['Song China', 108, 37], ['Dar al-Islam', 40, 25], ['Delhi Sultanate', 78, 25], ['Khmer Empire', 99, 20], ['Mali', -8, 11],
+  ['Latin Christendom', 12, 51], ['Byzantium', 34, 39.5], ['Mongol homelands', 105, 47], ['Mexica', -100, 21], ['Inca', -73, -10], ['Swahili Coast', 43, -14], ['Great Zimbabwe', 30, -19],
 ];
 
 const statusOf = id => { const s = loadJSON(saveKeyOf(id)); if (!s || !s.started) return 'new'; return s.flags && s.flags.levelDone ? 'done' : 'progress'; };
@@ -61,6 +62,11 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 scene.add(new THREE.HemisphereLight(0xe8f4ff, 0x30404a, 1.3));
 const sun = new THREE.DirectionalLight(0xfff2d6, 2.2); sun.position.set(-60, 120, 80); sun.castShadow = !lowGfx;
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -140, right: 140, top: 80, bottom: -80, near: 1, far: 400 }); scene.add(sun);
+
+// Map labels use the game's rounded font (not a serif)
+const MAPFONT = '"Fredoka", "Trebuchet MS", sans-serif';
+try { await Promise.race([document.fonts.load('700 44px Fredoka'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+const label = (t, o = {}) => makeLabel(t, { font: MAPFONT, ...o });
 
 // ---------- Build the voxel world from the land mask ----------
 const MASK = await (await fetch('js/data/world-mask.json')).json();
@@ -92,12 +98,13 @@ const landGeo = new THREE.BoxGeometry(1, 1, 1);
 const landMat = new THREE.MeshStandardMaterial({ map: studMap, roughness: 0.7 });
 const land = new THREE.InstancedMesh(landGeo, landMat, cells.length);
 const m4 = new THREE.Matrix4(), col = new THREE.Color();
+const heights = {};
 cells.forEach(([r, c], i) => {
   const lon = MASK.lon0 + (c + 0.5) * STEP, lat = MASK.lat1 - (r + 0.5) * STEP;
   const [hex, h] = biome(lon, lat);
   const hh = 0.6 * h * (0.9 + noise(c / 4, r / 4) * 0.25);
   m4.makeScale(1, hh, 1); m4.setPosition(c - COLS / 2 + 0.5, hh / 2, r - ROWS / 2 + 0.5);
-  land.setMatrixAt(i, m4); land.setColorAt(i, col.setHex(hex));
+  land.setMatrixAt(i, m4); land.setColorAt(i, col.setHex(hex)); heights[r + ',' + c] = hh;
 });
 land.castShadow = true; land.receiveShadow = true; scene.add(land);
 // ocean baseplate
@@ -109,8 +116,55 @@ const frame = new THREE.Mesh(new THREE.BoxGeometry(COLS + 44, 1.2, ROWS + 34), m
 // era labels
 for (const [txt, lon, lat] of ERA_LABELS) {
   const [x, z] = toXZ(lon, lat);
-  const s = makeLabel(txt, { bg: 'rgba(255,244,214,0.88)', color: '#3a2510', size: 44 });
-  s.scale.multiplyScalar(4.2); s.position.set(x, 4.5, z); s.material.depthTest = true; s.renderOrder = 1; scene.add(s);
+  const s = label(txt, { bg: 'rgba(255,244,214,0.88)', color: '#3a2510', size: 44 });
+  s.scale.multiplyScalar(3.4); s.position.set(x, 4.5, z); s.material.depthTest = true; s.material.opacity = 0.9; s.renderOrder = 1; scene.add(s);
+}
+
+// ---------- Landmarks of the era (c. 1200 to 1450) ----------
+const M = (c, o) => mat(c, o);
+const bx = (w, h, d, c, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y + h / 2, z); m.castShadow = true; return m; };
+const cyl = (r1, r2, h, c, x = 0, y = 0, z = 0, seg = 12) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), M(c)); m.position.set(x, y + h / 2, z); m.castShadow = true; return m; };
+const cone = (r, h, c, x = 0, y = 0, z = 0, seg = 12) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg), M(c)); m.position.set(x, y + h / 2, z); m.castShadow = true; return m; };
+const domeM = (r, c, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(c)); m.position.set(x, y, z); m.castShadow = true; return m; };
+const BUILD = {
+  pagoda() { const g = new THREE.Group(); let y = 0, r = 0.9; for (let i = 0; i < 5; i++) { g.add(cyl(r, r, 0.55, 0xe8d9b5, 0, y, 0, 8)); g.add(cone(r + 0.45, 0.35, 0x3b4a5a, 0, y + 0.5, 0, 8)); y += 0.8; r *= 0.82; } g.add(cyl(0.05, 0.08, 0.7, 0xc8973a, 0, y, 0)); return g; },
+  angkor() { const g = new THREE.Group(); g.add(bx(3.4, 0.4, 3.4, 0x9b8f7a)); g.add(bx(2.6, 0.4, 2.6, 0xa89b84, 0, 0.4)); for (const [x, z] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) { g.add(cone(0.35, 1.3, 0xb3a78f, x, 0.8, z, 8)); } g.add(cone(0.5, 2.0, 0xb3a78f, 0, 0.8, 0, 8)); return g; },
+  wisdom() { const g = new THREE.Group(); g.add(bx(2.6, 1.1, 1.8, 0xe2cfa4)); g.add(domeM(0.75, 0x2e86ab, 0, 1.1, 0)); g.add(cyl(0.04, 0.04, 0.4, 0xc8973a, 0, 1.8, 0)); return g; },
+  hagia() { const g = new THREE.Group(); g.add(bx(2.8, 1.0, 2.6, 0xd9a98a)); g.add(cyl(1.0, 1.1, 0.35, 0xd9a98a, 0, 1.0, 0, 20)); const d = domeM(1.0, 0x9aa7ad, 0, 1.35, 0); d.scale.y = 0.6; g.add(d); for (const x of [-1.25, 1.25]) { const h = domeM(0.6, 0x9aa7ad, x, 1.0, 0); h.scale.y = 0.5; g.add(h); } return g; },
+  notredame() { const g = new THREE.Group(); g.add(bx(1.2, 1.2, 2.6, 0xd8d0bf)); const roof = cone(0.9, 0.8, 0x6a7a8a, 0, 1.2, 0, 4); roof.rotation.y = Math.PI / 4; roof.scale.z = 2.0; g.add(roof); for (const x of [-0.45, 0.45]) g.add(bx(0.55, 2.0, 0.55, 0xd8d0bf, x, 0, 1.35)); g.add(cone(0.08, 1.0, 0x6a7a8a, 0, 1.6, -0.3, 6)); const rose = new THREE.Mesh(new THREE.CircleGeometry(0.22, 16), M(0x3a6a9a)); rose.position.set(0, 1.2, 1.63); g.add(rose); return g; },
+  djinguereber() { const g = new THREE.Group(); const b = cyl(1.5, 1.8, 1.0, 0xc4925a, 0, 0, 0, 4); b.rotation.y = Math.PI / 4; g.add(b); const t = cyl(0.35, 0.55, 2.0, 0xc4925a, 0.6, 0, 0.6, 4); t.rotation.y = Math.PI / 4; g.add(t); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; const st = bx(0.06, 0.06, 0.45, 0x6b4423, 0.6 + Math.cos(a) * 0.42, 0.6 + (i % 3) * 0.45, 0.6 + Math.sin(a) * 0.42); st.lookAt(0.6, st.position.y, 0.6); g.add(st); } return g; },
+  zimbabwe() { const g = new THREE.Group(); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; const w = bx(0.6, 0.7, 0.3, 0x8f8676, Math.cos(a) * 1.4, 0, Math.sin(a) * 1.0); w.rotation.y = -a + Math.PI / 2; g.add(w); } g.add(cyl(0.3, 0.45, 1.5, 0x8f8676, 0.4, 0, 0)); return g; },
+  lalibela() { const g = new THREE.Group(); g.add(bx(2.4, 0.15, 2.4, 0x5a3a2a)); g.add(bx(1.8, 0.7, 0.6, 0xa0523a, 0, 0.1)); g.add(bx(0.6, 0.7, 1.8, 0xa0523a, 0, 0.1)); return g; },
+  machupicchu() { const g = new THREE.Group(); for (let i = 0; i < 4; i++) g.add(bx(2.6 - i * 0.5, 0.35, 1.6 - i * 0.2, i % 2 ? 0x6fa04a : 0x7fb05a, 0, i * 0.35, 0)); for (const [x, z] of [[-0.5, 0], [0.4, 0.2]]) { g.add(bx(0.4, 0.35, 0.4, 0x9a9282, x, 1.4, z)); const r = cone(0.36, 0.3, 0xb8a060, x, 1.75, z, 4); r.rotation.y = Math.PI / 4; g.add(r); } g.add(cone(0.6, 2.0, 0x5a7a4a, 1.2, 0, -0.6, 7)); return g; },
+  templomayor() { const g = new THREE.Group(); for (let i = 0; i < 4; i++) g.add(bx(2.6 - i * 0.5, 0.4, 2.6 - i * 0.5, 0xbfb3a0, 0, i * 0.4, 0)); g.add(bx(0.5, 0.5, 0.5, 0xa8281c, -0.3, 1.6, 0)); g.add(bx(0.5, 0.5, 0.5, 0x2e6fb5, 0.3, 1.6, 0)); g.add(bx(0.3, 1.6, 0.05, 0x8a7a6a, 0, 0, 1.3)); return g; },
+  cahokia() { const g = new THREE.Group(); const m = cyl(1.1, 1.6, 0.9, 0x7a6a3a, 0, 0, 0, 4); m.rotation.y = Math.PI / 4; g.add(m); g.add(bx(0.6, 0.4, 0.5, 0x8a5a2b, 0, 0.9, 0)); const r = cone(0.45, 0.35, 0xb8a060, 0, 1.3, 0, 4); r.rotation.y = Math.PI / 4; g.add(r); return g; },
+  qutub() { const g = new THREE.Group(); g.add(cyl(0.18, 0.42, 3.2, 0xa8553a, 0, 0, 0, 14)); for (let i = 1; i < 5; i++) g.add(cyl(0.42 - i * 0.055, 0.42 - i * 0.055, 0.08, 0x7a3a2a, 0, i * 0.62, 0, 14)); return g; },
+  kilwa() { const g = new THREE.Group(); g.add(bx(2.4, 0.7, 1.8, 0xe8e2d0)); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) g.add(domeM(0.25, 0xf2efe6, -0.7 + i * 0.7, 0.7, -0.4 + j * 0.8)); return g; },
+};
+const LANDMARKS = [
+  { b: 'pagoda', name: 'Leifeng Pagoda', lon: 116.6, lat: 28.4, when: 'Built 975', fact: 'A brick and wood pagoda beside Hangzhou\'s West Lake. Buddhist pagodas like this towered over Song cities.' },
+  { b: 'angkor', name: 'Angkor Wat', lon: 106.4, lat: 11.2, when: 'Early 1100s', fact: 'Built by the Khmer king Suryavarman II as a Hindu temple to Vishnu, it later became Buddhist. It is still the largest religious monument in the world.' },
+  { b: 'wisdom', name: 'House of Wisdom', lon: 46.8, lat: 30.6, when: 'From the 800s', fact: 'Baghdad\'s great center of learning, where scholars translated Greek, Persian and Indian works into Arabic.' },
+  { b: 'hagia', name: 'Hagia Sophia', lon: 24.0, lat: 38.6, when: 'Built 537', fact: 'The great church of Byzantine Constantinople, the largest in Christendom for centuries. Crusaders looted it in 1204. (Its minarets were added only after 1453.)' },
+  { b: 'notredame', name: 'Notre-Dame de Paris', lon: 2.35, lat: 48.85, when: 'Begun 1163', fact: 'A Gothic cathedral, built over nearly a century. Huge churches like this show the wealth and power of the Catholic Church in medieval Europe.' },
+  { b: 'djinguereber', name: 'Djinguereber Mosque', lon: -0.4, lat: 13.6, when: '1327', fact: 'A mud-brick mosque in Timbuktu commissioned by Mansa Musa of Mali after his famous hajj. The wooden beams sticking out are used for yearly re-plastering.' },
+  { b: 'zimbabwe', name: 'Great Zimbabwe', lon: 30.9, lat: -20.3, when: 'c. 1100 to 1450', fact: 'A stone city built without mortar, capital of a kingdom that grew rich trading gold and ivory with the Swahili Coast.' },
+  { b: 'lalibela', name: 'Churches of Lalibela', lon: 39.0, lat: 12.0, when: 'c. 1200', fact: 'Churches carved down into solid rock under King Lalibela of Ethiopia, a Christian kingdom that kept its independence for centuries.' },
+  { b: 'machupicchu', name: 'Machu Picchu', lon: -76.0, lat: -16.8, when: 'c. 1450', fact: 'A mountain estate built for the Inca emperor Pachacuti, with farming terraces carved into the Andes.' },
+  { b: 'templomayor', name: 'Templo Mayor', lon: -99.1, lat: 19.4, when: 'Begun after 1325', fact: 'The great twin temple of Tenochtitlan, the Mexica capital, with shrines to Huitzilopochtli (war and sun) and Tlaloc (rain).' },
+  { b: 'cahokia', name: 'Cahokia', lon: -90.1, lat: 38.7, when: 'c. 1050 to 1350', fact: 'The largest city in North America north of Mexico, built by Mississippian peoples around huge earthen mounds like Monks Mound.' },
+  { b: 'qutub', name: 'Qutb Minar', lon: 77.2, lat: 28.5, when: 'Begun 1199', fact: 'A victory tower begun by Qutb al-Din Aibak, founder of the Delhi Sultanate, the first major Muslim state in northern India.' },
+  { b: 'kilwa', name: 'Great Mosque of Kilwa', lon: 39.5, lat: -9.0, when: 'c. 1000 to 1300s', fact: 'A coral-stone mosque in Kilwa, a rich Swahili city-state that traded gold across the Indian Ocean. Ibn Battuta visited in 1331.' },
+];
+const landmarkObjs = [];
+for (const L of LANDMARKS) {
+  const [x, z] = toXZ(L.lon, L.lat);
+  const c = Math.floor(x + COLS / 2), r = Math.floor(z + ROWS / 2);
+  const y = heights[r + ',' + c] || 0.6;
+  const g = BUILD[L.b](); g.position.set(x, y, z); g.scale.setScalar(1.7);
+  const lab = label(L.name, { bg: 'rgba(58,37,16,0.82)', color: '#ffe9a8', size: 30 }); lab.scale.multiplyScalar(1.7); lab.position.y = 2.9; g.add(lab);
+  g.userData = { landmark: L, lab };
+  scene.add(g); landmarkObjs.push(g);
 }
 
 // city pins
@@ -124,7 +178,7 @@ CITIES.forEach((c, idx) => {
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 4, 8), mat(0xc8973a, { metalness: 0.6 })); pole.position.y = 3; g.add(pole);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.8, 16, 12), mat(color, { emissive: color, emissiveIntensity: locked ? 0.05 : 0.35 })); head.position.y = 5.2; g.add(head);
   if (locked || !c.built) { const lk = makeLabel('🔒', { marker: true, bg: '#fff4d6', color: '#3a2510', size: 48 }); lk.position.y = 5.2; lk.scale.setScalar(2); g.add(lk); }
-  const lab = makeLabel(c.name + (st === 'done' ? ' ✓' : ''), { bg: locked ? 'rgba(80,60,40,0.85)' : 'rgba(40,24,10,0.9)' }); lab.scale.multiplyScalar(4.2); lab.position.y = 7.8; g.add(lab);
+  const lab = label(c.name + (st === 'done' ? ' ✓' : ''), { bg: locked ? 'rgba(80,60,40,0.85)' : 'rgba(40,24,10,0.9)' }); lab.scale.multiplyScalar(4.2); lab.position.y = 7.8; g.add(lab);
   g.userData = { city: c, idx, head };
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   scene.add(g); pins.push(g);
@@ -166,10 +220,11 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e) {
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(pins, true)[0];
+  const hit = ray.intersectObjects([...pins, ...landmarkObjs], true)[0];
   if (!hit) return;
-  let o = hit.object; while (o && !o.userData.city) o = o.parent;
-  if (o) cityCard(o.userData.city, o.userData.idx);
+  let o = hit.object; while (o && !o.userData.city && !o.userData.landmark) o = o.parent;
+  if (o && o.userData.city) cityCard(o.userData.city, o.userData.idx);
+  else if (o && o.userData.landmark) landmarkCard(o.userData.landmark);
 }
 
 // ---------- UI helpers ----------
@@ -187,6 +242,13 @@ function cityCard(c, idx) {
     <div class="modal-actions"><button class="big secondary" id="ccClose">Back to map</button>${c.built && !locked ? `<button class="big" id="ccGo">${st === 'new' ? 'Travel here ▸' : st === 'done' ? 'Revisit ▸' : 'Continue ▸'}</button>` : ''}</div></div>`);
   $('ccClose').onclick = () => { sfx.click(); closeModal(); };
   if ($('ccGo')) $('ccGo').onclick = () => travel(c.id);
+}
+function landmarkCard(L) {
+  sfx.click();
+  openModal(`<div class="city-card"><div class="cc-head"><h2>${L.name}</h2><span class="cc-status new">${L.when}</span></div>
+    <p class="cc-place">Landmark of the era</p><p>${L.fact}</p>
+    <div class="modal-actions"><button class="big" id="lmOk">Back to map</button></div></div>`);
+  $('lmOk').onclick = () => { sfx.click(); closeModal(); };
 }
 function travel(id) {
   sfx.portal();
@@ -206,7 +268,7 @@ function showMapHUD() {
   $('map-hud').classList.remove('hidden');
   levelStrip();
   const next = CITIES[unlockedIndex()];
-  $('map-hint').innerHTML = `Drag to move · scroll to zoom · click a glowing pin. Next stop: <b>${next.name}</b>`;
+  $('map-hint').innerHTML = `Drag to move · scroll to zoom · click a glowing pin or a landmark. Next stop: <b>${next.name}</b>`;
   playMusic('audio/music/theme.mp3', { volume: 0.3 });
   const [x, z] = toXZ(next.lon, next.lat); view.tx = x; view.tz = z + 6; view.tdist = 70;
 }
@@ -355,6 +417,7 @@ function loop() {
     view.x += (view.tx - view.x) * Math.min(1, dt * 6); view.z += (view.tz - view.z) * Math.min(1, dt * 6); view.dist += (view.tdist - view.dist) * Math.min(1, dt * 6);
     camera.position.set(view.x, view.dist * 0.82, view.z + view.dist * 0.6); camera.lookAt(view.x, 0, view.z);
   }
+  landmarkObjs.forEach(o => { o.userData.lab.visible = mode === 'map' && view.dist < 72; });
   pins.forEach((p, i) => { const glow = !cityLocked(p.userData.idx) && p.userData.city.built; p.userData.head.position.y = 5.2 + (glow ? Math.sin(t * 3 + i) * 0.35 : 0); p.userData.head.rotation.y += dt; });
   if (hero) { astro.position.set(hero.position.x + 2.6, 6.5 + Math.sin(t * 2) * 0.4, hero.position.z); astro.userData.outer.rotation.y += dt * 1.5; astro.userData.inner.rotation.x += dt * 2; astro.lookAt(camera.position); }
   renderer.render(scene, camera);

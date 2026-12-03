@@ -69,7 +69,6 @@ export const OBJECTIVE_START = 'Find the nervous scholar near the Examination Ha
 // Opening film: still images of real historical artworks (Ken Burns style) with recorded narration.
 // Images are hotlinked from Wikimedia Commons (public domain unless noted). Audio: audio/l1/cine*.mp3
 export const CINEMATIC = [
-  { type: 'vortex', audio: 'audio/l1/cine0.mp3', dur: 6.9, text: 'Somewhere in time, a small and very badly maintained time machine is falling out of the sky.' },
   { type: 'image', audio: 'audio/l1/cine1.mp3', dur: 10.8, text: 'Hangzhou, around 1200 CE. The capital of the Song dynasty, and perhaps the largest city on Earth, home to around a million people.',
     imgs: [{ file: 'Scenic_Attractions_of_West_Lake_西湖清趣圖_(11).jpg', kb: 'panRight', credit: 'Scenic Attractions of West Lake (detail), Southern Song dynasty. Freer Gallery of Art. Public domain.' }] },
   { type: 'image', audio: 'audio/l1/cine2.mp3', dur: 12.6, text: 'But Hangzhou was not always the capital. That was Kaifeng, in the north, shown here in one of China\'s most famous paintings. In 1127, Jurchen invaders captured it.',
@@ -84,12 +83,12 @@ export const CINEMATIC = [
       { file: 'Song_Longquan_Ware_Celadon_Jar.jpg', kb: 'zoomOut', contain: true, credit: 'Longquan celadon jar, Song dynasty. Photo: Gary Lee Todd, CC0.' },
       { file: 'Hue-tzu_(Song_Dynasty_government_issue),_1023_-_John_E._Sandrock.jpg', kb: 'zoomIn', contain: true, bg: '#2a2016', credit: 'An early Song government banknote (illustration). Public domain.' },
     ] },
-  { type: 'game', audio: 'audio/l1/cine6.mp3', dur: 9.0, text: 'And into the middle of all this... you crash-land, with only Astro, the time machine\'s grumpy navigation astrolabe, for company.',
+  { type: 'game', audio: 'audio/l1/cine6.mp3', dur: 3.9, text: 'Now it is your turn to walk its streets. Welcome to Hangzhou.',
     from: [0, 26, 36], to: [0, 9, 29], look: [0, 1, 18], lookTo: [0, 1, 18] },
 ];
 
 export const INTRO = [
-  { title: 'How to play', body: '<b>Move:</b> WASD or arrow keys, or tap the ground.<br><b>Talk:</b> walk up to someone and press E, or tap the Talk button.<br><b>!</b> means a mission. <b>?</b> means something optional.<br>Tap any <span class="term" data-k="song">underlined word</span> for a definition and the Vietnamese.', astro: 'Our goal: earn enough huizi, Song paper money, to recharge the time portal. Two big puzzles, two rounds of my game show, and you are out of here. Try to keep up.' },
+  { title: 'Welcome to Hangzhou', body: '<b>Move:</b> WASD or arrow keys, or tap the ground.<br><b>Talk:</b> walk up to someone and press E, or tap the Talk button.<br><b>!</b> means a mission. <b>?</b> means something optional.<br>Tap any <span class="term" data-k="song">underlined word</span> for a definition and the Vietnamese.', astro: 'Here we earn huizi, Song paper money. Two big puzzles and two rounds of my game show should do it. Try to keep up.' },
 ];
 
 // ---------- Exam Hall mystery ----------

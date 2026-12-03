@@ -430,3 +430,6 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .7s; z-index: 50; }
 #fade.on { opacity: 1; }
 @media (max-width: 640px) { #lvl-strip { top: 120px; } .map-btns { top: 64px; left: 12px; right: auto; } }
+#map-hud, #map-hud *, .city-card, .level-card { font-family: var(--font); }
+.city-card h2, .level-card h2 { font-family: var(--font) !important; font-weight: 700; }
+.mapmode #modal-card h2, .mapmode .lc-num, .mapmode #cineCap { font-family: var(--font) !important; font-weight: 700; }
