@@ -297,7 +297,7 @@ function playIntro() {
     mode = 'cinema';
     $('title').classList.add('hidden'); $('map-hud').classList.add('hidden');
     const ov = $('cinema'); ov.classList.remove('hidden', 'dark'); $('cineStage').innerHTML = ''; $('cineCredit').textContent = '';
-    unlock(); playMusic('audio/music/theme.mp3', { volume: 0.45, fade: 800, loop: true });
+    unlock(); playMusic('audio/music/theme.mp3', { volume: 0.45, fade: 800, loop: true }); wireCineMusic();
     let skipped = false, muted = false;
     $('cineSkip').onclick = () => { skipped = true; if (cineAudio) cineAudio.pause(); };
     $('cineVoice').textContent = 'Narrator: on';
@@ -367,7 +367,7 @@ $('btn-load').onclick = () => {
   };
 };
 // map menu
-const syncAudio = () => { $('mm-music').textContent = isMusicOn() ? '♪ Music: on' : '♪ Music: off'; $('mm-sound').textContent = isSfxOn() ? 'Sound: on' : 'Sound: off'; };
+const syncAudio = () => { $('mm-music').classList.toggle('off', !isMusicOn()); $('mm-music').textContent = isMusicOn() ? '♪ Music: on' : '♪ Music: OFF'; $('mm-sound').textContent = isSfxOn() ? 'Sound: on' : 'Sound: off'; };
 $('mm-music').onclick = () => { unlock(); setMusic(!isMusicOn()); syncAudio(); };
 $('mm-sound').onclick = () => { unlock(); setSfx(!isSfxOn()); syncAudio(); };
 syncAudio();
@@ -414,3 +414,11 @@ function loop() {
 window.__map = { cityCard: (i) => cityCard(CITIES[i], i), get mode() { return mode; } };
 loop();
 $('loading').classList.add('hidden');
+
+// music toggle inside the film overlay (also keeps HUD buttons in sync)
+function wireCineMusic() {
+  const b = document.getElementById('cineMusic'); if (!b) return;
+  const lab = () => { b.textContent = isMusicOn() ? '♪ Music: on' : '♪ Music: OFF'; b.classList.toggle('off', !isMusicOn()); };
+  b.onclick = () => { unlock(); setMusic(!isMusicOn()); lab(); syncAudio(); };
+  lab();
+}

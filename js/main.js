@@ -731,7 +731,7 @@ function openMenu() {
 }
 $('btn-journal').onclick = openJournal;
 $('btn-menu').onclick = openMenu;
-const syncAudioBtns = () => { $('btn-music').textContent = isMusicOn() ? '♪ Music: on' : '♪ Music: off'; $('btn-sound').textContent = isSfxOn() ? 'Sound: on' : 'Sound: off'; };
+const syncAudioBtns = () => { $('btn-music').classList.toggle('off', !isMusicOn()); $('btn-music').textContent = isMusicOn() ? '♪ Music: on' : '♪ Music: OFF'; $('btn-sound').textContent = isSfxOn() ? 'Sound: on' : 'Sound: off'; };
 $('btn-music').onclick = () => { unlock(); setMusic(!isMusicOn()); syncAudioBtns(); sfx.click(); };
 $('btn-sound').onclick = () => { unlock(); setSfx(!isSfxOn()); syncAudioBtns(); sfx.click(); };
 syncAudioBtns();
@@ -785,7 +785,7 @@ function playCinematic() {
     mode = 'cinema';
     $('hud').classList.add('hidden'); $('astro-bubble').classList.add('hidden'); $('talk-btn').classList.add('hidden');
     const ov = $('cinema'); ov.classList.remove('hidden'); ov.classList.add('dark');
-    unlock(); playMusic(MUSIC.intro, { loop: false, volume: 0.45, fade: 800 });
+    unlock(); playMusic(MUSIC.intro, { loop: false, volume: 0.45, fade: 800 }); wireCineMusic();
     $('cineStage').innerHTML = '';
     // preload images
     CINEMATIC.forEach(s => (s.imgs || []).forEach(i => { const im = new Image(); im.src = commons(i.file); }));
@@ -941,3 +941,11 @@ function loop() {
 camera.position.set(0, 16, 30);
 loop();
 $('loading').classList.add('hidden');
+
+// music toggle inside the film overlay (also keeps HUD buttons in sync)
+function wireCineMusic() {
+  const b = document.getElementById('cineMusic'); if (!b) return;
+  const lab = () => { b.textContent = isMusicOn() ? '♪ Music: on' : '♪ Music: OFF'; b.classList.toggle('off', !isMusicOn()); };
+  b.onclick = () => { unlock(); setMusic(!isMusicOn()); lab(); syncAudioBtns(); };
+  lab();
+}
