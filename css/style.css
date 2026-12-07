@@ -696,3 +696,14 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .lu-mode { display: flex; gap: 6px; margin-bottom: 8px; } .lu-mode .gbtn.on { background: var(--ink); color: #fff; }
 .lu-k.p { background: #2a2a34; color: #fff; } .lu-k.l { background: #ffd14a; } .lu-k.y { background: #ffe08a; }
 @media (max-width: 700px) { .lu-wrap { grid-template-columns: 1fr; } }
+/* ---- Isfahan: Ledger of New Julfa (Kakuro) ---- */
+.kk-wrap { display: grid; grid-template-columns: minmax(240px, 420px) 1fr; gap: 14px; align-items: start; }
+.kk-grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; border: 3px solid var(--ink); border-radius: 10px; padding: 4px; background: #3a2a1a; }
+.kk-c { aspect-ratio: 1; border: 0; border-radius: 3px; position: relative; padding: 0; font-weight: 800; font-size: 20px; }
+.kk-c.b { background: #2a3a5a; color: #fff; }
+.kk-c.b svg { position: absolute; inset: 0; width: 100%; height: 100%; } .kk-c.b line { stroke: #8aa0c8; stroke-width: 0.4; }
+.kk-c.b .ka { position: absolute; right: 3px; top: 1px; font-size: 12px; } .kk-c.b .kd { position: absolute; left: 3px; bottom: 1px; font-size: 12px; }
+.kk-c.w { background: #f6efdc; color: #1f3f8a; cursor: pointer; } .kk-c.w.sel { background: #ffe08a; outline: 3px solid #b07a1e; z-index: 1; } .kk-c.w.bad { color: #c0392b; background: #ffd8d0; }
+.kk-grid.win .kk-c.w { background: #d8f0c8; }
+.kk-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; } .kk-pad .gbtn { font-size: 20px; padding: 6px 0; }
+@media (max-width: 700px) { .kk-wrap { grid-template-columns: 1fr; } }

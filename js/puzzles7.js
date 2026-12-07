@@ -40,14 +40,16 @@ const KNAP_TEXT = [
   { title: 'Four camels to Tabriz', tip: 'Heavy, cheap goods fill your camels fast. Compare value per load, but careful: the best load is not always the obvious one.', fact: 'This is why the Silk Roads mostly carried luxury goods like silk, spices, musk and gems: they were light and valuable enough to be worth the long, dangerous journey.' },
   { title: 'The great caravan to Sultaniyya', tip: 'Ten kinds of goods, eighteen loads. Try a load, see the profit, swap one thing, try again.', fact: 'Caravanserais, inns spaced about a day apart, let caravans rest safely. Rulers built them because trade meant taxes.' },
 ];
-export function packCaravan(progress = null) {
-  return runStages(KNAP, knapStage, (r, s) => stageCard({ title: 'The caravan sets out!', stars: r.stars, lines: [`Departures tried: ${r.tries} · Hints: ${r.hints}`], astro: KNAP_TEXT[s].fact, btn: s < KNAP.length - 1 ? 'Next caravan ▸' : 'Continue' }), progress);
+const KNAP_CFG = { name: 'Pack the Caravan', done: 'The caravan sets out!', next: null, over: 'The camels cannot carry that much. Unload something first.', win: 'The best possible load! Your caravan leaves Samarkand with a fortune on its back.', unit: 'silver' };
+export function packCaravan(progress = null, cfg = {}) {
+  const C = { ...KNAP_CFG, levels: KNAP, text: KNAP_TEXT, ...cfg };
+  return runStages(C.levels, (lv, i) => knapStage(lv, i, C), (r, s) => stageCard({ title: C.done, stars: r.stars, lines: [`Departures tried: ${r.tries} · Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? 'Next caravan ▸' : 'Continue' }), progress);
 }
-function knapStage(lv, idx) {
+function knapStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = KNAP_TEXT[idx]; const sol = new Set(lv.sol);
+    const T = C.text[idx]; const sol = new Set(lv.sol);
     let sel = new Set(), tries = 0, hints = 0, done = false;
-    H.openModal(`<div class="game-head"><h2>Pack the Caravan · ${T.title} (${idx + 1}/${KNAP.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="kpExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="kpExit">✕ Leave</button></div>
       <div class="kp-top"><div class="kp-load" id="kpLoad"></div><div class="kp-val" id="kpVal"></div></div>
       <div class="kp-goods" id="kpGoods"></div>
       <div class="kx-actions" style="justify-content:center"><button class="gbtn go" id="kpGo">🐪 Depart!</button><button class="gbtn" id="kpHint">💡 Hint</button><button class="gbtn" id="kpReset">↺ Unload all</button></div>${tipBox('gTipText')}`);
@@ -58,22 +60,22 @@ function knapStage(lv, idx) {
     function draw() {
       const w = W();
       $('kpLoad').innerHTML = `<b>Loads: ${w} / ${lv.cap}</b><div class="kp-bar">${Array.from({ length: lv.cap }, (_, i) => `<span class="${i < w ? 'on' : ''}"></span>`).join('')}</div>`;
-      $('kpVal').innerHTML = `Profit: <b>${V()}</b> silver<br><small>Best possible: ${lv.best}</small>`;
+      $('kpVal').innerHTML = `Profit: <b>${V()}</b> ${C.unit}<br><small>Best possible: ${lv.best}</small>`;
       $('kpGoods').innerHTML = lv.items.map(([n, ic, wt, v], i) => { const on = sel.has(i), can = on || w + wt <= lv.cap; return `<button class="kp-good${on ? ' on' : ''}${can ? '' : ' no'}" data-i="${i}"><span class="kp-ic">${ic}</span><b>${n}</b><small>${wt} load${wt > 1 ? 's' : ''} · ${v} silver</small></button>`; }).join('');
       document.querySelectorAll('.kp-good').forEach(b => b.onclick = () => toggle(+b.dataset.i));
       $('gStats').textContent = `Tries ${tries} · Hints ${hints}`;
     }
     function toggle(i) {
       if (done) return;
-      if (sel.has(i)) sel.delete(i); else { if (W() + lv.items[i][2] > lv.cap) { sfx.wrong(); tip('The camels cannot carry that much. Unload something first.'); return; } sel.add(i); }
+      if (sel.has(i)) sel.delete(i); else { if (W() + lv.items[i][2] > lv.cap) { sfx.wrong(); tip(C.over); return; } sel.add(i); }
       sfx.click(); draw();
     }
     $('kpGo').onclick = () => {
       if (done) return; tries++;
       if (V() === lv.best) {
-        done = true; sfx.right(); tip('The best possible load! Your caravan leaves Samarkand with a fortune on its back.'); draw();
+        done = true; sfx.right(); tip(C.win); draw();
         const e = tries - 1 + hints * 2; setTimeout(() => resolve({ stars: e <= 0 ? 3 : e <= 3 ? 2 : 1, tries, hints }), 1300);
-      } else { sfx.wrong(); tip(`This load earns ${V()} silver. A better load exists (${lv.best}). Swap something and try again.`); draw(); }
+      } else { sfx.wrong(); tip(`This load earns ${V()} ${C.unit}. A better load exists (${lv.best}). Swap something and try again.`); draw(); }
     };
     $('kpHint').onclick = () => {
       if (done) return;
