@@ -127,29 +127,35 @@ const HASHI_TEXT = [
   { title: 'The high passes', tip: 'Roads cannot cross each other, and every tambo must end up connected to all the others.', fact: 'Tambos were way stations about a day\'s walk apart, stocked with food, cloth and weapons from state storehouses for soldiers and officials on the move.' },
   { title: 'The empire in one network', tip: 'Start with the certain ones: a tambo marked 8 needs double roads in all four directions. A tambo with one neighbor must use it.', fact: 'Relay runners called chasquis carried messages and quipus along the roads, each running a short stage. A message could cover about 240 km in a day.' },
 ];
-export function roadsBridges(progress = null) {
-  return runStages(HASHI, hashiStage, (r, s) => stageCard({ title: 'The chasquis can run!', stars: r.stars, lines: [`Moves: ${r.moves} · Hints: ${r.hints}`], astro: HASHI_TEXT[s].fact, btn: s < HASHI.length - 1 ? 'Next region ▸' : 'Continue' }), progress);
+const HASHI_CFG = { name: 'Roads and Bridges', done: 'The chasquis can run!', next: 'Next region ▸', cls: '',
+  side: '<p><b>Link every tambo.</b></p><p>Tap a tambo, then another in line with it. Tap the same pair again for a double road, and once more to remove it.</p><p>The number is how many roads meet there. Roads cannot cross. All tambos must join into one network.</p>',
+  straight: 'Roads must run straight: pick a tambo in the same row or column.', inway: 'Another tambo is in the way.', cross: 'Roads cannot cross.',
+  win: 'Every tambo is linked. The chasquis can carry messages across the whole empire.', split: 'All the numbers match, but the network is split in two. Every tambo must connect to every other one.',
+  fix: 'Hint: I fixed a road that was wrong.', build: 'Hint: I built one road for you.' };
+export function roadsBridges(progress = null, cfg = {}) {
+  const C = { ...HASHI_CFG, levels: HASHI, text: HASHI_TEXT, ...cfg };
+  return runStages(C.levels, (lv, i) => hashiStage(lv, i, C), (r, s) => stageCard({ title: C.done, stars: r.stars, lines: [`Moves: ${r.moves} · Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.next : 'Continue' }), progress);
 }
-function hashiStage(lv, idx) {
+function hashiStage(lv, idx, CF) {
   return new Promise(resolve => {
-    const T = HASHI_TEXT[idx];
+    const T = CF.text[idx];
     const isl = lv.islands.map(([x, y, n]) => ({ x, y, n }));
     const at = (x, y) => isl.findIndex(i => i.x === x && i.y === y);
     const key = (a, b) => a < b ? a + '-' + b : b + '-' + a;
     let br = new Map(), sel = -1, moves = 0, hints = 0, done = false;
     const solMap = new Map(lv.sol.map(([a, b, v]) => [key(at(a[0], a[1]), at(b[0], b[1])), v]));
-    H.openModal(`<div class="game-head"><h2>Roads and Bridges · ${T.title} (${idx + 1}/${HASHI.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="hsExit">✕ Leave</button></div>
-      <div class="hs-wrap"><div class="hs-board" id="hsBoard"></div><div class="hs-side"><p><b>Link every tambo.</b></p><p>Tap a tambo, then another in line with it. Tap the same pair again for a double road, and once more to remove it.</p><p>The number is how many roads meet there. Roads cannot cross. All tambos must join into one network.</p><div class="kx-actions"><button class="gbtn" id="hsHint">💡 Hint</button><button class="gbtn" id="hsReset">↺ Reset</button></div></div></div>${tipBox('gTipText')}`);
+    H.openModal(`<div class="game-head"><h2>${CF.name} · ${T.title} (${idx + 1}/${CF.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="hsExit">✕ Leave</button></div>
+      <div class="hs-wrap ${CF.cls}"><div class="hs-board" id="hsBoard"></div><div class="hs-side">${CF.side}<div class="kx-actions"><button class="gbtn" id="hsHint">💡 Hint</button><button class="gbtn" id="hsReset">↺ Reset</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
     tip(T.tip);
     const cellsOf = (a, b) => { const A = isl[a], B = isl[b], out = []; if (A.x === B.x) for (let y = Math.min(A.y, B.y) + 1; y < Math.max(A.y, B.y); y++) out.push(A.x + ',' + y); else for (let x = Math.min(A.x, B.x) + 1; x < Math.max(A.x, B.x); x++) out.push(x + ',' + A.y); return out; };
     const blocked = (a, b) => {
-      const A = isl[a], B = isl[b]; if (A.x !== B.x && A.y !== B.y) return 'Roads must run straight: pick a tambo in the same row or column.';
+      const A = isl[a], B = isl[b]; if (A.x !== B.x && A.y !== B.y) return CF.straight;
       const cs = cellsOf(a, b);
-      if (cs.some(c => { const [x, y] = c.split(',').map(Number); return at(x, y) >= 0; })) return 'Another tambo is in the way.';
+      if (cs.some(c => { const [x, y] = c.split(',').map(Number); return at(x, y) >= 0; })) return CF.inway;
       const horiz = A.y === B.y;
-      for (const [k, v] of br) { if (!v) continue; const [p, q] = k.split('-').map(Number); if ((isl[p].y === isl[q].y) === horiz) continue; const other = new Set(cellsOf(p, q)); if (cs.some(c => other.has(c))) return 'Roads cannot cross.'; }
+      for (const [k, v] of br) { if (!v) continue; const [p, q] = k.split('-').map(Number); if ((isl[p].y === isl[q].y) === horiz) continue; const other = new Set(cellsOf(p, q)); if (cs.some(c => other.has(c))) return CF.cross; }
       return null;
     };
     const degree = i => { let d = 0; for (const [k, v] of br) { const [p, q] = k.split('-').map(Number); if (p === i || q === i) d += v; } return d; };
@@ -181,15 +187,15 @@ function hashiStage(lv, idx) {
     }
     function check() {
       if (isl.every((I, i) => degree(i) === I.n) && connected()) {
-        done = true; sfx.right(); tip('Every tambo is linked. The chasquis can carry messages across the whole empire.');
+        done = true; sfx.right(); tip(CF.win);
         const min = lv.sol.reduce((a, b) => a + b[2], 0) * 0 + lv.sol.length, eff = moves + hints * 3;
         setTimeout(() => resolve({ stars: eff <= lv.sol.reduce((a, b) => a + b[2], 0) + 3 ? 3 : eff <= 2 * lv.sol.reduce((a, b) => a + b[2], 0) + 6 ? 2 : 1, moves, hints }), 1300);
-      } else if (isl.every((I, i) => degree(i) === I.n)) tip('All the numbers match, but the network is split in two. Every tambo must connect to every other one.');
+      } else if (isl.every((I, i) => degree(i) === I.n)) tip(CF.split);
     }
     $('hsHint').onclick = () => {
       if (done) return;
-      for (const [k, v] of br) if (v && (solMap.get(k) || 0) !== v) { br.set(k, solMap.get(k) || 0); hints++; tip('Hint: I fixed a road that was wrong.'); sfx.talk(); draw(); check(); return; }
-      for (const [k, v] of solMap) if ((br.get(k) || 0) !== v) { br.set(k, v); hints++; tip('Hint: I built one road for you.'); sfx.talk(); draw(); check(); return; }
+      for (const [k, v] of br) if (v && (solMap.get(k) || 0) !== v) { br.set(k, solMap.get(k) || 0); hints++; tip(CF.fix); sfx.talk(); draw(); check(); return; }
+      for (const [k, v] of solMap) if ((br.get(k) || 0) !== v) { br.set(k, v); hints++; tip(CF.build); sfx.talk(); draw(); check(); return; }
     };
     $('hsReset').onclick = () => { if (done) return; br = new Map(); sel = -1; sfx.click(); draw(); };
     $('hsExit').onclick = () => { sfx.click(); resolve({ exit: true }); };
