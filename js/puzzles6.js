@@ -124,18 +124,19 @@ const MANOR_TEXT = [
   { title: 'The lord\'s demesne', tip: 'Fewer clues this time. Look for a row, column or field with only one empty strip left.', fact: 'The three-field system rotated crops: one field for winter wheat or rye, one for spring oats, barley, peas or beans, and one left fallow to rest. It produced more food than the old two-field system.' },
   { title: 'The whole manor', tip: 'Six crops, six by six. Each field is 2 strips tall and 3 wide. Take it slowly: one wrong crop can spoil a whole row.', fact: 'Feudalism tied Europe together with promises: a lord gave land (a fief) to a vassal, who promised loyalty and military service in return. Serfs at the bottom fed everyone.' },
 ];
-export function manorFields(progress = null) {
-  return runStages(MANORS, manorStage, (r, s) => stageCard({ title: 'The fields are planned!', stars: r.stars, lines: [`Mistakes: ${r.mistakes} · Hints: ${r.hints}`], astro: MANOR_TEXT[s].fact, btn: s < MANORS.length - 1 ? 'Next manor ▸' : 'Continue' }), progress);
+export function manorFields(progress = null, cfg = {}) {
+  const C = { levels: MANORS, text: MANOR_TEXT, crops4: CROPS4, crops6: CROPS6, name: 'The Manor Fields', done: 'The fields are planned!', next: 'Next manor ▸', win: 'Every strip is planned. The lord will be pleased, and the peasants will eat.', where: 'row, column or field', ...cfg };
+  return runStages(C.levels, (lv, i) => manorStage(lv, i, C), (r, s) => stageCard({ title: C.done, stars: r.stars, lines: [`Mistakes: ${r.mistakes} · Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.next : 'Continue' }), progress);
 }
-function manorStage(lv, idx) {
+function manorStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = MANOR_TEXT[idx], N = lv.n, CR = N === 4 ? CROPS4 : CROPS6;
+    const T = C.text[idx], N = lv.n, CR = N === 4 ? C.crops4 : C.crops6;
     const given = lv.grid.map(r => [...r].map(Number));
     const sol = lv.sol.map(r => [...r].map(Number));
     let g = given.map(r => r.slice()), sel = 1, mistakes = 0, hints = 0, done = false;
-    H.openModal(`<div class="game-head"><h2>The Manor Fields · ${T.title} (${idx + 1}/${MANORS.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="mfExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="mfExit">✕ Leave</button></div>
       <div class="mf-wrap"><div class="mf-grid" id="mfGrid" style="--n:${N}"></div>
-      <div class="mf-side"><p><b>Choose a crop:</b></p><div class="mf-pal" id="mfPal"></div><div class="kx-actions"><button class="gbtn" id="mfHint">💡 Hint</button><button class="gbtn" id="mfReset">↺ Reset</button></div></div></div>${tipBox('gTipText')}`);
+      <div class="mf-side"><p><b>${C.choose || "Choose a crop:"}</b></p><div class="mf-pal" id="mfPal"></div><div class="kx-actions"><button class="gbtn" id="mfHint">💡 Hint</button><button class="gbtn" id="mfReset">↺ Reset</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
     tip(T.tip);
@@ -155,12 +156,12 @@ function manorStage(lv, idx) {
     function place(r, c) {
       if (done) return;
       g[r][c] = g[r][c] === sel ? 0 : sel; sfx.click();
-      if (g[r][c] && clash(r, c)) { mistakes++; sfx.wrong(); tip(`That ${CR[sel - 1][1].toLowerCase()} clashes with another in the same row, column or field (shown in red).`); }
+      if (g[r][c] && clash(r, c)) { mistakes++; sfx.wrong(); tip(`That ${CR[sel - 1][1].toLowerCase()} clashes with another in the same ${C.where} (shown in red).`); }
       draw(); check();
     }
     function check() {
       if (g.every((row, r) => row.every((v, c) => v && !clash(r, c)))) {
-        done = true; sfx.right(); $('mfGrid').classList.add('win'); tip('Every strip is planned. The lord will be pleased, and the peasants will eat.');
+        done = true; sfx.right(); $('mfGrid').classList.add('win'); tip(C.win);
         const e = mistakes + hints * 2;
         setTimeout(() => resolve({ stars: e <= 1 ? 3 : e <= 4 ? 2 : 1, mistakes, hints }), 1400);
       }
