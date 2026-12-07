@@ -118,22 +118,28 @@ const CHURN_TEXT = [
 ];
 const DEVA = ['Indra', 'Agni', 'Surya', 'Vayu', 'Varuna', 'Chandra', 'Yama'];
 const ASURA = ['Bali', 'Rahu', 'Namuci', 'Vritra', 'Taraka', 'Shumbha'];
-export function churnOcean(progress = null) {
+const CHURN_CFG = { levels: null, text: null, namesL: null, namesR: null, name: 'Churning the Ocean', nextTitle: 'The ocean churns!', doneTitle: 'The amrita rises!', nextBtn: 'Next pull ▸',
+  scene: '<div class="ch-head">🐍</div></div><div class="ch-mount">⛰️<span>Mount Mandara</span></div><div class="ch-turtle">🐢</div>', trayL: 'Devas (gods)', trayR: 'Asuras (demons)',
+  tot: (l, r) => `Gods pull <b>${l}</b> · Demons pull <b>${r}</b>`, level: 'The serpent is level...', moreL: 'The gods are pulling harder ◂', moreR: '▸ The demons are pulling harder',
+  onlyL: 'Gods pull on the left side only.', onlyR: 'Demons pull on the right side only.', fixedMsg: n => `${n} will not budge. Work around them.`, occupied: 'Someone is already standing there. Tap them to send them back first.',
+  uneven: 'Everyone is on the serpent, but the pull is uneven. Swap some places.', win: 'Perfect balance! The mountain spins and the ocean foams.', unit: 'strength', sideL: 'gods\'', sideR: 'demons\'', cls: '' };
+export function churnOcean(progress = null, cfg = {}) {
+  const C = { ...CHURN_CFG, levels: CHURN_LEVELS, text: CHURN_TEXT, namesL: DEVA, namesR: ASURA, ...cfg };
   return new Promise(async resolve => {
     const results = progress && progress.results ? progress.results.slice() : [];
-    for (let s = results.length; s < CHURN_LEVELS.length; s++) {
-      const r = await churnStage(CHURN_LEVELS[s], s);
+    for (let s = results.length; s < C.levels.length; s++) {
+      const r = await churnStage(C.levels[s], s, C);
       if (r.exit) { H.closeModal(); resolve({ exited: true, progress: { results } }); return; }
       results.push(r);
-      await stageCard({ title: s < CHURN_LEVELS.length - 1 ? 'The ocean churns!' : 'The amrita rises!', stars: r.stars, lines: [`Moves: ${r.moves} · Hints: ${r.hints}`], astro: CHURN_TEXT[s].fact, btn: s < CHURN_LEVELS.length - 1 ? 'Next pull ▸' : 'Continue' });
+      await stageCard({ title: s < C.levels.length - 1 ? C.nextTitle : C.doneTitle, stars: r.stars, lines: [`Moves: ${r.moves} · Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.nextBtn : 'Continue' });
     }
     H.closeModal();
     resolve({ stars: avgStars(results) });
   });
 }
-function churnStage(lv, idx) {
+function churnStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = CHURN_TEXT[idx], N = lv.slots;
+    const T = C.text[idx], N = lv.slots;
     // figures: {side, str, name, fixed, slot}
     let F, moves, hints = 0, sel = null, done = false;
     const reset = () => {
@@ -142,15 +148,15 @@ function churnStage(lv, idx) {
       lv.fixR.forEach(([s, v]) => F.push({ side: 'R', str: v, fixed: true, slot: s }));
       lv.L.forEach(v => F.push({ side: 'L', str: v, fixed: false, slot: null }));
       lv.R.forEach(v => F.push({ side: 'R', str: v, fixed: false, slot: null }));
-      let di = 0, ai = 0; F.forEach(f => f.name = f.side === 'L' ? DEVA[di++ % DEVA.length] : ASURA[ai++ % ASURA.length]);
+      let di = 0, ai = 0; F.forEach(f => f.name = f.side === 'L' ? C.namesL[di++ % C.namesL.length] : C.namesR[ai++ % C.namesR.length]);
       moves = 0; sel = null;
     };
     reset();
     const free = () => F.filter(f => !f.fixed).length;
-    H.openModal(`<div class="game-head"><h2>Churning the Ocean · ${T.title} (${idx + 1}/${CHURN_LEVELS.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="chExit">✕ Leave</button></div>
-      <div class="ch-scene"><div class="ch-beam" id="chBeam"><div class="ch-slots" id="chSlots"></div><div class="ch-head">🐍</div></div><div class="ch-mount">⛰️<span>Mount Mandara</span></div><div class="ch-turtle">🐢</div></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="chExit">✕ Leave</button></div>
+      <div class="ch-scene ${C.cls}"><div class="ch-beam" id="chBeam"><div class="ch-slots" id="chSlots"></div>${C.scene}</div>
       <div class="ch-tot" id="chTot"></div>
-      <div class="ch-trays"><div class="ch-tray" id="trayL"><h4>Devas (gods)</h4><div></div></div><div class="ch-tray" id="trayR"><h4>Asuras (demons)</h4><div></div></div></div>
+      <div class="ch-trays"><div class="ch-tray" id="trayL"><h4>${C.trayL}</h4><div></div></div><div class="ch-tray" id="trayR"><h4>${C.trayR}</h4><div></div></div></div>
       <div class="kx-actions"><button class="gbtn" id="chHint">💡 Hint</button><button class="gbtn" id="chReset">↺ Reset</button></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
@@ -167,7 +173,7 @@ function churnStage(lv, idx) {
       const tl = torque('L'), tr = torque('R');
       const ang = Math.max(-12, Math.min(12, (tr - tl) * 0.9));
       $('chBeam').style.transform = `rotate(${ang}deg)`;
-      $('chTot').innerHTML = T.showNums ? `Gods pull <b>${tl}</b> · Demons pull <b>${tr}</b>` : (tl === tr ? 'The serpent is level...' : tl > tr ? 'The gods are pulling harder ◂' : '▸ The demons are pulling harder');
+      $('chTot').innerHTML = T.showNums ? C.tot(tl, tr) : (tl === tr ? C.level : tl > tr ? C.moreL : C.moreR);
       $('gStats').innerHTML = `Moves ${moves} · Hints ${hints}`;
       document.querySelectorAll('.ch-tok').forEach(b => b.onclick = e => { e.stopPropagation(); clickTok(+b.dataset.i); });
       document.querySelectorAll('.ch-slot').forEach(b => b.onclick = () => clickSlot(b.dataset.side, +b.dataset.k));
@@ -179,20 +185,20 @@ function churnStage(lv, idx) {
     }
     function clickTok(i) {
       if (done) return; const f = F[i];
-      if (f.fixed) { tip(`${f.name} will not budge. Work around them.`); return; }
+      if (f.fixed) { tip(C.fixedMsg(f.name)); return; }
       if (f.slot) { f.slot = null; moves++; sel = null; sfx.click(); draw(); return; }
       sel = sel === i ? null : i; sfx.click(); draw();
     }
     function clickSlot(side, k) {
       if (done || sel === null) return; const f = F[sel];
-      if (f.side !== side) { tip(f.side === 'L' ? 'Gods pull on the left side only.' : 'Demons pull on the right side only.'); return; }
-      if (F.some(g => g.side === side && g.slot === k)) { tip('Someone is already standing there. Tap them to send them back first.'); return; }
+      if (f.side !== side) { tip(f.side === 'L' ? C.onlyL : C.onlyR); return; }
+      if (F.some(g => g.side === side && g.slot === k)) { tip(C.occupied); return; }
       f.slot = k; moves++; sel = null; sfx.click(); draw();
     }
     function checkWin(tl, tr) {
-      if (done || F.some(f => !f.slot) || tl !== tr) { if (!done && !F.some(f => !f.slot)) tip('Everyone is on the serpent, but the pull is uneven. Swap some places.'); return; }
+      if (done || F.some(f => !f.slot) || tl !== tr) { if (!done && !F.some(f => !f.slot)) tip(C.uneven); return; }
       done = true; sfx.right(); document.querySelector('.ch-scene').classList.add('win');
-      tip('Perfect balance! The mountain spins and the ocean foams.');
+      tip(C.win);
       const n = free(), eff = moves + hints * 3;
       setTimeout(() => resolve({ stars: eff <= n + 2 ? 3 : eff <= 2 * n + 4 ? 2 : 1, moves, hints }), 1600);
     }
@@ -204,7 +210,7 @@ function churnStage(lv, idx) {
       const [side, s, v] = need;
       F.filter(f => f.side === side && f.slot === s && !f.fixed).forEach(f => f.slot = null);
       const f = F.find(g => g.side === side && !g.fixed && g.str === v && !(sol.some(([sd, ss, vv]) => sd === side && ss === g.slot && vv === g.str)));
-      if (f) { f.slot = s; hints++; sfx.talk(); tip(`Hint: put strength ${v} at place ${s} on the ${side === 'L' ? 'gods\'' : 'demons\''} side.`); }
+      if (f) { f.slot = s; hints++; sfx.talk(); tip(`Hint: put ${C.unit} ${v} at place ${s} on the ${side === 'L' ? C.sideL : C.sideR} side.`); }
       sel = null; draw();
     };
     $('chReset').onclick = () => { if (done) return; sfx.click(); const h = hints; reset(); hints = h; draw(); };

@@ -347,6 +347,8 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 @keyframes kb-zoomOut { from { transform: scale(1.16); } to { transform: scale(1.0); } }
 @keyframes kb-panLeft { from { transform: scale(1.25) translateX(7%); } to { transform: scale(1.25) translateX(-7%); } }
 @keyframes kb-panRight { from { transform: scale(1.25) translateX(-7%); } to { transform: scale(1.25) translateX(7%); } }
+@keyframes kb-panDown { from { transform: scale(1.15) translateY(-6%); } to { transform: scale(1.15) translateY(6%); } }
+@keyframes kb-panUp { from { transform: scale(1.15) translateY(6%); } to { transform: scale(1.15) translateY(-6%); } }
 .cine-vortex { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, #0b1630 0deg 12deg, #1d3a6b 12deg 24deg, #3d2a6b 24deg 36deg); animation: vortex 8s linear infinite, vzoom 7s ease-in forwards; opacity: .9; }
 .cine-vortex::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,214,92,.9) 0, rgba(255,214,92,0) 8%, rgba(0,0,0,0) 30%, #000 70%); }
 @keyframes vortex { to { transform: rotate(360deg); } }
@@ -629,3 +631,32 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .fs-clues li { margin: 4px 0; cursor: pointer; }
 .fs-clues li.x { text-decoration: line-through; opacity: .5; }
 @media (max-width: 760px) { .fs-wrap { grid-template-columns: 1fr; } }
+/* ---- Calicut: Pepper Steelyard + Ride the Monsoon ---- */
+.ch-scene.steel { background: linear-gradient(#f3e2c0 0 55%, #c89a5a 55%); }
+.ch-scene.steel .ch-beam::before { background: repeating-linear-gradient(90deg, #8a5a2a 0 14px, #6b4423 14px 18px); border-color: #3a2410; }
+.ch-scene.steel .ch-head { transform: none; left: auto; right: -6px; }
+.ch-scene.steel .ch-mount { font-size: 54px; top: 16px; }
+.ch-scene.steel .ch-tok.L { background: #3a2a1a; color: #f3e2c0; }
+.ch-scene.steel .ch-tok.R { background: #d9a441; color: #3a2410; }
+.mn-wrap { display: grid; grid-template-columns: 1fr 220px; gap: 14px; align-items: start; }
+.mn-cal { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; margin-bottom: 6px; }
+.mn-cal span { text-align: center; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 2px 0; background: #eee; }
+.mn-cal span i { display: block; font-style: normal; font-size: 14px; }
+.mn-cal span.ne { background: #cfe2f7; } .mn-cal span.sw { background: #f7dccf; } .mn-cal span.calm { background: #e8eee0; }
+.mn-cal span.now { outline: 3px solid var(--ink); transform: translateY(-2px); }
+.mn-grid { display: grid; grid-template-columns: repeat(var(--w), 1fr); gap: 2px; border: 3px solid var(--ink); border-radius: 10px; padding: 3px; background: #1f5f8a; }
+.mn-c { position: relative; aspect-ratio: 1; border: 0; border-radius: 4px; font-size: 20px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: default; }
+.mn-c.sea { background: #3f8fc0; } .mn-c.reef { background: #3f8fc0; } .mn-c.land { background: repeating-linear-gradient(45deg, #d8c08a 0 5px, #c8ae74 5px 10px); }
+.mn-c.port { background: #9fd0a0; } .mn-c small { position: absolute; bottom: -1px; left: 0; right: 0; font-size: 8px; font-weight: 800; color: #12321a; background: rgba(255,255,255,.75); line-height: 1.2; }
+.mn-c.tgt { box-shadow: inset 0 0 0 3px #ffd65c; }
+.mn-c.can { background: #8fd3f5; cursor: pointer; box-shadow: inset 0 0 0 2px #fff; }
+.mn-c.port.can { background: #c4f0c4; }
+.mn-c.can:hover { filter: brightness(1.1); }
+.mn-c.hint { animation: mnflash .6s ease-in-out 6 alternate; }
+@keyframes mnflash { to { background: #ffd65c; } }
+.mn-wind { background: #fff7e6; border: 2px solid var(--ink); border-radius: 10px; padding: 8px; font-size: 13px; margin-bottom: 8px; }
+.mn-wind b { font-size: 18px; }
+.mn-route { margin: 0 0 8px 18px; padding: 0; font-weight: 700; font-size: 13px; } .mn-route li.x { text-decoration: line-through; opacity: .6; } .mn-route li.now { color: #b03a00; }
+.mn-side .kx-actions { flex-wrap: wrap; }
+.mn-side button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 700px) { .mn-wrap { grid-template-columns: 1fr; } }
