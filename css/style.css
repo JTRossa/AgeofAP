@@ -685,3 +685,14 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .pl-k.s { background: #7a2a2a; color: #fff; } .pl-k.q { background: #ffe08a; } .pl-k.h { background: #f2e6c8; } .pl-k.w { background: #3f7fa0; color: #fff; }
 .hs-wrap.venice .hs-board { background: #4f8fb0; }
 @media (max-width: 700px) { .pl-wrap { grid-template-columns: 1fr; } }
+/* ---- Istanbul: Lamps of the Süleymaniye (Light Up) ---- */
+.lu-wrap { display: grid; grid-template-columns: minmax(240px, 420px) 1fr; gap: 14px; align-items: start; }
+.lu-grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; border: 3px solid var(--ink); border-radius: 10px; padding: 4px; background: #5a4a3a; }
+.lu-c { aspect-ratio: 1; border: 0; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; padding: 0; }
+.lu-c.p { background: #2a2a34; color: #fff; } .lu-c.p.full { color: #7ee08a; } .lu-c.p.over { color: #ff7a6a; }
+.lu-c.w { background: #e8e0cc; cursor: pointer; color: #8a6a4a; } .lu-c.w.lit { background: #ffe08a; } .lu-c.w.lamp { background: #ffd14a; }
+.lu-c.w.clash { background: #ff9a8a; }
+.lu-grid.win .lu-c.w { background: #ffe9a0; box-shadow: 0 0 8px #ffd65c; }
+.lu-mode { display: flex; gap: 6px; margin-bottom: 8px; } .lu-mode .gbtn.on { background: var(--ink); color: #fff; }
+.lu-k.p { background: #2a2a34; color: #fff; } .lu-k.l { background: #ffd14a; } .lu-k.y { background: #ffe08a; }
+@media (max-width: 700px) { .lu-wrap { grid-template-columns: 1fr; } }

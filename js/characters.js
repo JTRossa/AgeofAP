@@ -181,6 +181,11 @@ function addHat(h, o) {
   } else if (o.hat === 'scholar') {
     const cap = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.36), c); cap.position.y = 0.2; h.add(cap);
     const flap = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.04), c); flap.position.set(0, 0.12, -0.19); flap.rotation.x = 0.3; h.add(flap);
+  } else if (o.hat === 'tall') {
+    // Janissary börk: a tall felt cylinder with a flap falling down the back (also an Orthodox priest's hat)
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.62, 14), c); cyl.position.y = 0.36; h.add(cyl);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.1, 14), c); band.position.y = 0.08; h.add(band);
+    const flap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.5, 0.05), c); flap.position.set(0, 0.42, -0.24); flap.rotation.x = -0.35; h.add(flap);
   } else if (o.hat === 'futou') {
     // Song official's hat with long horizontal "wings"
     const cap = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.36), c); cap.position.y = 0.22; h.add(cap);
