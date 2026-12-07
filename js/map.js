@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { makeFigure, makeLabel, makeAstro, portraitOf, mat, dress } from './characters.js';
 import { openCreator } from './creator.js';
+import { LEVELS, ALL_CITIES } from './data/levels.js';
+export { LEVELS };
 import { studTexture } from './world.js';
 import { sfx, playMusic, stopMusic, isSfxOn, isMusicOn, setSfx, setMusic, unlock } from './audio.js';
 
@@ -14,35 +16,20 @@ const saveKeyOf = id => id === 'hangzhou' ? 'ageofap.save.v1' : 'ageofap.save.' 
 const loadJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 
 // ---------- Eras and cities ----------
-export const LEVELS = [
-  { n: 1, title: 'The Global Tapestry', years: 'c. 1200 to 1450' },
-  { n: 2, title: 'Networks of Exchange', years: 'c. 1200 to 1450' },
-  { n: 3, title: 'Land-Based Empires', years: 'c. 1450 to 1750' },
-  { n: 4, title: 'Transoceanic Interconnections', years: 'c. 1450 to 1750' },
-  { n: 5, title: 'Revolutions', years: 'c. 1750 to 1900' },
-  { n: 6, title: 'Consequences of Industrialization', years: 'c. 1750 to 1900' },
-  { n: 7, title: 'Global Conflict', years: 'c. 1900 to present' },
-  { n: 8, title: 'Cold War and Decolonization', years: 'c. 1900 to present' },
-  { n: 9, title: 'Globalization', years: 'c. 1900 to present' },
-];
-// Level 1 cities in unlock order. built: false = coming soon.
-const CITIES = [
-  { id: 'hangzhou', name: 'Hangzhou', lon: 120.2, lat: 30.3, place: 'Song China · c. 1200', topic: 'Topic 1.1 · East Asia', blurb: 'The Song dynasty: civil service exams, Neo-Confucianism, Champa rice, the Grand Canal and paper money.', built: true },
-  { id: 'baghdad', name: 'Baghdad', lon: 44.4, lat: 33.3, place: 'Abbasid Caliphate · 1257', topic: 'Topic 1.2 · Dar al-Islam', blurb: 'The House of Wisdom, the translation movement, Turkic power, and the Mongols at the gates.', built: true },
-  { id: 'angkor', name: 'Angkor', lon: 103.9, lat: 13.4, place: 'Khmer Empire · c. 1200', topic: 'Topic 1.3 · South and Southeast Asia', blurb: 'Temple-cities, Hindu and Buddhist kingdoms, and the sea-trade states of Srivijaya and Majapahit.', built: true },
-  { id: 'cusco', name: 'Cusco', lon: -72.0, lat: -13.5, place: 'Inca and Mexica · c. 1450', topic: 'Topic 1.4 · The Americas', blurb: 'The Inca road network and mit\'a labor, the Mexica tribute empire, and Cahokia.', built: true },
-  { id: 'timbuktu', name: 'Timbuktu', lon: -3.0, lat: 16.8, place: 'Mali Empire · c. 1330', topic: 'Topic 1.5 · Africa', blurb: 'Mansa Musa\'s gold, trans-Saharan trade, Great Zimbabwe and Christian Ethiopia.', built: true },
-  { id: 'constantinople', name: 'Constantinople', lon: 29.0, lat: 41.0, place: 'Byzantium and Europe · 1203', topic: 'Topic 1.6 · Europe', blurb: 'Feudalism, the Catholic Church, the Byzantine Empire, and the Fourth Crusade.', built: true },
-];
-const ERA_LABELS = [
-  ['Song China', 108, 37], ['Dar al-Islam', 40, 25], ['Delhi Sultanate', 78, 25], ['Khmer Empire', 99, 20], ['Mali', -8, 11],
-  ['Latin Christendom', 12, 51], ['Byzantium', 34, 39.5], ['Mongol homelands', 105, 47], ['Mexica', -100, 21], ['Inca', -73, -10], ['Swahili Coast', 43, -14], ['Great Zimbabwe', 30, -19],
-];
 
+const TEACHER = new URLSearchParams(location.search).get('teacher') === '1';
+const QS = new URLSearchParams(location.search);
 const statusOf = id => { const s = loadJSON(saveKeyOf(id)); if (!s || !s.started) return 'new'; return s.flags && s.flags.levelDone ? 'done' : 'progress'; };
 const starsOf = id => { const s = loadJSON(saveKeyOf(id)); return s && s.stars ? Object.values(s.stars).reduce((a, b) => a + b, 0) : 0; };
+const levelDone = n => { const L = LEVELS[n - 1]; return !!L && L.cities.length > 0 && L.cities.every(c => statusOf(c.id) === 'done'); };
+const levelOpen = n => n === 1 || TEACHER || (levelDone(n - 1) && LEVELS[n - 1].cities.some(c => c.built));
+// which level the map shows: ?level=, else the level of the city just played, else the furthest open level
+let CUR = +QS.get('level') || 0;
+if (!CUR || !levelOpen(CUR)) { const last = ALL_CITIES.find(c => c.id === (QS.get('done') || localStorage.getItem('ageofap.city'))); CUR = last && levelOpen(last.level) ? last.level : 1; if (levelDone(CUR) && levelOpen(CUR + 1)) CUR = CUR + 1; }
+const LV = LEVELS[CUR - 1];
+const CITIES = LV.cities, ERA_LABELS = LV.labels, LANDMARKS = LV.landmarks;
 function unlockedIndex() { let i = 0; while (i < CITIES.length - 1 && statusOf(CITIES[i].id) === 'done') i++; return i; }
-function cityLocked(idx) { if (new URLSearchParams(location.search).get('teacher') === '1') return false; return idx > unlockedIndex(); }
+function cityLocked(idx) { if (TEACHER) return false; return idx > unlockedIndex(); }
 
 // ---------- Renderer ----------
 const lowGfx = localStorage.getItem(GFX_KEY) === '1';
@@ -121,7 +108,7 @@ for (const [txt, lon, lat] of ERA_LABELS) {
   s.scale.multiplyScalar(3.4); s.position.set(x, 4.5, z); s.material.depthTest = true; s.material.opacity = 0.9; s.renderOrder = 1; scene.add(s);
 }
 
-// ---------- Landmarks of the era (c. 1200 to 1450) ----------
+// ---------- Landmarks of the era ----------
 const M = (c, o) => mat(c, o);
 const bx = (w, h, d, c, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y + h / 2, z); m.castShadow = true; return m; };
 const cyl = (r1, r2, h, c, x = 0, y = 0, z = 0, seg = 12) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), M(c)); m.position.set(x, y + h / 2, z); m.castShadow = true; return m; };
@@ -140,23 +127,15 @@ const BUILD = {
   templomayor() { const g = new THREE.Group(); for (let i = 0; i < 4; i++) g.add(bx(2.6 - i * 0.5, 0.4, 2.6 - i * 0.5, 0xbfb3a0, 0, i * 0.4, 0)); g.add(bx(0.5, 0.5, 0.5, 0xa8281c, -0.3, 1.6, 0)); g.add(bx(0.5, 0.5, 0.5, 0x2e6fb5, 0.3, 1.6, 0)); g.add(bx(0.3, 1.6, 0.05, 0x8a7a6a, 0, 0, 1.3)); return g; },
   cahokia() { const g = new THREE.Group(); const m = cyl(1.1, 1.6, 0.9, 0x7a6a3a, 0, 0, 0, 4); m.rotation.y = Math.PI / 4; g.add(m); g.add(bx(0.6, 0.4, 0.5, 0x8a5a2b, 0, 0.9, 0)); const r = cone(0.45, 0.35, 0xb8a060, 0, 1.3, 0, 4); r.rotation.y = Math.PI / 4; g.add(r); return g; },
   qutub() { const g = new THREE.Group(); g.add(cyl(0.18, 0.42, 3.2, 0xa8553a, 0, 0, 0, 14)); for (let i = 1; i < 5; i++) g.add(cyl(0.42 - i * 0.055, 0.42 - i * 0.055, 0.08, 0x7a3a2a, 0, i * 0.62, 0, 14)); return g; },
+  bibikhanym() { const g = new THREE.Group(); g.add(bx(2.6, 1.0, 2.0, 0xd8c8a8)); g.add(bx(1.0, 2.0, 0.4, 0x2e7ab8, 0, 0, 1.0)); const d = domeM(0.75, 0x2e9ad8, 0, 1.2, -0.3); d.scale.y = 1.3; g.add(d); for (const x of [-1.2, 1.2]) g.add(cyl(0.18, 0.22, 2.4, 0xd8c8a8, x, 0, 1.0, 10)); return g; },
+  silvertree() { const g = new THREE.Group(); g.add(cyl(0.9, 1.0, 0.3, 0x8a7a6a)); g.add(cyl(0.12, 0.18, 2.0, 0xc8ccd4, 0, 0.3, 0, 8)); for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; const b = bx(0.08, 0.08, 0.9, 0xc8ccd4, Math.cos(a) * 0.4, 1.9, Math.sin(a) * 0.4); b.rotation.y = -a; g.add(b); } g.add(domeM(0.5, 0xc8ccd4, 0, 2.3, 0)); const ang = bx(0.2, 0.35, 0.2, 0xd4a017, 0, 2.75, 0); g.add(ang); return g; },
+  treasureship() { const g = new THREE.Group(); g.add(bx(1.0, 0.5, 3.4, 0x6b4423)); g.add(bx(1.1, 0.4, 0.8, 0x8a5a2b, 0, 0.5, -1.2)); for (const z of [-0.8, 0.2, 1.1]) { g.add(bx(0.06, 1.8, 0.06, 0x3a2a1a, 0, 0.5, z)); g.add(bx(0.9, 0.9, 0.04, 0xb8402a, 0, 1.2, z)); } return g; },
+  caravanserai() { const g = new THREE.Group(); g.add(bx(2.4, 0.8, 0.3, 0xd2b48c, 0, 0, -1.05)); g.add(bx(2.4, 0.8, 0.3, 0xd2b48c, 0, 0, 1.05)); g.add(bx(0.3, 0.8, 2.4, 0xd2b48c, -1.05, 0, 0)); g.add(bx(0.3, 0.8, 0.8, 0xd2b48c, 1.05, 0, -0.8)); g.add(bx(0.3, 0.8, 0.8, 0xd2b48c, 1.05, 0, 0.8)); g.add(bx(0.5, 1.2, 1.0, 0xc8a478, 1.2, 0, 0)); g.add(bx(0.5, 0.45, 0.25, 0xc8a06a, 0, 0, 0)); return g; },
+  sultanhassan() { const g = new THREE.Group(); g.add(bx(2.4, 1.6, 1.6, 0xd8c4a0)); const d = domeM(0.6, 0x9aa7ad, 0.4, 1.6, 0); d.scale.y = 1.2; g.add(d); g.add(cyl(0.14, 0.18, 2.8, 0xd8c4a0, -0.9, 0, 0.6, 8)); g.add(cone(0.16, 0.4, 0xd8c4a0, -0.9, 2.8, 0.6, 8)); return g; },
+  stmarks() { const g = new THREE.Group(); g.add(bx(2.4, 1.0, 1.8, 0xe0cfb0)); for (const [x, z] of [[0, 0], [-0.75, 0], [0.75, 0], [0, -0.6], [0, 0.6]]) { const d = domeM(0.38, 0x8a9aa0, x, 1.0, z); d.scale.y = 1.3; g.add(d); } g.add(cyl(0.18, 0.18, 2.6, 0xa85a3a, 1.6, 0, 0.6, 4)); g.add(cone(0.2, 0.5, 0x6a8a6a, 1.6, 2.6, 0.6, 4)); return g; },
+  caffa() { const g = new THREE.Group(); for (let i = 0; i < 4; i++) g.add(bx(0.5, 1.2, 0.5, 0xb8ab94, Math.cos(i * 1.57) * 1.0, 0, Math.sin(i * 1.57) * 1.0)); g.add(bx(2.0, 0.6, 0.2, 0xb8ab94, 0, 0, 1.0)); g.add(bx(2.0, 0.6, 0.2, 0xb8ab94, 0, 0, -1.0)); g.add(bx(0.2, 0.6, 2.0, 0xb8ab94, 1.0, 0, 0)); g.add(bx(0.2, 0.6, 2.0, 0xb8ab94, -1.0, 0, 0)); g.add(bx(0.05, 0.5, 0.35, 0xa8281c, 0, 1.2, 1.0)); return g; },
   kilwa() { const g = new THREE.Group(); g.add(bx(2.4, 0.7, 1.8, 0xe8e2d0)); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) g.add(domeM(0.25, 0xf2efe6, -0.7 + i * 0.7, 0.7, -0.4 + j * 0.8)); return g; },
 };
-const LANDMARKS = [
-  { b: 'pagoda', name: 'Leifeng Pagoda', lon: 116.6, lat: 28.4, when: 'Built 975', fact: 'A brick and wood pagoda beside Hangzhou\'s West Lake. Buddhist pagodas like this towered over Song cities.' },
-  { b: 'angkor', name: 'Angkor Wat', lon: 106.4, lat: 11.2, when: 'Early 1100s', fact: 'Built by the Khmer king Suryavarman II as a Hindu temple to Vishnu, it later became Buddhist. It is still the largest religious monument in the world.' },
-  { b: 'wisdom', name: 'House of Wisdom', lon: 46.8, lat: 30.6, when: 'From the 800s', fact: 'Baghdad\'s great center of learning, where scholars translated Greek, Persian and Indian works into Arabic.' },
-  { b: 'hagia', name: 'Hagia Sophia', lon: 24.0, lat: 38.6, when: 'Built 537', fact: 'The great church of Byzantine Constantinople, the largest in Christendom for centuries. Crusaders looted it in 1204. (Its minarets were added only after 1453.)' },
-  { b: 'notredame', name: 'Notre-Dame de Paris', lon: 2.35, lat: 48.85, when: 'Begun 1163', fact: 'A Gothic cathedral, built over nearly a century. Huge churches like this show the wealth and power of the Catholic Church in medieval Europe.' },
-  { b: 'djinguereber', name: 'Djinguereber Mosque', lon: -0.4, lat: 13.6, when: '1327', fact: 'A mud-brick mosque in Timbuktu commissioned by Mansa Musa of Mali after his famous hajj. The wooden beams sticking out are used for yearly re-plastering.' },
-  { b: 'zimbabwe', name: 'Great Zimbabwe', lon: 30.9, lat: -20.3, when: 'c. 1100 to 1450', fact: 'A stone city built without mortar, capital of a kingdom that grew rich trading gold and ivory with the Swahili Coast.' },
-  { b: 'lalibela', name: 'Churches of Lalibela', lon: 39.0, lat: 12.0, when: 'c. 1200', fact: 'Churches carved down into solid rock under King Lalibela of Ethiopia, a Christian kingdom that kept its independence for centuries.' },
-  { b: 'machupicchu', name: 'Machu Picchu', lon: -76.0, lat: -16.8, when: 'c. 1450', fact: 'A mountain estate built for the Inca emperor Pachacuti, with farming terraces carved into the Andes.' },
-  { b: 'templomayor', name: 'Templo Mayor', lon: -99.1, lat: 19.4, when: 'Begun after 1325', fact: 'The great twin temple of Tenochtitlan, the Mexica capital, with shrines to Huitzilopochtli (war and sun) and Tlaloc (rain).' },
-  { b: 'cahokia', name: 'Cahokia', lon: -90.1, lat: 38.7, when: 'c. 1050 to 1350', fact: 'The largest city in North America north of Mexico, built by Mississippian peoples around huge earthen mounds like Monks Mound.' },
-  { b: 'qutub', name: 'Qutb Minar', lon: 77.2, lat: 28.5, when: 'Begun 1199', fact: 'A victory tower begun by Qutb al-Din Aibak, founder of the Delhi Sultanate, the first major Muslim state in northern India.' },
-  { b: 'kilwa', name: 'Great Mosque of Kilwa', lon: 39.5, lat: -9.0, when: 'c. 1000 to 1300s', fact: 'A coral-stone mosque in Kilwa, a rich Swahili city-state that traded gold across the Indian Ocean. Ibn Battuta visited in 1331.' },
-];
 const landmarkObjs = [];
 for (const L of LANDMARKS) {
   const [x, z] = toXZ(L.lon, L.lat);
@@ -260,8 +239,9 @@ function travel(id) {
 
 function levelStrip() {
   const doneCount = CITIES.filter(c => statusOf(c.id) === 'done').length;
-  $('lvl-strip').innerHTML = LEVELS.map(l => `<div class="lv${l.n === 1 ? ' cur' : ' lock'}" title="Level ${l.n}: ${l.title}"><b>${l.n}</b><span>${l.title}</span></div>`).join('');
-  $('map-title').innerHTML = `<b>Level 1 · The Global Tapestry</b><small>c. 1200 to 1450 · Cities complete: ${doneCount} / ${CITIES.length}</small>`;
+  $('lvl-strip').innerHTML = LEVELS.map(l => { const open = levelOpen(l.n) && l.cities.some(c => c.built); return `<div class="lv${l.n === CUR ? ' cur' : open ? ' open' : ' lock'}" data-n="${l.n}" title="Level ${l.n}: ${l.title}${open ? '' : ' (locked)'}"><b>${levelDone(l.n) ? '✓' : l.n}</b><span>${l.title}</span></div>`; }).join('');
+  document.querySelectorAll('#lvl-strip .lv.open').forEach(el => el.onclick = () => { sfx.click(); location.href = location.pathname + '?map=1&level=' + el.dataset.n + (TEACHER ? '&teacher=1' : ''); });
+  $('map-title').innerHTML = `<b>Level ${CUR} · ${LV.title}</b><small>${LV.years} · Cities complete: ${doneCount} / ${CITIES.length}</small>`;
 }
 function showMapHUD() {
   mode = 'map';
@@ -270,9 +250,10 @@ function showMapHUD() {
   levelStrip();
   const next = CITIES[unlockedIndex()];
   const allDone = CITIES.every(c => statusOf(c.id) === 'done');
-  $('map-hint').innerHTML = allDone ? 'Level 1 complete! Revisit any city, or click a landmark. Level 2 is coming soon.' : `Drag to move · scroll to zoom · click a glowing pin or a landmark. Next stop: <b>${next.name}</b>`;
+  $('map-hint').innerHTML = allDone ? `Level ${CUR} complete! Revisit any city, or click a landmark.${levelOpen(CUR + 1) && LEVELS[CUR] && LEVELS[CUR].cities.some(c => c.built) ? ` Level ${CUR + 1} is open: click it in the strip above.` : ' The next level is coming soon.'}` : `Drag to move · scroll to zoom · click a glowing pin or a landmark. Next stop: <b>${next.name}</b>`;
   playMusic('audio/music/theme.mp3', { volume: 0.14 });
   const [x, z] = toXZ(next.lon, next.lat); view.tx = x; view.tz = z + 6; view.tdist = 70;
+  if (CUR > 1 && !localStorage.getItem('ageofap.levelSeen.' + CUR)) { localStorage.setItem('ageofap.levelSeen.' + CUR, '1'); setTimeout(() => levelCard(CUR), 600); }
 }
 
 // ---------- Creator (character) ----------
@@ -318,15 +299,16 @@ function playIntro() {
     resolve();
   });
 }
-function levelCard() {
+function levelCard(n = 1) {
+  const L = LEVELS[n - 1];
   return new Promise(res => {
-    mode = 'modal';
-    openModal(`<div class="level-card"><div class="lc-num">LEVEL 1</div><h2>The Global Tapestry</h2><p class="lc-years">c. 1200 to 1450</p>
-      <p>Around 1200, powerful states rose across Afro-Eurasia and the Americas. Song China, the Islamic world, South and Southeast Asia, the Americas, Africa and Europe each developed in their own way.</p>
-      <p>Visit one city in each region. <b>Cities unlock one at a time</b>: finish a city to open the next.</p>
-      <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> Hangzhou first. Then we keep moving west. Try not to break anything else.</div></div>
+    const prevMode = mode; mode = 'modal';
+    openModal(`<div class="level-card"><div class="lc-num">LEVEL ${n}</div><h2>${L.title}</h2><p class="lc-years">${L.years}</p>
+      <p>${L.intro || ''}</p>
+      <p>Visit ${L.cities.length} cities. <b>Cities unlock one at a time</b>: finish a city to open the next.</p>
+      <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> ${L.introAstro || ''}</div></div>
       <div class="modal-actions"><button class="big" id="lcOk">Open the map ▸</button></div></div>`);
-    $('lcOk').onclick = () => { sfx.click(); closeModal(); res(); };
+    $('lcOk').onclick = () => { sfx.click(); closeModal(); mode = prevMode === 'modal' ? 'map' : prevMode; res(); };
   });
 }
 
@@ -335,7 +317,7 @@ const hasProfile = !!prof;
 $('btn-continue').classList.toggle('hidden', !hasProfile);
 $('btn-new').textContent = hasProfile ? 'New game' : 'Start';
 $('btn-city').classList.add('hidden');
-$('title-city').textContent = hasProfile ? `Welcome back, ${prof.name}` : 'Level 1 · The Global Tapestry · c. 1200 to 1450';
+$('title-city').textContent = hasProfile ? `Welcome back, ${prof.name}` : 'Nine levels · c. 1200 to the present';
 $('btn-new').onclick = async () => {
   sfx.click(); unlock();
   if (hasProfile && !confirm('Start a brand new game? This erases all saved progress on this device.')) return;
@@ -345,7 +327,7 @@ $('btn-new').onclick = async () => {
   await creator();
   placeHero();
   await playIntro();
-  await levelCard();
+  await levelCard(1);
   showMapHUD();
 };
 $('btn-continue').onclick = () => { sfx.click(); unlock(); showMapHUD(); };
@@ -374,7 +356,7 @@ $('mm-sound').onclick = () => { unlock(); setSfx(!isSfxOn()); syncAudio(); };
 syncAudio();
 $('mm-menu').onclick = () => {
   const all = { profile: loadJSON(PROFILE_KEY), saves: {} };
-  for (const c of CITIES) { const v = loadJSON(saveKeyOf(c.id)); if (v) all.saves[c.id] = v; }
+  for (const c of ALL_CITIES) { const v = loadJSON(saveKeyOf(c.id)); if (v) all.saves[c.id] = v; }
   const code = 'AOAP2-' + btoa(unescape(encodeURIComponent(JSON.stringify(all))));
   openModal(`<h2>Menu</h2><p><b>Your save code.</b> Copy it to continue on another device.</p><textarea class="savecode" readonly id="codeOut">${code}</textarea>
     <div class="modal-actions" style="justify-content:space-between"><button class="big secondary" id="mCopy">Copy code</button><button class="big secondary" id="mEdit">Edit traveller</button><button class="big secondary" id="mFilm">Replay game intro</button><button class="big secondary" id="mTitle">Title screen</button><button class="big" id="mClose">Back to map</button></div>`);
@@ -389,13 +371,15 @@ $('mm-menu').onclick = () => {
 if (new URLSearchParams(location.search).get('map') === '1' && hasProfile) { showMapHUD(); const done = new URLSearchParams(location.search).get('done'); if (done) { const c = CITIES.find(x => x.id === done); const nxt = CITIES[unlockedIndex()]; if (CITIES.every(x => statusOf(x.id) === 'done')) setTimeout(levelDoneCard, 900); else if (c && nxt && nxt.id !== done) setTimeout(() => toast(`${c.name} complete! <b>${nxt.name}</b> is now unlocked.`, 4500), 900); } }
 function levelDoneCard() {
   const stars = CITIES.reduce((a, c) => a + starsOf(c.id), 0), max = CITIES.length * 12;
+  const nextOpen = LEVELS[CUR] && levelOpen(CUR + 1) && LEVELS[CUR].cities.some(c => c.built);
   sfx.quest();
-  openModal(`<div class="level-card"><div class="lc-num">LEVEL 1 COMPLETE</div><h2>The Global Tapestry</h2><p class="lc-years">c. 1200 to 1450</p>
-    <p>You visited all six cities: Hangzhou, Baghdad, Angkor, Cusco, Timbuktu and Constantinople. <b>${stars} of ${max} stars</b> earned.</p>
-    <p>You saw states grow strong in every region, often through trade, religion and new ways of governing. Next, the networks that connected them all.</p>
-    <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> Six cities, six currencies, and you only broke a little bit of history. Level 2, Networks of Exchange, is still being built. Revisit any city to improve your stars.</div></div>
-    <div class="modal-actions"><button class="big" id="ldOk">Back to the map ▸</button></div></div>`);
+  openModal(`<div class="level-card"><div class="lc-num">LEVEL ${CUR} COMPLETE</div><h2>${LV.title}</h2><p class="lc-years">${LV.years}</p>
+    <p>You visited all ${CITIES.length} cities: ${CITIES.map(c => c.name).join(', ')}. <b>${stars} of ${max} stars</b> earned.</p>
+    <p>${LV.done || ''}</p>
+    <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> ${LV.doneAstro || ''} ${nextOpen ? '' : `Level ${CUR + 1} is still being built.`} Revisit any city to improve your stars.</div></div>
+    <div class="modal-actions">${nextOpen ? `<button class="big secondary" id="ldOk">Stay here</button><button class="big" id="ldNext">On to Level ${CUR + 1} ▸</button>` : '<button class="big" id="ldOk">Back to the map ▸</button>'}</div></div>`);
   $('ldOk').onclick = () => { sfx.click(); closeModal(); };
+  if ($('ldNext')) $('ldNext').onclick = () => { sfx.portal(); location.href = location.pathname + '?map=1&level=' + (CUR + 1); };
 }
 
 // ---------- Loop ----------
@@ -422,7 +406,7 @@ function loop() {
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
-window.__map = { cityCard: (i) => cityCard(CITIES[i], i), get mode() { return mode; } };
+window.__map = { cityCard: (i) => cityCard(CITIES[i], i), get mode() { return mode; }, level: CUR };
 loop();
 $('loading').classList.add('hidden');
 

@@ -13,14 +13,8 @@ import { initPuzzles5 } from './puzzles5.js';
 import { initPuzzles6 } from './puzzles6.js';
 
 // ---------- City selection ----------
-export const CITIES = [
-  { id: 'hangzhou', name: 'Hangzhou', sub: 'Song China · c. 1200 CE', topic: 'Topic 1.1 East Asia' },
-  { id: 'baghdad', name: 'Baghdad', sub: 'Abbasid Caliphate · 1257 CE', topic: 'Topic 1.2 Dar al-Islam' },
-  { id: 'angkor', name: 'Angkor', sub: 'Khmer Empire · c. 1200 CE', topic: 'Topic 1.3 South and Southeast Asia' },
-  { id: 'cusco', name: 'Cusco', sub: 'Inca Empire · c. 1450 CE', topic: 'Topic 1.4 The Americas' },
-  { id: 'timbuktu', name: 'Timbuktu', sub: 'Mali Empire · c. 1330 CE', topic: 'Topic 1.5 Africa' },
-  { id: 'constantinople', name: 'Constantinople', sub: 'Byzantine Empire · 1203 CE', topic: 'Topic 1.6 Europe' },
-];
+import { ALL_CITIES } from './data/levels.js';
+export const CITIES = ALL_CITIES;
 const urlCity = new URLSearchParams(location.search).get('city');
 let CITY_ID = urlCity || localStorage.getItem('ageofap.city') || 'hangzhou';
 if (!CITIES.find(c => c.id === CITY_ID)) CITY_ID = 'hangzhou';
