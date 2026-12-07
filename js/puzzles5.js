@@ -108,22 +108,28 @@ const CAR_TEXT = [
   { title: 'The deep desert', tip: 'The straight road is shorter, but will your water last? Plan the whole route before you move.', fact: 'Caravans of hundreds, even thousands, of camels crossed the Sahara. Camels, brought to North Africa centuries earlier, can go many days without drinking.' },
   { title: 'The great erg', tip: 'The biggest crossing. You may need more than one oasis. Count carefully: running dry means starting again.', fact: 'Gold from mines in the West African forest zone went north across the Sahara. Before the Americas, West Africa supplied a large share of the gold used in the Mediterranean world.' },
 ];
-export function saltCaravan(progress = null) {
-  return runStages(CARAVANS, caravanStage, (r, s) => stageCard({ title: 'The caravan reaches Timbuktu!', stars: r.stars, lines: [`Days: ${r.days} (fastest possible: ${CARAVANS[s].best}) · Restarts: ${r.restarts}`], astro: CAR_TEXT[s].fact, btn: s < CARAVANS.length - 1 ? 'Next caravan ▸' : 'Continue' }), progress);
+// cfg lets other cities reuse the engine with new maps, icons and words
+export function saltCaravan(progress = null, cfg = {}) {
+  const C = { levels: CARAVANS, text: CAR_TEXT, name: 'Salt for Gold', done: 'The caravan reaches Timbuktu!', next: 'Next caravan ▸', unit: 'Days', supply: 'Water', supplyIc: '💧',
+    icons: { S: '🧂', T: '🕌', O: '🌴', token: '🐪' },
+    legend: '<li><span class="cv-k s">🧂</span> Salt mines (start)</li><li><span class="cv-k t">🕌</span> Timbuktu</li><li><span class="cv-k">·</span> Sand: 1 day, 1 water</li><li><span class="cv-k d">〰</span> Dunes: 2 days, 2 water</li><li><span class="cv-k o">🌴</span> Oasis: refill water</li><li><span class="cv-k r">▲</span> Rocks: no way through</li>',
+    msgs: { refill: 'An oasis! Your water skins are full again.', win: 'Timbuktu! The salt is unloaded, and the gold changes hands.', cant: k => `Not enough water to cross ${k === '^' ? 'the dunes' : 'that sand'}. Your camels refuse to move. Find another way, or start the route again.`, stuck: 'Your water is gone and the camels cannot go on. The caravan must turn back and start again.' },
+    restart: '↺ Start the route again', ...cfg };
+  return runStages(C.levels, (lv, i) => caravanStage(lv, i, C), (r, s) => stageCard({ title: C.done, stars: r.stars, lines: [`${C.unit}: ${r.days} (fastest possible: ${C.levels[s].best}) · Restarts: ${r.restarts}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.next : 'Continue' }), progress);
 }
-function caravanStage(lv, idx) {
+function caravanStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = CAR_TEXT[idx], M = lv.map, Hh = M.length, W = M[0].length;
+    const T = C.text[idx], M = lv.map, Hh = M.length, W = M[0].length;
     const find = ch => { for (let r = 0; r < Hh; r++) { const c = M[r].indexOf(ch); if (c >= 0) return [r, c]; } };
     const COST = { '.': 1, '^': 2, 'O': 1, 'S': 1, 'T': 1 };
     let pos, water, days, trail, restarts = 0, done = false;
     const reset = () => { pos = find('S'); water = lv.cap; days = 0; trail = [pos.join(',')]; };
     reset();
-    H.openModal(`<div class="game-head"><h2>Salt for Gold · ${T.title} (${idx + 1}/${CARAVANS.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="cvExit">✕ Leave</button></div>
-      <div class="cv-wrap"><div class="cv-grid" id="cvGrid" style="--w:${W};--h:${Hh}"></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="cvExit">✕ Leave</button></div>
+      <div class="cv-wrap"><div class="cv-grid${C.cls ? ' ' + C.cls : ''}" id="cvGrid" style="--w:${W};--h:${Hh}"></div>
       <div class="cv-side"><div class="cv-water" id="cvWater"></div><p class="cv-days" id="cvDays"></p>
-      <ul class="mr-key"><li><span class="cv-k s">🧂</span> Salt mines (start)</li><li><span class="cv-k t">🕌</span> Timbuktu</li><li><span class="cv-k">·</span> Sand: 1 day, 1 water</li><li><span class="cv-k d">〰</span> Dunes: 2 days, 2 water</li><li><span class="cv-k o">🌴</span> Oasis: refill water</li><li><span class="cv-k r">▲</span> Rocks: no way through</li></ul>
-      <button class="gbtn" id="cvReset">↺ Start the route again</button></div></div>${tipBox('gTipText')}`);
+      <ul class="mr-key">${C.legend}</ul>
+      <button class="gbtn" id="cvReset">${C.restart}</button></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
     tip(T.tip);
@@ -131,26 +137,26 @@ function caravanStage(lv, idx) {
       let h = '';
       for (let r = 0; r < Hh; r++) for (let c = 0; c < W; c++) {
         const ch = M[r][c], here = pos[0] === r && pos[1] === c, adj = Math.abs(pos[0] - r) + Math.abs(pos[1] - c) === 1 && ch !== '#';
-        h += `<div class="cv-cell t${'.^#OST'.indexOf(ch)}${trail.includes(r + ',' + c) ? ' trail' : ''}${adj && !done ? ' adj' : ''}" data-r="${r}" data-c="${c}">${here ? '<b>🐪</b>' : ch === 'S' ? '🧂' : ch === 'T' ? '🕌' : ch === 'O' ? '🌴' : ch === '#' ? '' : ch === '^' ? '' : ''}</div>`;
+        h += `<div class="cv-cell t${'.^#OST'.indexOf(ch)}${trail.includes(r + ',' + c) ? ' trail' : ''}${adj && !done ? ' adj' : ''}" data-r="${r}" data-c="${c}">${here ? `<b>${C.icons.token}</b>` : ch === 'S' ? C.icons.S : ch === 'T' ? C.icons.T : ch === 'O' ? C.icons.O : ''}</div>`;
       }
       $('cvGrid').innerHTML = h;
       document.querySelectorAll('.cv-cell.adj').forEach(el => el.onclick = () => move(+el.dataset.r, +el.dataset.c));
-      $('cvWater').innerHTML = 'Water: ' + Array.from({ length: lv.cap }, (_, i) => `<span class="${i < water ? 'full' : ''}">💧</span>`).join('');
-      $('cvDays').textContent = `Day ${days}`;
-      $('gStats').textContent = `Days ${days} · Fastest ${lv.best} · Restarts ${restarts}`;
+      $('cvWater').innerHTML = C.supply + ': ' + Array.from({ length: lv.cap }, (_, i) => `<span class="${i < water ? 'full' : ''}">${C.supplyIc}</span>`).join('');
+      $('cvDays').textContent = `${C.unit.replace(/s$/, '')} ${days}`;
+      $('gStats').textContent = `${C.unit} ${days} · Fastest ${lv.best} · Restarts ${restarts}`;
     }
     function move(r, c) {
       if (done) return;
       const ch = M[r][c], cost = COST[ch];
-      if (cost > water) { sfx.wrong(); tip(`Not enough water to cross ${ch === '^' ? 'the dunes' : 'that sand'}. Your camels refuse to move. Find another way, or start the route again.`); return; }
+      if (cost > water) { sfx.wrong(); tip(C.msgs.cant(ch)); return; }
       water -= cost; days += cost; pos = [r, c]; trail.push(r + ',' + c); sfx.step();
-      if (ch === 'O') { water = lv.cap; sfx.collect(); tip('An oasis! Your water skins are full again.'); }
+      if (ch === 'O') { water = lv.cap; sfx.collect(); tip(C.msgs.refill); }
       if (ch === 'T') {
-        done = true; sfx.right(); draw(); tip('Timbuktu! The salt is unloaded, and the gold changes hands.');
+        done = true; sfx.right(); draw(); tip(C.msgs.win);
         setTimeout(() => resolve({ stars: days <= lv.best ? 3 : days <= lv.best + 4 ? 2 : 1, days, restarts }), 1400); return;
       }
       const canMove = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dr, dc]) => { const nr = r + dr, nc = c + dc; return nr >= 0 && nc >= 0 && nr < Hh && nc < W && M[nr][nc] !== '#' && COST[M[nr][nc]] <= water; });
-      if (!canMove) { sfx.wrong(); tip('Your water is gone and the camels cannot go on. The caravan must turn back and start again.'); restarts++; setTimeout(() => { reset(); draw(); }, 1600); }
+      if (!canMove) { sfx.wrong(); tip(C.msgs.stuck); restarts++; setTimeout(() => { reset(); draw(); }, 1600); }
       draw();
     }
     const onKey = e => { if (!$('cvGrid')) { removeEventListener('keydown', onKey); return; } const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); const r = pos[0] + d[0], c = pos[1] + d[1]; if (r >= 0 && c >= 0 && r < Hh && c < W && M[r][c] !== '#') move(r, c); };

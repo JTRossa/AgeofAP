@@ -12,6 +12,7 @@ import { initPuzzles4 } from './puzzles4.js';
 import { initPuzzles5 } from './puzzles5.js';
 import { initPuzzles6 } from './puzzles6.js';
 import { initPuzzles7 } from './puzzles7.js';
+import { initPuzzles8 } from './puzzles8.js';
 
 // ---------- City selection ----------
 import { ALL_CITIES } from './data/levels.js';
@@ -342,6 +343,7 @@ initPuzzles4({ openModal, closeModal, rich });
 initPuzzles5({ openModal, closeModal, rich });
 initPuzzles6({ openModal, closeModal, rich });
 initPuzzles7({ openModal, closeModal, rich });
+initPuzzles8({ openModal, closeModal, rich });
 
 // ---------- Exam Hall mystery: clues in the world + casebook ----------
 let collecting = false;

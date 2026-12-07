@@ -601,3 +601,31 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .kp-good .kp-ic { font-size: 26px; } .kp-good b { font-size: 14px; } .kp-good small { font-size: 12px; color: #6a5a3a; }
 .kp-good.on { background: #ffe9a0; box-shadow: 0 0 0 4px #ffd65c; transform: translateY(-2px); }
 .kp-good.no { opacity: .45; }
+
+/* ---------- Karakorum: Yam relay (steppe colors) and the Khan's Feast ---------- */
+.cv-grid.steppe .cv-cell.t0, .cv-grid.steppe .cv-cell.t4, .cv-grid.steppe .cv-cell.t5 { background: #a8cf7a; }
+.cv-grid.steppe .cv-cell.t1 { background: repeating-linear-gradient(135deg, #8a8a7a 0 6px, #a0a090 6px 10px); }
+.cv-grid.steppe .cv-cell.t3 { background: #e9d9a0; }
+.fs-wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; margin-top: 10px; align-items: start; }
+.fs-table { background: #7a4a22; border: 3px solid var(--ink); border-radius: 14px; padding: 8px; color: #fff; text-align: center; }
+.fs-khan { font-weight: 700; margin-bottom: 6px; }
+.fs-row { display: flex; gap: 6px; justify-content: center; }
+.fs-seat { flex: 1; background: #a8743a; border-radius: 10px; padding: 4px; min-height: 70px; }
+.fs-seat small { display: block; font-size: 11px; opacity: .85; }
+.fs-guest { background: var(--robe); color: #1b1b1b; border: 2px solid var(--ink); border-radius: 10px; padding: 4px 2px; margin-top: 2px; }
+.fs-guest b { display: block; font-size: 13px; } .fs-guest span { font-size: 10px; }
+.fs-empty { font-size: 24px; opacity: .5; }
+.fs-grid { margin-top: 10px; }
+.fs-g { display: grid; gap: 4px; align-items: center; }
+.fs-h { font-weight: 700; font-size: 12px; text-align: center; color: var(--brass-d); text-transform: uppercase; }
+.fs-name { font-weight: 700; font-size: 13px; }
+.fs-opts { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
+.fs-o { min-width: 28px; height: 28px; border: 2px solid var(--ink); border-radius: 8px; background: #fff7e2; font-size: 11px; font-weight: 700; padding: 0 4px; font-family: var(--font); }
+.fs-o i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid #333; vertical-align: middle; }
+.fs-o.on { background: #ffd65c; box-shadow: 0 0 0 2px #e06a00; }
+.fs-o.used { opacity: .4; }
+.fs-clues h4 { margin: 0 0 6px; }
+.fs-clues ol { margin: 0 0 10px; padding-left: 20px; font-size: 14px; }
+.fs-clues li { margin: 4px 0; cursor: pointer; }
+.fs-clues li.x { text-decoration: line-through; opacity: .5; }
+@media (max-width: 760px) { .fs-wrap { grid-template-columns: 1fr; } }
