@@ -39,17 +39,18 @@ const NONO_TEXT = [
   { title: 'The crossing paths', tip: 'Start with the biggest numbers. In a row of 8, a block of 4 must cover the middle squares wherever it sits.', fact: 'Traditionally, men wove the cotton strips and women painted the mud designs, passing patterns down from mother to daughter.' },
   { title: 'The great diamond', tip: 'A 10 by 10 cloth. Work across and down, back and forth. Mark empties with ✕: they are just as useful as the paint.', fact: 'Cotton grew well along the Niger River. Cloth was traded across West Africa and, along with gold, salt and kola nuts, helped make Mali rich.' },
 ];
-export function mudCloth(progress = null) {
-  return runStages(NONOS, nonoStage, (r, s) => stageCard({ title: 'The cloth is finished!', stars: r.stars, lines: [`Checks: ${r.checks} · Hints: ${r.hints}`], astro: NONO_TEXT[s].fact, btn: s < NONOS.length - 1 ? 'Next cloth ▸' : 'Continue' }), progress);
+export function mudCloth(progress = null, cfg = {}) {
+  const C = { levels: NONOS, text: NONO_TEXT, name: 'Mud Cloth', done: 'The cloth is finished!', next: 'Next cloth ▸', win: 'Beautiful! The pattern is complete.', cls: '', ...cfg };
+  return runStages(C.levels, (lv, i) => nonoStage(lv, i, C), (r, s) => stageCard({ title: C.done, stars: r.stars, lines: [`Checks: ${r.checks} · Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.next : 'Continue' }), progress);
 }
-function nonoStage(lv, idx) {
+function nonoStage(lv, idx, CF) {
   return new Promise(resolve => {
-    const T = NONO_TEXT[idx], R = lv.rows.length, C = lv.cols.length;
+    const T = CF.text[idx], R = lv.rows.length, C = lv.cols.length;
     const sol = lv.sol.map(r => [...r].map(ch => ch === '#'));
     let g = Array.from({ length: R }, () => Array(C).fill(0)); // 0 empty, 1 paint, 2 marked
     let mode = 1, checks = 0, hints = 0, done = false, bad = new Set();
-    H.openModal(`<div class="game-head"><h2>Mud Cloth · ${T.title} (${idx + 1}/${NONOS.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="nnExit">✕ Leave</button></div>
-      <div class="nn-wrap"><div class="nn-grid" id="nnGrid" style="--r:${R};--c:${C}"></div>
+    H.openModal(`<div class="game-head"><h2>${CF.name} · ${T.title} (${idx + 1}/${CF.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="nnExit">✕ Leave</button></div>
+      <div class="nn-wrap ${CF.cls}"><div class="nn-grid" id="nnGrid" style="--r:${R};--c:${C}"></div>
       <div class="nn-side"><div class="nn-mode"><button class="gbtn sel" id="nnPaint">🖌 Paint</button><button class="gbtn" id="nnMark">✕ Mark empty</button></div>
       <div class="kx-actions"><button class="gbtn go" id="nnCheck">Check</button><button class="gbtn" id="nnHint">💡 Hint</button><button class="gbtn" id="nnReset">↺ Reset</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
@@ -74,7 +75,7 @@ function nonoStage(lv, idx) {
     }
     function win() {
       if (sol.every((r, i) => r.every((v, j) => v === (g[i][j] === 1)))) {
-        done = true; sfx.right(); $('nnGrid').classList.add('win'); tip('Beautiful! The pattern is complete.');
+        done = true; sfx.right(); $('nnGrid').classList.add('win'); tip(CF.win);
         const e = checks + hints * 2;
         setTimeout(() => resolve({ stars: e <= 1 ? 3 : e <= 4 ? 2 : 1, checks, hints }), 1400);
       }

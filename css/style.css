@@ -660,3 +660,17 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .mn-side .kx-actions { flex-wrap: wrap; }
 .mn-side button:disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 700px) { .mn-wrap { grid-template-columns: 1fr; } }
+/* ---- Cairo: Set the Astrolabe + Square Kufic ---- */
+.as-wrap { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: 16px; align-items: start; }
+.as-svg { width: 100%; filter: drop-shadow(0 4px 0 #3a2410); }
+.as-svg.win { animation: aswin 1.2s ease-in-out; }
+@keyframes aswin { 50% { filter: drop-shadow(0 0 18px #ffd65c); } }
+.as-row { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 6px; align-items: center; margin-bottom: 6px; font-weight: 700; border-radius: 8px; padding: 2px 4px; }
+.as-row i, .as-gears i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #2a1a0a; margin-right: 4px; }
+.as-row .gbtn { font-size: 20px; padding: 2px 12px; }
+.as-row.hint { background: #ffe9a8; outline: 2px dashed #b07a1e; }
+.as-gears { font-size: 12px; background: #fff7e6; border: 2px solid var(--ink); border-radius: 10px; padding: 6px 8px; margin: 8px 0; }
+.as-gears ul { margin: 4px 0 0; padding: 0; list-style: none; } .as-gears li { margin: 2px 0; }
+.nn-wrap.kufic .nn-cell.on { background: #1f6f9a; background-image: none; box-shadow: inset 0 0 0 2px #0f4a6a; }
+.nn-wrap.kufic .nn-grid.win .nn-cell.on { background: #1aa0c8; }
+@media (max-width: 700px) { .as-wrap { grid-template-columns: 1fr; } }
