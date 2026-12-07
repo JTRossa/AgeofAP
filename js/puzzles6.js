@@ -71,17 +71,19 @@ function drawMosaic(k) {
   }
   return c.toDataURL('image/png');
 }
-function shade(hex, amt) { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, v + amt)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
-export function mosaicSlide(progress = null) {
-  return runStages(TILES, slideStage, (r, s) => stageCard({ title: 'The mosaic shines again!', stars: r.stars, lines: [`Moves: ${r.moves} (fewest possible: ${TILES[s].best})`], astro: MOSAIC_TEXT[s].fact, btn: s < TILES.length - 1 ? 'Next mosaic ▸' : 'Continue' }), progress);
+export function shade(hex, amt) { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, v + amt)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+// cfg lets other cities reuse the engine: { levels, text, draw, name, done, next, intro, side }
+export function mosaicSlide(progress = null, cfg = {}) {
+  const C = { levels: TILES, text: MOSAIC_TEXT, draw: drawMosaic, name: 'Hagia Sophia Mosaic', done: 'The mosaic shines again!', next: 'Next mosaic ▸', side: 'Restore the mosaic.', ...cfg };
+  return runStages(C.levels, (lv, i) => slideStage(lv, i, C), (r, s) => stageCard({ title: C.done, stars: r.stars, lines: [`Moves: ${r.moves} (fewest possible: ${C.levels[s].best})`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.next : 'Continue' }), progress);
 }
-function slideStage(lv, idx) {
+function slideStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = MOSAIC_TEXT[idx], n = lv.n, img = drawMosaic(idx);
+    const T = C.text[idx], n = lv.n, img = C.draw(idx);
     let st = lv.start.slice(), moves = 0, done = false;
-    H.openModal(`<div class="game-head"><h2>Hagia Sophia Mosaic · ${T.title} (${idx + 1}/${TILES.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="msExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="msExit">✕ Leave</button></div>
       <div class="ms-wrap"><div class="ms-board" id="msBoard" style="--n:${n}"></div>
-      <div class="ms-side"><p><b>Restore the mosaic.</b></p><p>Tap a tile next to the gap to slide it.</p><img class="ms-prev" src="${img}" alt="The finished mosaic"><button class="gbtn" id="msReset">↺ Start again</button></div></div>${tipBox('gTipText')}`);
+      <div class="ms-side"><p><b>${C.side}</b></p><p>Tap a tile next to the gap to slide it.</p><img class="ms-prev" src="${img}" alt="The finished mosaic"><button class="gbtn" id="msReset">↺ Start again</button></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(T.tip);
     const goal = [...Array(n * n - 1).keys()].map(i => i + 1).concat(0);
@@ -100,7 +102,7 @@ function slideStage(lv, idx) {
       if (Math.abs(zr - r) + Math.abs(zc - c) !== 1) { sfx.wrong(); return; }
       [st[z], st[i]] = [st[i], st[z]]; moves++; sfx.click(); 
       if (st.every((v, k) => v === goal[k])) {
-        done = true; draw(); $('msBoard').classList.add('win'); sfx.right(); $('gTipText').innerHTML = '<b>Astro:</b> Restored! The gold catches the light again.';
+        done = true; draw(); $('msBoard').classList.add('win'); sfx.right(); $('gTipText').innerHTML = '<b>Astro:</b> ' + (C.win || 'Restored! The gold catches the light again.');
         setTimeout(() => resolve({ stars: moves <= lv.best + 12 ? 3 : moves <= lv.best * 2 + 24 ? 2 : 1, moves }), 1500); return;
       }
       draw();

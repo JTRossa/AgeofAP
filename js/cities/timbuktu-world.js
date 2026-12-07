@@ -38,7 +38,7 @@ function acacia() {
   g.traverse(m => { if (m.isMesh) m.castShadow = true; });
   return g;
 }
-function camel(color = 0xc8a06a) {
+export function camel(color = 0xc8a06a) {
   const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
   body.add(box(0.7, 0.6, 1.5, color, 0, 1.45, 0));
   const hump = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), mat(color)); hump.position.set(0, 1.85, -0.05); hump.scale.set(1, 0.9, 1.1); body.add(hump);

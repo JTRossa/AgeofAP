@@ -14,7 +14,7 @@ function arcade(len, h, color = STONE) { // row of round arches
   for (let i = 0; i < n; i++) { const a = new THREE.Mesh(new THREE.TorusGeometry(w / 2 - 0.15, 0.12, 6, 12, Math.PI), mat(color)); a.position.set(-len / 2 + (i + 0.5) * w, h - 0.4, 0); g.add(a); }
   return g;
 }
-function townhouse(w = 3.2, d = 3, floors = 2, color = 0xe0c8a0) {
+export function townhouse(w = 3.2, d = 3, floors = 2, color = 0xe0c8a0) {
   const g = new THREE.Group(); const h = floors * 1.6;
   g.add(box(w, h, d, color, 0, h / 2, 0));
   for (let f = 0; f < floors; f++) g.add(box(w + 0.05, 0.12, d + 0.05, BRICK, 0, (f + 1) * 1.6 - 0.06, 0));
@@ -35,7 +35,7 @@ function church(s = 1, color = BRICK) {
   g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   return g;
 }
-function galley(sail = 0xa8281c, flag = 0xd4a017) {
+export function galley(sail = 0xa8281c, flag = 0xd4a017) {
   const g = new THREE.Group();
   g.add(box(1.4, 0.6, 7, 0x5a3a1a, 0, 0.3, 0)); g.add(box(1.2, 0.1, 6.6, 0x8a6a3a, 0, 0.62, 0));
   g.add(box(1.5, 0.6, 1.2, 0x6b4423, 0, 0.9, -3)); // stern castle
@@ -46,7 +46,7 @@ function galley(sail = 0xa8281c, flag = 0xd4a017) {
   g.traverse(m => { if (m.isMesh) m.castShadow = true; });
   return g;
 }
-function horse(color = 0xa87a3a) {
+export function horse(color = 0xa87a3a) {
   const g = new THREE.Group();
   g.add(box(0.5, 0.5, 1.2, color, 0, 1.0, 0)); const n = box(0.25, 0.6, 0.25, color, 0, 1.4, 0.55); n.rotation.x = -0.5; g.add(n); g.add(box(0.22, 0.25, 0.45, color, 0, 1.7, 0.78));
   for (const [x, z, a] of [[-0.15, 0.45, -0.6], [0.15, 0.45, 0], [-0.15, -0.45, 0], [0.15, -0.45, 0]]) { const l = box(0.12, 0.75, 0.12, color, x, 0.45, z); l.rotation.x = a; g.add(l); }

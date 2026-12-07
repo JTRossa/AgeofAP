@@ -93,7 +93,7 @@ function jungleTree(s = 1) {
   g.add(box(1.4 * s, 0.7 * s, 1.4 * s, 0x5aa54a, 0.4 * s, 5.1 * s, 0.2 * s));
   return g;
 }
-function elephant() {
+export function elephant() {
   const g = new THREE.Group(); const grey = 0x7d7a78, dk = 0x6a6765;
   const body = new THREE.Group(); g.add(body);
   body.add(box(1.5, 1.3, 2.4, grey, 0, 1.75, 0));
