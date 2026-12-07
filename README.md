@@ -4,7 +4,33 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Level 1 complete (all six cities)
+## Current build: Levels 1 and 2 complete (11 cities)
+
+## Level 2 · Networks of Exchange (c. 1200 to 1450)
+
+### Venice (1348 CE, Topics 2.6 and 2.7)
+- **The Bridges of Venice**: hashi bridge puzzles (Cusco engine), 3 levels, each with one solution (`tools/gen_hashi.py`).
+- **Contain the Pestilence** (new): each day quarantine households next to the sick before the plague spreads. Every target is the true best, found by exhaustive search (`tools/gen_venice.py`).
+- Black Death, quarantine, merchant republic, ducats, banking; Doge Andrea Dandolo hosts the Level 2 review final.
+
+### Cairo (1324 CE, Topics 2.4 and 2.5)
+- **Square Kufic**: Mamluk geometric nonograms (mud cloth engine), each with one solution (`tools/gen_cairo.py`).
+- **Set the Astrolabe** (new): geared star rings; fewest turns found by BFS, which also powers the hints.
+- Mansa Musa's hajj, trans-Saharan trade, inflation, the Qalawun hospital.
+
+### Calicut (1407 CE, Topic 2.3)
+- **Ride the Monsoon** (new): sail month by month as the monsoon reverses; sometimes waiting in port is fastest. Fewest months checked by BFS (`tools/gen_calicut.py`).
+- **The Pepper Steelyard**: balance puzzles (Angkor churn engine).
+- Zheng He's treasure fleet, diasporic merchant communities, the Zamorin.
+
+### Karakorum (1254 CE, Topic 2.2)
+- **The Yam Relay**: relay-route puzzles (Timbuktu caravan engine). **The Khan's Feast**: logic grids with one solution (`tools/gen_level2b.py`).
+- Möngke Khan, William of Rubruck, the Silver Tree; Astro is serious about the violence of the conquests.
+
+### Samarkand (1404 CE, Topic 2.1)
+- **Pack the Caravan** (knapsack) and **Blue Tiles** (slide puzzle).
+
+## Level 1 · The Global Tapestry (c. 1200 to 1450)
 
 ### Constantinople (1203 CE, Topic 1.6 Europe)
 - **Hagia Sophia Mosaic:** sliding-tile restorations (3 stages, fewest moves found by search)
