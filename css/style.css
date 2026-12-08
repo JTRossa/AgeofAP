@@ -772,3 +772,12 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .lo-c.g { background: #2f7a4a; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.15) 0 3px, transparent 3px 8px); }
 .lo-c.hint { outline: 3px dashed #fff; outline-offset: -5px; }
 .lo-grid.win { box-shadow: 0 0 0 4px #e0a820; }
+/* ---- Philadelphia: Franklin's Lightning Rods (Skyscrapers) ---- */
+.sk-grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(100%, calc(var(--n) * 50px)); gap: 2px; }
+.sk-c { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font: 800 17px/1 inherit; border-radius: 5px; border: 0; padding: 0; position: relative; }
+.sk-c.clue { color: #7a2a2a; background: transparent; } .sk-c.clue.ok { color: #2f7a3a; } .sk-c.clue.no { color: #fff; background: #d0583a; }
+.sk-c.w { background: #e8dcc4; cursor: pointer; box-shadow: inset 0 0 0 2px #8a6a4a; overflow: hidden; }
+.sk-c.w i { position: absolute; bottom: 4px; left: 50%; width: 5px; transform: translateX(-50%); background: linear-gradient(#f0d060, #8a6a2a); border-radius: 2px 2px 0 0; }
+.sk-c.w b { position: absolute; top: 3px; right: 5px; font-size: 13px; color: #3a2a1a; }
+.sk-c.w.sel { box-shadow: inset 0 0 0 3px #d4a017; background: #f6ecd2; } .sk-c.w.bad { background: #f0b8a8; }
+.sk-grid.win .sk-c.w { background: #d8ecc4; }
