@@ -735,3 +735,8 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .ht-grid.win .ht-c:not(.s) { background: #d8f0c8; }
 .ht-k { background: #f2e2c4; } .ht-k.s { background: #3a3a44; color: #ffd65c; } .ht-k.k { box-shadow: inset 0 0 0 2px #2f8a4a; }
 @media (max-width: 700px) { .ht-wrap { grid-template-columns: 1fr; } }
+/* ---- Lisbon: Volta do Mar ---- */
+.vo-grid .mn-c i { font-style: normal; font-size: 14px; color: rgba(255,255,255,.75); }
+.vo-grid .mn-c.sea.w-c { background: #6aa6c0; } .vo-grid .mn-c.sea.w-n { background: #3a7fa8; } .vo-grid .mn-c.sea.w-e { background: #2f6a98; }
+.vo-grid .mn-c.can i { color: #1b3a5a; }
+.vo-grid { width: min(100%, calc(var(--w) * 34px + 12px)); }

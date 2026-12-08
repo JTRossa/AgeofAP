@@ -27,16 +27,16 @@ const LIGHT_TEXT = [
   { title: 'The prayer hall', tip: 'Start with the pillars: a 0 means no lamps beside it (mark those with ✕), and a 4 means a lamp on every side. Then look for floor squares that only one place could light.', fact: 'Sinan was recruited as a Christian boy through the devshirme, trained as a Janissary engineer, and became chief architect. He designed more than 300 buildings.' },
   { title: 'Under the great dome', tip: 'Ten by ten. Use ✕ marks to record squares where a lamp cannot go. If you get stuck, ask for a hint.', fact: 'Legend says Sinan placed the lamps so that their soot drifted into one room, where it was collected to make ink for calligraphers. A beautiful story; historians are not sure it is true.' },
 ];
-function lightStage(lv, idx) {
+function lightStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = LIGHT_TEXT[idx], N = lv.n, g = lv.grid;
+    const T = C.text[idx], N = lv.n, g = lv.grid;
     const num = {}; lv.nums.forEach(([r, c, v]) => num[r + ',' + c] = v);
     const solSet = new Set(lv.sol.map(([r, c]) => r + ',' + c));
     let lamps = new Set(), marks = new Set(), mode = 'lamp', checks = 0, hints = 0, done = false;
-    H.openModal(`<div class="game-head"><h2>Lamps of the Süleymaniye · ${T.title} (${idx + 1}/${LIGHT.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="luExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="luExit">✕ Leave</button></div>
       <div class="lu-wrap"><div class="lu-grid" id="luGrid" style="--n:${N}"></div>
-      <div class="lu-side"><div class="lu-mode"><button class="gbtn on" id="luLamp">🪔 Lamp</button><button class="gbtn" id="luMark">✕ Mark</button></div>
-      <ul class="cv-legend"><li><span class="cv-k lu-k p">2</span> Pillar: lamps beside it</li><li><span class="cv-k lu-k l">🪔</span> Lamp</li><li><span class="cv-k lu-k y"></span> Lit floor</li></ul>
+      <div class="lu-side"><div class="lu-mode"><button class="gbtn on" id="luLamp">${C.ic} ${C.lampName}</button><button class="gbtn" id="luMark">✕ Mark</button></div>
+      <ul class="cv-legend"><li><span class="cv-k lu-k p">2</span> ${C.pillar}</li><li><span class="cv-k lu-k l">${C.ic}</span> ${C.lampName}</li><li><span class="cv-k lu-k y"></span> ${C.lit}</li></ul>
       <div class="kx-actions"><button class="gbtn" id="luHint">💡 Hint</button><button class="gbtn" id="luReset">↺ Clear</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
@@ -54,7 +54,7 @@ function lightStage(lv, idx) {
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
         const k = r + ',' + c;
         if (g[r][c] === '#') h += `<div class="lu-c p${S.bad.has(k) ? ' over' : S.bad.has(k + 'ok') ? ' full' : ''}">${k in num ? num[k] : ''}</div>`;
-        else h += `<button class="lu-c w${S.lit.has(k) ? ' lit' : ''}${S.clash.has(k) ? ' clash' : ''}${lamps.has(k) ? ' lamp' : ''}" data-k="${k}">${lamps.has(k) ? '🪔' : marks.has(k) ? '✕' : ''}</button>`;
+        else h += `<button class="lu-c w${S.lit.has(k) ? ' lit' : ''}${S.clash.has(k) ? ' clash' : ''}${lamps.has(k) ? ' lamp' : ''}" data-k="${k}">${lamps.has(k) ? C.ic : marks.has(k) ? '✕' : ''}</button>`;
       }
       $('luGrid').innerHTML = h;
       const whites = g.join('').replace(/#/g, '').length;
@@ -70,8 +70,8 @@ function lightStage(lv, idx) {
     function check() {
       const S = state(); const whites = g.join('').replace(/#/g, '').length;
       if (S.lit.size < whites || S.clash.size) return;
-      if (Object.entries(num).some(([k, v]) => { const [r, c] = k.split(',').map(Number); return [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dr, dc]) => lamps.has((r + dr) + ',' + (c + dc))).length !== v; })) { tip('Every square is lit, but a numbered pillar has the wrong number of lamps beside it.'); return; }
-      done = true; sfx.right(); $('luGrid').classList.add('win'); tip('The whole mosque glows. Sinan would approve.');
+      if (Object.entries(num).some(([k, v]) => { const [r, c] = k.split(',').map(Number); return [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dr, dc]) => lamps.has((r + dr) + ',' + (c + dc))).length !== v; })) { tip(C.wrongNum); return; }
+      done = true; sfx.right(); $('luGrid').classList.add('win'); tip(C.win);
       setTimeout(() => resolve({ stars: hints === 0 ? 3 : hints <= 2 ? 2 : 1, hints }), 1500);
     }
     $('luLamp').onclick = () => { mode = 'lamp'; $('luLamp').classList.add('on'); $('luMark').classList.remove('on'); };
@@ -81,21 +81,22 @@ function lightStage(lv, idx) {
       if (done) return;
       const wrong = [...lamps].find(k => !solSet.has(k));
       hints++; sfx.talk();
-      if (wrong) { lamps.delete(wrong); tip('Hint: I took down a lamp that does not belong.'); draw(); return; }
+      if (wrong) { lamps.delete(wrong); tip(C.hintOff); draw(); return; }
       const miss = [...solSet].find(k => !lamps.has(k));
-      if (miss) { lamps.add(miss); marks.delete(miss); tip('Hint: I hung one lamp for you.'); draw(); check(); }
+      if (miss) { lamps.add(miss); marks.delete(miss); tip(C.hintOn); draw(); check(); }
     };
     $('luExit').onclick = () => { sfx.click(); resolve({ exit: true }); };
     draw();
   });
 }
-export async function suleymaniyeLamps(progress = null) {
+export async function suleymaniyeLamps(progress = null, cfg = {}) {
+  const C = { levels: LIGHT, text: LIGHT_TEXT, name: 'Lamps of the Süleymaniye', ic: '🪔', lampName: 'Lamp', pillar: 'Pillar: lamps beside it', lit: 'Lit floor', wrongNum: 'Every square is lit, but a numbered pillar has the wrong number of lamps beside it.', win: 'The whole mosque glows. Sinan would approve.', hintOff: 'Hint: I took down a lamp that does not belong.', hintOn: 'Hint: I hung one lamp for you.', next: 'Let there be light!', done: 'The mosque is ready!', btn: 'Next hall ▸', ...cfg };
   const results = progress && progress.results ? progress.results.slice() : [];
-  for (let s = results.length; s < LIGHT.length; s++) {
-    const r = await lightStage(LIGHT[s], s);
+  for (let s = results.length; s < C.levels.length; s++) {
+    const r = await lightStage(C.levels[s], s, C);
     if (r.exit) { H.closeModal(); return { exited: true, progress: { results } }; }
     results.push(r);
-    await stageCard({ title: s < LIGHT.length - 1 ? 'Let there be light!' : 'The mosque is ready!', stars: r.stars, lines: [`Hints: ${r.hints}`], astro: LIGHT_TEXT[s].fact, btn: s < LIGHT.length - 1 ? 'Next hall ▸' : 'Continue' });
+    await stageCard({ title: s < C.levels.length - 1 ? C.next : C.done, stars: r.stars, lines: [`Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.btn : 'Continue' });
   }
   H.closeModal();
   return { stars: avgStars(results) };
