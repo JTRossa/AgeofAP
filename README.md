@@ -4,7 +4,29 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1 and 2 complete (11 cities)
+## Current build: Levels 1, 2 and 3 complete (16 cities)
+
+## Level 3 · Land-Based Empires (c. 1450 to 1750)
+
+### Moscow (1698 CE, Topics 3.1 and 3.4)
+- **Shave the Boyars** (new): Hitori, each grid with one solution (`tools/gen_moscow.py`). **Forts of Siberia**: Tents engine.
+- Peter the Great, Siberian fur tribute, serfdom, the streltsy executions (serious). The Grand Final reviews and compares all five empires.
+
+### Beijing (1690 CE, Topics 3.1 and 3.2)
+- **Yin and Yang** (new): Takuzu, unique solutions (`tools/gen_beijing.py`). **Verbiest's Armillary**: the Cairo geared-ring engine.
+- The Kangxi Emperor, Manchu rule, the queue order, Confucian exams, Jesuit astronomers, Nerchinsk.
+
+### Agra (1648 CE, Topic 3.2)
+- **The Emperor's Camp** (new): Tents, unique solutions (`tools/gen_agra.py`). **Akbar's House of Worship**: sudoku engine, seating six faiths.
+- The Taj Mahal, zamindars and mansabdars, Akbar's tolerance and Aurangzeb's reversal, Sikhism.
+
+### Isfahan (1611 CE, Topic 3.3)
+- **The Ledger of New Julfa** (new): Kakuro, unique solutions (`tools/gen_isfahan.py`). **The Shah's Silk Caravan**: knapsack engine.
+- Shah Abbas, the Sunni-Shia split, ghulams, the Armenian deportation (serious), the Reformation and Sikhism for comparison.
+
+### Istanbul (1556 CE, Topics 3.1 and 3.2)
+- **Lamps of the Süleymaniye** (new): Light Up, unique solutions (`tools/gen_istanbul.py`). **Iznik Tiles**: slide engine.
+- Süleyman, the devshirme and Janissaries, the millet system, Sinan, the first coffeehouses.
 
 ## Level 2 · Networks of Exchange (c. 1200 to 1450)
 
