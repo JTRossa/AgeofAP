@@ -396,6 +396,20 @@ export const CONTEXT_Q = {
       'Mansa Musa\'s hajj in 1324 spread the fame of Mali\'s gold across North Africa, Arabia and even Europe.',
       'Industrial technology changed the balance of power.'),
   ],
+  tokyo: [
+    ctx('Explain why Japan industrialized so rapidly after 1868.',
+      'Western pressure and China\'s defeat in the Opium War convinced Meiji leaders to modernize or be dominated.',
+      'After the Second World War, American aid and new technology helped Japan rebuild its economy in the 1950s.',
+      'The first trains between Tokyo and Yokohama took about fifty minutes, and tickets were very expensive.',
+      'Simón Bolívar led armies across the Andes to free much of South America from Spanish rule in the 1810s and 1820s.',
+      'Fear of China\'s fate drove Meiji reform.'),
+    ctx('Explain why Japan built an overseas empire, c. 1870 to 1910.',
+      'Like the European powers, industrial Japan wanted raw materials, markets and the status of a great power.',
+      'Japan\'s surprise attack on Pearl Harbor in 1941 brought the United States into the war in the Pacific.',
+      'Fukuzawa Yukichi\'s book An Encouragement of Learning sold millions of copies and made him famous.',
+      'The Safavid shahs made Shi\'a Islam the official religion of Iran and rebuilt Isfahan.',
+      'Japan followed the same rationales for imperialism as Europe.'),
+  ],
 };
 
 // One "connections" question per city, linking it to an earlier city.
@@ -426,6 +440,7 @@ export const LINK_Q = {
   manchester: link('Where did most of Manchester\'s raw cotton come from in the 1840s?', 'Slave plantations in the southern United States', 'Cotton farms around Manchester run by mill owners', 'Fur-trading posts in Siberia run by Russian merchants', 'Silver-mining towns and haciendas around Potosí', 'Industrialization was tied to slavery across the Atlantic.'),
   caracas: link('How did Haiti help Simón Bolívar?', 'Haiti gave him refuge, ships and arms, asking him to free the enslaved', 'Haiti declared war on Spain in 1811 and sent its navy to invade Venezuela', 'Haiti sent an army of ten thousand soldiers to capture Caracas in 1808', 'Haiti refused to help him, because it feared Spain would take revenge', 'The Haitian Revolution shaped the revolutions that followed.'),
   canton: link('In Manchester you saw Britain\'s cotton mills. How did industrial Britain shape events in Canton?', 'Britain had the steam-powered navy to force China open to trade', 'Manchester sent many of its child workers to labor on tea farms in China', 'Britain wanted to buy China\'s steam engines and factories', 'There was no connection between Manchester and China', 'Industrialization at home made imperialism abroad possible.'),
+  tokyo: link('You saw China lose the Opium War in Canton. How did that shape Japan?', 'It warned Japanese leaders to modernize fast before the same happened to them', 'Japan joined Britain in the Opium War and took a share of the treaty ports', 'It convinced Japan to ban Western ships and technology for another century', 'It had no effect at all, since news of the war never reached Japan', 'Comparison: two Asian responses to industrial imperialism.'),
 };
 
 // Astro reminds the player of earlier cities when they first arrive.
@@ -456,6 +471,7 @@ export const CALLBACK = {
   manchester: 'In Saint-Domingue sugar was king. Here it is cotton, much of it grown by enslaved people in the American South and spun by children in Manchester.',
   caracas: 'Every revolution in this level fed the next: Philadelphia, Paris, Saint-Domingue, and now Caracas. Napoleon helped too, by knocking over Spain\'s king.',
   canton: 'Remember the silver from Potosí and Manila that flowed into China? For two centuries it paid for tea. Now opium is pulling it back out. And the factories you saw in Manchester built the ships that come next.',
+  tokyo: 'In Canton you watched British steamships humble the Qing. Japan watched too, and drew a different lesson: if you cannot beat the industrial powers yet, become one.',
 };
 
 // "Meanwhile..." notes on the map city card: what was happening elsewhere at about the same time.
@@ -487,6 +503,7 @@ export const MEANWHILE = {
   manchester: [['China', 'The Treaty of Nanjing ends the First Opium War in 1842.'], ['Ottoman Empire', 'The Tanzimat reforms began in 1839.'], ['Manchester', 'Friedrich Engels arrives in 1842 to work in his family\'s mill.']],
   caracas: [['Mexico', 'Father Hidalgo began a revolt in 1810.'], ['Egypt', 'Muhammad Ali massacres the Mamluks in 1811.'], ['England', 'Luddites are smashing textile machines.']],
   canton: [['France', 'Daguerre announces the first practical photography process in 1839.'], ['Ottoman Empire', 'The Tanzimat reforms begin in 1839.'], ['Britain', 'The Chartists petition Parliament for votes for working men.']],
+  tokyo: [['Germany', 'Bismarck united Germany into one empire in 1871.'], ['Egypt', 'The Suez Canal, opened in 1869, is changing world shipping.'], ['Britain', 'The secret ballot becomes law in 1872.']],
 };
 
 // End-of-level Context Builder.
