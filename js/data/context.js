@@ -424,6 +424,20 @@ export const CONTEXT_Q = {
       'The Qing emperor sent Lin Zexu to Canton in 1839 to stop the opium trade there.',
       'India\'s economy was reshaped around British industry.'),
   ],
+  kimberley: [
+    ctx('Explain the causes of the Scramble for Africa, c. 1880 to 1914.',
+      'Industrial economies wanted raw materials and markets, and rival European nations competed for power and prestige.',
+      'Many African colonies won independence after the Second World War, beginning with Ghana in 1957.',
+      'Barney Barnato came to the diamond fields from London with forty boxes of cigars to sell.',
+      'The Meiji government created a new national currency, the yen, in 1871.',
+      'Industrialization and nationalism drove the scramble.'),
+    ctx('Explain why so many African men migrated to work in the mines of southern Africa.',
+      'Colonial taxes demanded cash, and land loss made it hard to live from farming, pushing men to seek wages.',
+      'Apartheid laws passed after 1948 forced Black South Africans into separate homelands.',
+      'Workers at Kimberley were searched for hidden diamonds when their contracts ended.',
+      'Indian hand-weavers lost work to cheap machine-made cloth from Manchester.',
+      'Push factors (taxes, land loss) and pull factors (wages) drove migration.'),
+  ],
 };
 
 // One "connections" question per city, linking it to an earlier city.
@@ -456,6 +470,7 @@ export const LINK_Q = {
   canton: link('In Manchester you saw Britain\'s cotton mills. How did industrial Britain shape events in Canton?', 'Britain had the steam-powered navy to force China open to trade', 'Manchester sent many of its child workers to labor on tea farms in China', 'Britain wanted to buy China\'s steam engines and factories', 'There was no connection between Manchester and China', 'Industrialization at home made imperialism abroad possible.'),
   tokyo: link('You saw China lose the Opium War in Canton. How did that shape Japan?', 'It warned Japanese leaders to modernize fast before the same happened to them', 'Japan joined Britain in the Opium War and took a share of the treaty ports', 'It convinced Japan to ban Western ships and technology for another century', 'It had no effect at all, since news of the war never reached Japan', 'Comparison: two Asian responses to industrial imperialism.'),
   calcutta: link('In Canton you saw opium smuggled into China. Where did most of that opium come from?', 'From British-ruled India, where the Company grew it for export', 'From farms in southern China owned by Hong merchants', 'From Japan, which sold it to pay for its railways', 'From Spanish America, on the Manila galleons', 'Calcutta and Canton were two ends of one trade.'),
+  kimberley: link('In Calcutta you saw India supply raw materials to Britain. What did Kimberley add to that pattern?', 'Minerals dug by African migrant workers for industrial economies abroad', 'Cotton cloth woven in Africa and sold to British factories', 'Tea grown in Africa for the markets of China and Japan', 'Nothing new, since Kimberley produced the same goods as India', 'The same colonial economy, a new raw material.'),
 };
 
 // Astro reminds the player of earlier cities when they first arrive.
@@ -488,6 +503,7 @@ export const CALLBACK = {
   canton: 'Remember the silver from Potosí and Manila that flowed into China? For two centuries it paid for tea. Now opium is pulling it back out. And the factories you saw in Manchester built the ships that come next.',
   tokyo: 'In Canton you watched British steamships humble the Qing. Japan watched too, and drew a different lesson: if you cannot beat the industrial powers yet, become one.',
   calcutta: 'Remember the opium chests Lin Zexu destroyed in Canton? They were grown here, in Bengal and Bihar, and auctioned right in this city. Now the Company that ran that trade has been abolished.',
+  kimberley: 'In Calcutta, Indian land grew indigo and cotton for British mills. Here it is diamonds, dug by African men who walked hundreds of miles for the work. Different colony, same logic.',
 };
 
 // "Meanwhile..." notes on the map city card: what was happening elsewhere at about the same time.
@@ -521,6 +537,7 @@ export const MEANWHILE = {
   canton: [['France', 'Daguerre announces the first practical photography process in 1839.'], ['Ottoman Empire', 'The Tanzimat reforms begin in 1839.'], ['Britain', 'The Chartists petition Parliament for votes for working men.']],
   tokyo: [['Germany', 'Bismarck united Germany into one empire in 1871.'], ['Egypt', 'The Suez Canal, opened in 1869, is changing world shipping.'], ['Britain', 'The secret ballot becomes law in 1872.']],
   calcutta: [['China', 'The Second Opium War is being fought (1856 to 1860).'], ['United States', 'Lincoln and Douglas debate slavery in Illinois in 1858.'], ['Britain', 'Darwin and Wallace present the theory of natural selection in 1858.']],
+  kimberley: [['Brazil', 'Brazil abolishes slavery in 1888, the last country in the Americas to do so.'], ['Germany', 'Wilhelm II becomes Kaiser in 1888.'], ['Johannesburg', 'The gold rush of 1886 is building a new city overnight.']],
 };
 
 // End-of-level Context Builder.
