@@ -114,7 +114,7 @@ export const LEVELS = [
       { id: 'paris', name: 'Paris', sub: 'Kingdom of France · 1789 CE', lon: 2.35, lat: 48.86, place: 'Paris · 1789', topic: 'Topic 5.2 · The French Revolution', blurb: 'The Bastille falls. The Declaration of the Rights of Man promises liberty and equality.', built: true },
       { id: 'saintdomingue', name: 'Saint-Domingue', sub: 'French Caribbean · 1791 CE', lon: -72.2, lat: 19.76, place: 'Saint-Domingue · 1791', topic: 'Topic 5.2 · The Haitian Revolution', blurb: 'The richest colony on Earth, worked by half a million enslaved people, rises up and wins its freedom.', built: true },
       { id: 'manchester', name: 'Manchester', sub: 'United Kingdom · 1842 CE', lon: -2.24, lat: 53.48, place: 'Manchester · 1842', topic: 'Topics 5.3 to 5.9 · The Industrial Revolution', blurb: 'Cottonopolis: steam mills, child labor, railways, and the first workers\' movements.', built: true },
-      { id: 'caracas', name: 'Caracas', sub: 'Venezuela · 1811 CE', lon: -66.9, lat: 10.48, place: 'Caracas · 1811', topic: 'Topic 5.2 · Revolutions in Latin America', blurb: 'Creoles declare independence from Spain. Simón Bolívar dreams of a united Spanish America.', built: false },
+      { id: 'caracas', name: 'Caracas', sub: 'Venezuela · 1811 CE', lon: -66.9, lat: 10.48, place: 'Caracas · 1811', topic: 'Topic 5.2 · Revolutions in Latin America', blurb: 'Creoles declare independence from Spain. Simón Bolívar dreams of a united Spanish America.', built: true },
     ],
     labels: [['Atlantic Ocean', -35, 25], ['United States', -95, 40], ['France', 2, 46], ['Great Britain', -3, 56], ['Gran Colombia', -72, 4], ['Haiti', -72.5, 23], ['Brazil', -50, -10], ['Mexico', -102, 24]],
     landmarks: [

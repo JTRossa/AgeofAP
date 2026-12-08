@@ -27,15 +27,15 @@ const YY_TEXT = [
   { title: 'The Temple of Heaven', tip: 'Look for two of the same side by side: the squares on either end must be the opposite. And a gap between two of the same must be the opposite too.', fact: 'Every winter solstice the emperor prayed at the Temple of Heaven for a good harvest. This ritual showed that he held the Mandate of Heaven, the right to rule.' },
   { title: 'The Hall of Supreme Harmony', tip: 'Ten by ten. When a row has all its yang, the rest must be yin. Use the hint if you get stuck.', fact: 'The Qing were Manchus, not Han Chinese. To rule China they kept the Confucian exams and Chinese officials, but paired every Chinese official with a Manchu one in top posts.' },
 ];
-function yyStage(lv, idx) {
+function yyStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = YY_TEXT[idx], N = lv.n;
+    const T = C.text[idx], N = lv.n;
     const g = Array.from({ length: N }, () => Array(N).fill(-1)), fixed = new Set();
     lv.givens.forEach(([r, c, v]) => { g[r][c] = v; fixed.add(r + ',' + c); });
     let hints = 0, done = false;
-    H.openModal(`<div class="game-head"><h2>Yin and Yang · ${T.title} (${idx + 1}/${YY.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="yyExit">✕ Leave</button></div>
-      <div class="yy-wrap"><div class="yy-grid" id="yyGrid" style="--n:${N}"></div>
-      <div class="yy-side"><ul class="cv-legend"><li><span class="cv-k yy-k l"></span> Yang (light)</li><li><span class="cv-k yy-k d"></span> Yin (dark)</li><li><span class="cv-k yy-k f">·</span> Given (cannot change)</li></ul>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="yyExit">✕ Leave</button></div>
+      <div class="yy-wrap ${C.cls}"><div class="yy-grid" id="yyGrid" style="--n:${N}"></div>
+      <div class="yy-side"><ul class="cv-legend"><li><span class="cv-k yy-k l">${C.sym0}</span> ${C.name0}</li><li><span class="cv-k yy-k d">${C.sym1}</span> ${C.name1}</li><li><span class="cv-k yy-k f">·</span> Given (cannot change)</li></ul>
       <div class="kx-actions"><button class="gbtn" id="yyHint">💡 Hint</button><button class="gbtn" id="yyReset">↺ Clear</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
@@ -48,7 +48,7 @@ function yyStage(lv, idx) {
     }
     function draw() {
       const B = bad(); let h = '';
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const k = r + ',' + c, v = g[r][c]; h += `<button class="yy-c${v === 1 ? ' d' : v === 0 ? ' l' : ''}${fixed.has(k) ? ' f' : ''}${B.has(k) ? ' bad' : ''}" data-k="${k}">${v === 1 ? '☯' : v === 0 ? '○' : ''}</button>`; }
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const k = r + ',' + c, v = g[r][c]; h += `<button class="yy-c${v === 1 ? ' d' : v === 0 ? ' l' : ''}${fixed.has(k) ? ' f' : ''}${B.has(k) ? ' bad' : ''}" data-k="${k}">${v === 1 ? C.sym1 : v === 0 ? C.sym0 : ''}</button>`; }
       $('yyGrid').innerHTML = h;
       const filled = g.flat().filter(v => v >= 0).length;
       $('gStats').innerHTML = `Filled ${filled}/${N * N} · Hints ${hints}`;
@@ -56,7 +56,7 @@ function yyStage(lv, idx) {
     }
     function check() {
       if (g.flat().some(v => v < 0)) return;
-      if (g.every((row, r) => row.every((v, c) => v === lv.sol[r][c]))) { done = true; sfx.right(); $('yyGrid').classList.add('win'); tip('Perfect harmony! Heaven and Earth are in balance.'); setTimeout(() => resolve({ stars: hints === 0 ? 3 : hints <= 2 ? 2 : 1, hints }), 1500); }
+      if (g.every((row, r) => row.every((v, c) => v === lv.sol[r][c]))) { done = true; sfx.right(); $('yyGrid').classList.add('win'); tip(C.win); setTimeout(() => resolve({ stars: hints === 0 ? 3 : hints <= 2 ? 2 : 1, hints }), 1500); }
       else tip(bad().size ? 'The grid is full, but some lines break the rules (shown in red).' : 'The grid is full, but two rows or two columns are identical. Every row and column must be different.');
     }
     $('yyReset').onclick = () => { if (done) return; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!fixed.has(r + ',' + c)) g[r][c] = -1; sfx.click(); draw(); };
@@ -69,13 +69,14 @@ function yyStage(lv, idx) {
     draw();
   });
 }
-export async function yinYang(progress = null) {
+export async function yinYang(progress = null, cfg = {}) {
+  const C = { levels: YY, text: YY_TEXT, name: 'Yin and Yang', sym0: '○', sym1: '☯', name0: 'Yang (light)', name1: 'Yin (dark)', win: 'Perfect harmony! Heaven and Earth are in balance.', done: 'In balance!', last: 'Supreme Harmony!', next: 'Next hall ▸', cls: '', ...cfg };
   const results = progress && progress.results ? progress.results.slice() : [];
-  for (let s = results.length; s < YY.length; s++) {
-    const r = await yyStage(YY[s], s);
+  for (let s = results.length; s < C.levels.length; s++) {
+    const r = await yyStage(C.levels[s], s, C);
     if (r.exit) { H.closeModal(); return { exited: true, progress: { results } }; }
     results.push(r);
-    await stageCard({ title: s < YY.length - 1 ? 'In balance!' : 'Supreme Harmony!', stars: r.stars, lines: [`Hints: ${r.hints}`], astro: YY_TEXT[s].fact, btn: s < YY.length - 1 ? 'Next hall ▸' : 'Continue' });
+    await stageCard({ title: s < C.levels.length - 1 ? C.done : C.last, stars: r.stars, lines: [`Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.next : 'Continue' });
   }
   H.closeModal();
   return { stars: avgStars(results) };

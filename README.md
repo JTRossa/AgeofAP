@@ -4,7 +4,29 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1 to 4 complete (21 cities)
+## Current build: Levels 1 to 5 complete (26 cities)
+
+## Level 5 · Revolutions (c. 1750 to 1900)
+
+### Caracas (1811 CE, Topic 5.2)
+- **The Cattle Drive** (new): Numbrix, clues revealed until the route is unique (`tools/gen_caracas.py`). **The Hacienda Rows**: Takuzu engine with cacao and coffee.
+- Creoles, peninsulares, pardos and llaneros, Miranda and Bolívar, Napoleon in Spain, slavery and the limits of independence. The Grand Final reviews and compares all of Unit 5.
+
+### Manchester (1842 CE, Topics 5.3 to 5.9)
+- **The Line Shafts** (new): rotate tiles so one steam engine drives every machine, unique solutions (`tools/gen_manchester.py`). **Bales of Cotton**: Sokoban engine.
+- Steam and the factory system, child labor (serious), the Chartists, Engels, free trade, and slave-grown cotton.
+
+### Saint-Domingue (1791 CE, Topic 5.2)
+- **The Secret Paths** (new): Numberlink, unique solutions (`tools/gen_saintdomingue.py`). **Provision Grounds**: Shikaku engine.
+- The Haitian Revolution, told seriously throughout: Bois Caïman, Toussaint, free people of color, abolition in 1794, independence in 1804. The puzzles are about how the uprising was planned and how people survived, never about suffering.
+
+### Paris (1789 CE, Topic 5.2)
+- **The Queen's Cipher** (new): code-breaking (Mastermind), with an expert-worst-case bound from Knuth's minimax (`tools/gen_paris.py`). **Liberty Trees**: Tents engine.
+- The three estates, the Bastille, the Rights of Man, Olympe de Gouges, the Terror (serious), Napoleon.
+
+### Philadelphia (1776 CE, Topics 5.1 and 5.2)
+- **Franklin's Lightning Rods** (new): Skyscrapers, unique solutions (`tools/gen_philadelphia.py`). **Committees of Correspondence**: Hashi engine.
+- Locke and the Enlightenment, Common Sense, the Declaration, Loyalists, White Eyes and the Lenape, and slavery in the land of liberty (serious).
 
 ## Level 4 · Transoceanic Interconnections (c. 1450 to 1750)
 
