@@ -30,15 +30,15 @@ const PATH_TEXT = [
   { title: 'The Northern Plain', tip: 'Symbols at the edge often run along the edge. A path that fills a corner must turn there.', fact: 'On the night of 14 August 1791, enslaved leaders met at Bois Caïman, a forest on the Northern Plain. Tradition says a Vodou ceremony led by Dutty Boukman and the priestess Cécile Fatiman sealed their oath.' },
   { title: 'The whole north', tip: 'Seven by seven. If a square can only be reached by one path, that path must go there.', fact: 'On 22 August 1791 the uprising began. Within weeks, tens of thousands of people had freed themselves and burned over a thousand plantations. It was the largest slave revolt in history.' },
 ];
-function pathStage(lv, idx) {
+function pathStage(lv, idx, C = { levels: PATHS, text: PATH_TEXT, name: 'The Secret Paths', sym: PSYM, win: 'Every path is joined, and no square is left out. The messages will get through.' }) {
   return new Promise(resolve => {
-    const T = PATH_TEXT[idx], N = lv.n, key = (r, c) => r * N + c;
+    const T = C.text[idx], PSYMS = C.sym || PSYM, N = lv.n, key = (r, c) => r * N + c;
     const endOf = new Map(lv.ends.map(([r, c, k]) => [key(r, c), k])), K = Math.max(...lv.ends.map(e => e[2])) + 1;
     const ends = Array.from({ length: K }, (_, k) => lv.ends.filter(e => e[2] === k).map(([r, c]) => key(r, c)));
     let paths = Array.from({ length: K }, () => []), active = -1, drawing = false, hints = 0, done = false;
-    H.openModal(`<div class="game-head"><h2>The Secret Paths · ${T.title} (${idx + 1}/${PATHS.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="nlExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="nlExit">✕ Leave</button></div>
       <div class="mn-wrap"><div><div class="nl-grid" id="nlGrid" style="--n:${N}"></div></div>
-      <div class="mn-side"><p class="nl-key">${PSYM.slice(0, K).map((s, k) => `<span style="border-color:${PCOL[k]}">${s}</span>`).join(' ')}</p>
+      <div class="mn-side"><p class="nl-key">${PSYMS.slice(0, K).map((s, k) => `<span style="border-color:${PCOL[k]}">${s}</span>`).join(' ')}</p>
       <div class="kx-actions"><button class="gbtn" id="nlHint">💡 Hint</button><button class="gbtn" id="nlClear">↺ Clear</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
@@ -52,13 +52,13 @@ function pathStage(lv, idx) {
         const k = owner(x), e = endOf.has(x) ? endOf.get(x) : -1, p = k >= 0 ? paths[k] : null, i = p ? p.indexOf(x) : -1;
         const links = []; if (p) for (const j of [i - 1, i + 1]) if (j >= 0 && j < p.length) { const d = p[j] - x; links.push(d === 1 ? 'r' : d === -1 ? 'l' : d === N ? 'd' : 'u'); }
         const c = k >= 0 ? PCOL[k] : e >= 0 ? PCOL[e] : '';
-        h += `<div class="nl-c${k >= 0 ? ' on' : ''}" data-x="${x}" style="--pc:${c}">${links.map(l => `<i class="nl-${l}"></i>`).join('')}${e >= 0 ? `<b class="nl-end">${PSYM[e]}</b>` : ''}</div>`;
+        h += `<div class="nl-c${k >= 0 ? ' on' : ''}" data-x="${x}" style="--pc:${c}">${links.map(l => `<i class="nl-${l}"></i>`).join('')}${e >= 0 ? `<b class="nl-end">${PSYMS[e]}</b>` : ''}</div>`;
       }
       $('nlGrid').innerHTML = h;
       const filled = paths.reduce((a, p) => a + p.length, 0), joined = [...Array(K).keys()].filter(complete).length;
       $('gStats').innerHTML = `Paths joined ${joined}/${K} · Squares ${filled}/${N * N} · Hints ${hints}`;
       if (!done && joined === K && filled === N * N) {
-        done = true; sfx.right(); $('nlGrid').classList.add('win'); tip('Every path is joined, and no square is left out. The messages will get through.');
+        done = true; sfx.right(); $('nlGrid').classList.add('win'); tip(C.win);
         setTimeout(() => resolve({ stars: hints === 0 ? 3 : hints <= 1 ? 2 : 1, hints }), 1500);
       }
     }
@@ -94,20 +94,21 @@ function pathStage(lv, idx) {
       let cur = ends[k][0], prev = -1; const route = [cur];
       while (cur !== ends[k][1]) { const r = Math.floor(cur / N), c = cur % N; const nxt = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N && lv.sol[a][b] === k).map(([a, b]) => key(a, b)).find(y => y !== prev && !route.includes(y)); if (nxt === undefined) break; prev = cur; cur = nxt; route.push(cur); }
       for (let j = 0; j < K; j++) if (j !== k) { const cut = paths[j].findIndex(x => route.includes(x)); if (cut >= 0) paths[j] = paths[j].slice(0, cut); }
-      paths[k] = route; active = -1; hints++; sfx.talk(); tip(`Hint: I laid out the ${PSYM[k]} path for you.`); draw();
+      paths[k] = route; active = -1; hints++; sfx.talk(); tip(`Hint: I laid out the ${PSYMS[k]} path for you.`); draw();
     };
     $('nlClear').onclick = () => { if (done) return; paths = Array.from({ length: K }, () => []); active = -1; sfx.click(); tip(T.tip); draw(); };
     $('nlExit').onclick = () => { sfx.click(); resolve({ exit: true }); };
     draw();
   });
 }
-export async function secretPaths(progress = null) {
+export async function secretPaths(progress = null, cfg = {}) {
+  const C = { levels: PATHS, text: PATH_TEXT, name: 'The Secret Paths', sym: PSYM, win: 'Every path is joined, and no square is left out. The messages will get through.', next: 'The message is through.', last: 'The whole north is ready.', btn: 'Next region ▸', ...cfg };
   const results = progress && progress.results ? progress.results.slice() : [];
-  for (let s = results.length; s < PATHS.length; s++) {
-    const r = await pathStage(PATHS[s], s);
+  for (let s = results.length; s < C.levels.length; s++) {
+    const r = await pathStage(C.levels[s], s, C);
     if (r.exit) { H.closeModal(); return { exited: true, progress: { results } }; }
     results.push(r);
-    await stageCard({ title: s < PATHS.length - 1 ? 'The message is through.' : 'The whole north is ready.', stars: r.stars, lines: [`Hints: ${r.hints}`], astro: PATH_TEXT[s].fact, btn: s < PATHS.length - 1 ? 'Next region ▸' : 'Continue' });
+    await stageCard({ title: s < C.levels.length - 1 ? C.next : C.last, stars: r.stars, lines: [`Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.btn : 'Continue' });
   }
   H.closeModal();
   return { stars: avgStars(results) };

@@ -452,6 +452,21 @@ export const CONTEXT_Q = {
       'The Safavid shahs made Shi\'a Islam the official religion of Iran and rebuilt their capital at Isfahan.',
       'Enclaves, new mixed cultures and exclusion laws were all effects.'),
   ],
+  // ---------- Level 7 ----------
+  ypres: [
+    ctx('Explain the causes of World War I.',
+      'Rival alliances, nationalism, an arms race and colonial competition had built up tension in Europe.',
+      'The Treaty of Versailles in 1919 blamed Germany for starting the war and forced it to pay huge reparations.',
+      'British and German soldiers swapped cigars, jam and souvenirs in no man\'s land on Christmas Day 1914.',
+      'Cecil Rhodes dreamed of building a British railway all the way from Cape Town to Cairo.',
+      'Long-term tensions made a single murder into a world war.'),
+    ctx('Explain why World War I became a long war of attrition on the Western Front.',
+      'Industrial weapons like machine guns and heavy artillery made attacks across open ground very costly.',
+      'Tanks and aircraft working together let German armies sweep across France in a few weeks in 1940.',
+      'Field telephone wires were often cut by shellfire and had to be repaired by signallers at night.',
+      'The Meiji government built Japan\'s first railway from Tokyo to Yokohama in 1872.',
+      'Defensive technology outpaced offensive tactics.'),
+  ],
 };
 
 // One "connections" question per city, linking it to an earlier city.
@@ -486,6 +501,7 @@ export const LINK_Q = {
   calcutta: link('In Canton you saw opium smuggled into China. Where did most of that opium come from?', 'From British-ruled India, where the Company grew it for export', 'From farms in southern China owned by Hong merchants', 'From Japan, which sold it to pay for its railways', 'From Spanish America, on the Manila galleons', 'Calcutta and Canton were two ends of one trade.'),
   kimberley: link('In Calcutta you saw India supply raw materials to Britain. What did Kimberley add to that pattern?', 'Minerals dug by African migrant workers for industrial economies abroad', 'Cotton cloth woven in Africa and sold to British factories', 'Tea grown in Africa for the markets of China and Japan', 'Nothing new, since Kimberley produced the same goods as India', 'The same colonial economy, a new raw material.'),
   singapore: link('In Kimberley you saw African migrant miners. What did Singapore\'s migrants have in common with them?', 'Both moved far from home for wages in industries feeding the world economy', 'Both were European settlers looking for farmland to buy and settle', 'Both were carried across the Atlantic as enslaved people in chains', 'Both were soldiers sent abroad to fight in the British army', 'Labor migration was a global pattern of Unit 6.'),
+  ypres: link('In Level 6 you saw Indian, African and Chinese workers drawn into empires. How did that shape World War I?', 'Empires drew millions of soldiers and laborers from their colonies into the war', 'Colonial peoples were kept entirely out of the war by law', 'The colonies all declared war on Britain and France in 1914', 'The war was fought only in the colonies, never in Europe', 'Global empires made it a world war.'),
 };
 
 // Astro reminds the player of earlier cities when they first arrive.
@@ -520,6 +536,7 @@ export const CALLBACK = {
   calcutta: 'Remember the opium chests Lin Zexu destroyed in Canton? They were grown here, in Bengal and Bihar, and auctioned right in this city. Now the Company that ran that trade has been abolished.',
   kimberley: 'In Calcutta, Indian land grew indigo and cotton for British mills. Here it is diamonds, dug by African men who walked hundreds of miles for the work. Different colony, same logic.',
   singapore: 'In Canton you saw silver leave China; in Kimberley, men walking to the mines. Here both stories meet: Chinese and Indian migrants, sending money home from the busiest port in Asia.',
+  ypres: 'In Kimberley and Calcutta you saw empires grab land and labor. Now the same empires are fighting each other, with factory-made guns, and pulling their colonies in with them.',
 };
 
 // "Meanwhile..." notes on the map city card: what was happening elsewhere at about the same time.
@@ -555,6 +572,7 @@ export const MEANWHILE = {
   calcutta: [['China', 'The Second Opium War is being fought (1856 to 1860).'], ['United States', 'Lincoln and Douglas debate slavery in Illinois in 1858.'], ['Britain', 'Darwin and Wallace present the theory of natural selection in 1858.']],
   kimberley: [['Brazil', 'Brazil abolishes slavery in 1888, the last country in the Americas to do so.'], ['Germany', 'Wilhelm II becomes Kaiser in 1888.'], ['Johannesburg', 'The gold rush of 1886 is building a new city overnight.']],
   singapore: [['Japan', 'Japan\'s first elected parliament, the Imperial Diet, meets in 1890.'], ['United States', 'The Census Bureau declares the western frontier closed in 1890.'], ['East Africa', 'Britain and Germany divide East Africa between them in 1890.']],
+  ypres: [['Ottoman Empire', 'The Ottomans have joined the war on Germany\'s side (November 1914).'], ['Africa', 'British, French and German colonial armies are fighting in Africa.'], ['Mexico', 'The Mexican Revolution is still raging.']],
 };
 
 // End-of-level Context Builder.
@@ -683,4 +701,5 @@ export const BRIDGE = {
   4: { q: 'Level 3\'s empires were mostly land-based. Which development from Level 2 helps explain why Europeans went to sea after 1450?', options: [{ t: 'Asian goods reached Europe only through Muslim and Italian middlemen, which made them expensive', ok: true }, { t: 'Europeans had lost interest in Asian goods after the Black Death killed so many buyers' }, { t: 'The Mongol khans invited European ships to sail directly to China and trade there' }, { t: 'Europe\'s new factories needed raw materials and markets that only the Americas had' }], why: 'Level 4 follows the sea routes that went around those middlemen.' },
   5: { q: 'Level 4 built an Atlantic world of colonies, silver and slavery. Which development grew out of it and led toward revolution?', options: [{ t: 'Colonial elites grew wealthy and came to resent imperial taxes and control', ok: true }, { t: 'Colonies stopped trading with Europe and became self-sufficient by 1700' }, { t: 'Enslaved people had been freed everywhere in the Americas by 1700' }, { t: 'Mongol armies invaded the Americas and weakened the European empires' }], why: 'Level 5 is the age of Atlantic revolutions.' },
   6: { q: 'Level 5 ended with industrial Britain and the Atlantic revolutions. Which development from Level 5 most shaped Level 6?', options: [{ t: 'Industrialization gave a few states the steamships, guns and need for markets to build empires', ok: true }, { t: 'The revolutions ended all European monarchies, so the old empires broke apart everywhere' }, { t: 'Slavery was abolished everywhere, so colonies lost all their value to Europe' }, { t: 'Factories closed across Europe, forcing workers to emigrate to Asia' }], why: 'Level 6 is about the consequences of industrialization.' },
+  7: { q: 'Level 6 ended with industrial empires competing for colonies around the world. Which development from Level 6 helped lead to World War I?', options: [{ t: 'Imperial rivalry and an arms race between industrial powers', ok: true }, { t: 'The end of all European empires in Africa and Asia by 1900' }, { t: 'A worldwide ban on steamships and railways in 1910' }, { t: 'China and Japan uniting to conquer Europe' }], why: 'Level 7 begins with the empires turning on each other.' },
 };

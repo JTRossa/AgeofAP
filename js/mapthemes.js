@@ -33,6 +33,11 @@ export const THEMES = {
     sea: ['#2f5f78', '#386a84', '#28546a'], tint: 0xb08a5a, tintK: 0.12, frame: 0x3a2a1a,
     labelBg: 'rgba(40,30,22,0.88)', labelColor: '#f2d9a0',
   },
+  7: { // Global Conflict: storm-dark skies, searchlights and front lines
+    sky: 0x1c2230, fogNear: 70, fogFar: 210, hemi: [0xc8d0e0, 0x20242c, 1.05], sun: [0xc8d0e8, 1.5],
+    sea: ['#23384a', '#2a4254', '#1e3040'], tint: 0x5a6a5a, tintK: 0.3, frame: 0x22262e,
+    labelBg: 'rgba(20,24,32,0.9)', labelColor: '#e8e0c8',
+  },
 };
 
 // Build animated props for a level. ctx = { scene, toXZ, groundY, lowGfx }. Returns list of update(dt, t).
@@ -44,6 +49,7 @@ export function buildThemeProps(level, ctx) {
   // a dashed route over a list of [lon, lat] points
   function route(pts, color, y = 0.35, dash = 1.4) {
     const curve = new THREE.CatmullRomCurve3(pts.map(([lo, la]) => P(lo, la, y)), false, 'centripetal');
+    if (color == null) return curve;
     const len = curve.getLength(), n = Math.max(2, Math.floor(len / dash));
     const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.08, dash * 0.55), mat(color), n);
     const o = new THREE.Object3D();
@@ -211,6 +217,21 @@ export function buildThemeProps(level, ctx) {
     mover(steamer(), cape, 0.007, 0.3, true);
     const pac = route([[121.5, 31], [135, 34], [139.7, 35.3]], 0xf2d9a0, 0.3);
     mover(steamer(), pac, 0.03, 0, true);
+  }
+  if (level === 7) {
+    // front lines of World War I, drawn in red
+    route([[2.6, 51.1], [2.9, 50.8], [2.8, 50.3], [3.3, 49.4], [4.8, 49.3], [5.4, 49.2], [6.8, 48.3], [7.2, 47.5]], 0xc83a2a, 1.3, 0.9);
+    route([[24, 57], [26, 54], [26, 52], [25.5, 50], [26, 48.3], [27, 45.5]], 0xc83a2a, 1.3, 0.9);
+    // searchlights sweeping over capitals at war
+    for (const [lon, lat, ph] of [[-0.1, 51.5, 0], [13.4, 52.5, 1.5], [121.5, 31.2, 3], [30.3, 59.9, 4.5], [139.7, 35.7, 2]]) {
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(0.9, 9, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff6c8, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
+      beam.geometry.translate(0, -4.5, 0); const pivot = new THREE.Group(); pivot.position.copy(P(lon, lat, groundY(lon, lat) + 0.2)); beam.rotation.x = Math.PI; pivot.add(beam); scene.add(pivot);
+      ups.push((dt, t) => { pivot.rotation.z = Math.sin(t * 0.7 + ph) * 0.6; pivot.rotation.x = Math.cos(t * 0.5 + ph) * 0.4; });
+    }
+    // biplanes patrolling over the fronts
+    const plane = () => { const g = new THREE.Group(); g.add(box(0.25, 0.25, 1.3, 0x6a5a3a)); const w1 = box(2, 0.05, 0.45, 0xc8b88a); w1.position.y = 0.15; g.add(w1); const w2 = box(2, 0.05, 0.45, 0xc8b88a); w2.position.y = 0.45; g.add(w2); const tl = box(0.7, 0.05, 0.3, 0xc8b88a); tl.position.set(0, 0.15, -0.6); g.add(tl); return g; };
+    const patrol = route([[-2, 52.5], [4, 51.5], [8, 48], [2, 47], [-2, 50], [-2, 52.5]], null, 3.4);
+    mover(plane(), patrol, 0.03, 0); mover(plane(), patrol, 0.03, 0.5);
   }
   return ups;
 }

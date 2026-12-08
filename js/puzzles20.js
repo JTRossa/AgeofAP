@@ -28,15 +28,15 @@ const FLEET_TEXT = [
   { title: 'The blockade', tip: 'A row with 0 is all water. Around every ship square, the diagonal squares must be water. Use that to fence ships in.', fact: 'In 1617, at the Battle of Playa Honda, a Spanish fleet defeated the Dutch blockade. Many of the Spanish crews were Filipino sailors and soldiers.' },
   { title: 'The great fleet', tip: 'Eight by eight, seven ships. Find the long ship first: only a few rows or columns have room for it.', fact: 'The Dutch never took Manila. Instead they built their Asian empire from Batavia, on Java, and took the spice trade by force from the Portuguese.' },
 ];
-function fleetStage(lv, idx) {
+function fleetStage(lv, idx, C = { levels: FLEET, text: FLEET_TEXT, name: 'The Dutch Blockade', ship: '⛵', shipName: 'Ship square', water: '〰', waterName: 'Open water', fleetLabel: 'Fleet to find', win: 'Every Dutch ship is found! The galleons can slip past.' }) {
   return new Promise(resolve => {
-    const T = FLEET_TEXT[idx], N = lv.n, key = (r, c) => r * N + c;
+    const T = C.text[idx], N = lv.n, key = (r, c) => r * N + c;
     const sol = new Set(lv.ships.flat().map(([r, c]) => key(r, c)));
     const fixed = new Map([...lv.shipHint.map(([r, c]) => [key(r, c), 1]), ...lv.waterHint.map(([r, c]) => [key(r, c), 2])]);
     const st = new Map(fixed); let hints = 0, done = false;
-    H.openModal(`<div class="game-head"><h2>The Dutch Blockade · ${T.title} (${idx + 1}/${FLEET.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="bsExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="bsExit">✕ Leave</button></div>
       <div class="mn-wrap"><div><div class="bs-grid" id="bsGrid" style="--n:${N}"></div></div>
-      <div class="mn-side"><p class="bs-fleet" id="bsFleet"></p><ul class="cv-legend"><li><span class="cv-k">⛵</span> Ship square</li><li><span class="cv-k">〰</span> Open water</li><li><span class="cv-k">3</span> Ship squares in that line</li></ul>
+      <div class="mn-side"><p class="bs-fleet" id="bsFleet"></p><ul class="cv-legend"><li><span class="cv-k">${C.ship}</span> ${C.shipName}</li><li><span class="cv-k">${C.water}</span> ${C.waterName}</li><li><span class="cv-k">3</span> ${C.countName || 'Ship squares in that line'}</li></ul>
       <div class="kx-actions"><button class="gbtn" id="bsHint">💡 Hint</button><button class="gbtn" id="bsClear">↺ Clear</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
@@ -52,15 +52,15 @@ function fleetStage(lv, idx) {
       for (let c = 0; c < N; c++) h += `<div class="bs-c num${colN(c) === lv.cols[c] ? ' ok' : colN(c) > lv.cols[c] ? ' over' : ''}">${lv.cols[c]}</div>`;
       for (let r = 0; r < N; r++) {
         h += `<div class="bs-c num${rowN(r) === lv.rows[r] ? ' ok' : rowN(r) > lv.rows[r] ? ' over' : ''}">${lv.rows[r]}</div>`;
-        for (let c = 0; c < N; c++) { const k = key(r, c), v = st.get(k) || 0; h += `<button class="bs-c cell s${v}${fixed.has(k) ? ' fixed' : ''}" data-k="${k}">${v === 1 ? '⛵' : v === 2 ? '〰' : ''}</button>`; }
+        for (let c = 0; c < N; c++) { const k = key(r, c), v = st.get(k) || 0; h += `<button class="bs-c cell s${v}${fixed.has(k) ? ' fixed' : ''}" data-k="${k}">${v === 1 ? C.ship : v === 2 ? C.water : ''}</button>`; }
       }
       $('bsGrid').innerHTML = h;
       const lens = groups().map(g => g.length), want = lv.fleet.slice().sort((a, b) => b - a);
-      $('bsFleet').innerHTML = '<b>Fleet to find:</b><br>' + want.map(L => { const i = lens.indexOf(L); if (i >= 0) lens.splice(i, 1); return `<span class="bs-ship${i >= 0 ? ' found' : ''}">${'▮'.repeat(L)}</span>`; }).join(' ');
-      $('gStats').innerHTML = `Ships ${[...st.values()].filter(v => v === 1).length}/${sol.size} squares · Hints ${hints}`;
+      $('bsFleet').innerHTML = '<b>' + C.fleetLabel + ':</b><br>' + want.map(L => { const i = lens.indexOf(L); if (i >= 0) lens.splice(i, 1); return `<span class="bs-ship${i >= 0 ? ' found' : ''}">${'▮'.repeat(L)}</span>`; }).join(' ');
+      $('gStats').innerHTML = `${C.statLabel || 'Ships'} ${[...st.values()].filter(v => v === 1).length}/${sol.size} squares · Hints ${hints}`;
       document.querySelectorAll('.bs-c.cell').forEach(b => b.onclick = () => tap(+b.dataset.k));
       if (!done && [...sol].every(k => st.get(k) === 1) && [...st.entries()].every(([k, v]) => v !== 1 || sol.has(k))) {
-        done = true; sfx.right(); $('bsGrid').classList.add('win'); tip('Every Dutch ship is found! The galleons can slip past.');
+        done = true; sfx.right(); $('bsGrid').classList.add('win'); tip(C.win);
         setTimeout(() => resolve({ stars: hints === 0 ? 3 : hints <= 2 ? 2 : 1, hints }), 1500);
       }
     }
@@ -80,13 +80,14 @@ function fleetStage(lv, idx) {
     draw();
   });
 }
-export async function dutchBlockade(progress = null) {
+export async function dutchBlockade(progress = null, cfg = {}) {
+  const C = { levels: FLEET, text: FLEET_TEXT, name: 'The Dutch Blockade', ship: '⛵', shipName: 'Ship square', water: '〰', waterName: 'Open water', fleetLabel: 'Fleet to find', win: 'Every Dutch ship is found! The galleons can slip past.', next: 'The enemy is spotted!', last: 'The blockade is broken!', btn: 'Next patrol ▸', ...cfg };
   const results = progress && progress.results ? progress.results.slice() : [];
-  for (let s = results.length; s < FLEET.length; s++) {
-    const r = await fleetStage(FLEET[s], s);
+  for (let s = results.length; s < C.levels.length; s++) {
+    const r = await fleetStage(C.levels[s], s, C);
     if (r.exit) { H.closeModal(); return { exited: true, progress: { results } }; }
     results.push(r);
-    await stageCard({ title: s < FLEET.length - 1 ? 'The enemy is spotted!' : 'The blockade is broken!', stars: r.stars, lines: [`Hints: ${r.hints}`], astro: FLEET_TEXT[s].fact, btn: s < FLEET.length - 1 ? 'Next patrol ▸' : 'Continue' });
+    await stageCard({ title: s < C.levels.length - 1 ? C.next : C.last, stars: r.stars, lines: [`Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.btn : 'Continue' });
   }
   H.closeModal();
   return { stars: avgStars(results) };
