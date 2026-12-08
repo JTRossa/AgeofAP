@@ -791,3 +791,13 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .mm-slot { width: 46px; height: 46px; border: 2px dashed #8a6a4a; border-radius: 8px; background: #fffaf0; font-size: 24px; cursor: pointer; }
 .mm-slot.lock { border-style: solid; border-color: #d4a017; background: #fff1c4; }
 .mm-pal { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; } .mm-s { font-size: 22px; min-width: 46px; }
+/* ---- Saint-Domingue: The Secret Paths (Numberlink) ---- */
+.nl-grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(100%, calc(var(--n) * 52px + 10px)); gap: 0; border: 3px solid var(--ink); border-radius: 10px; padding: 3px; background: #3a4a2a; touch-action: none; user-select: none; }
+.nl-c { aspect-ratio: 1; position: relative; background: #6a7a4a; border: 1px solid rgba(0,0,0,.15); cursor: pointer; }
+.nl-c.on { background: color-mix(in srgb, var(--pc) 25%, #6a7a4a); }
+.nl-c i { position: absolute; background: var(--pc); }
+.nl-c .nl-u { left: 38%; width: 24%; top: 0; height: 62%; } .nl-c .nl-d { left: 38%; width: 24%; bottom: 0; height: 62%; }
+.nl-c .nl-l { top: 38%; height: 24%; left: 0; width: 62%; } .nl-c .nl-r { top: 38%; height: 24%; right: 0; width: 62%; }
+.nl-end { position: absolute; inset: 12%; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #f6eed8; border: 3px solid var(--pc); font-size: 18px; z-index: 1; }
+.nl-grid.win { box-shadow: 0 0 0 4px #d4a017; }
+.nl-key span { display: inline-block; border: 3px solid; border-radius: 50%; width: 30px; height: 30px; text-align: center; line-height: 24px; background: #f6eed8; margin: 2px; }

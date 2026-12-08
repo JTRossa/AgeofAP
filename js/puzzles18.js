@@ -28,11 +28,11 @@ const CHIN_TEXT = [
   { title: 'The great garden', tip: 'Nine by nine. A prime number like 5 or 7 can only be a straight line. Use that.', fact: 'After the conquest the Spanish drained much of the lake to stop floods. Mexico City is still sinking into the old lake bed, in places by 30 centimeters a year.' },
 ];
 const COLS = ['#7fb069', '#e6aa68', '#9fc5e8', '#d4a5c9', '#f2d16b', '#a3c4a0', '#e89f86', '#b5a6e0', '#8ecfc9', '#d9c27a', '#c9a48a', '#9ab8d9', '#e0b0b0', '#b9d38a'];
-function chinStage(lv, idx) {
+function chinStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = CHIN_TEXT[idx], N = lv.n, clue = new Map(lv.clues.map(([r, c, a]) => [r * N + c, a]));
+    const T = C.text[idx], N = lv.n, clue = new Map(lv.clues.map(([r, c, a]) => [r * N + c, a]));
     let rects = [], pend = null, hints = 0, done = false, nid = 0;
-    H.openModal(`<div class="game-head"><h2>Chinampas · ${T.title} (${idx + 1}/${CHIN.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="shExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="shExit">✕ Leave</button></div>
       <div class="mn-wrap"><div><div class="sh-grid" id="shGrid" style="--n:${N}"></div></div>
       <div class="mn-side"><ul class="cv-legend"><li><span class="cv-k">6</span> A plot of 6 squares</li><li><span class="cv-k" style="background:#7fb069"></span> A finished plot</li><li><span class="cv-k" style="background:#e46a5a"></span> Wrong size or number</li></ul>
       <div class="kx-actions"><button class="gbtn" id="shHint">💡 Hint</button><button class="gbtn" id="shClear">↺ Clear</button></div></div></div>${tipBox('gTipText')}`);
@@ -57,7 +57,7 @@ function chinStage(lv, idx) {
       $('gStats').innerHTML = `Garden ${cov}/${N * N} · Hints ${hints}`;
       document.querySelectorAll('.sh-c').forEach(b => b.onclick = () => tap(+b.dataset.k));
       if (!done && cov === N * N && rects.every(ok)) {
-        done = true; sfx.right(); $('shGrid').classList.add('win'); tip('The garden is laid out! Every plot has its number.');
+        done = true; sfx.right(); $('shGrid').classList.add('win'); tip(C.win);
         setTimeout(() => resolve({ stars: hints === 0 ? 3 : hints <= 2 ? 2 : 1, hints }), 1400);
       }
     }
@@ -83,13 +83,14 @@ function chinStage(lv, idx) {
     draw();
   });
 }
-export async function chinampas(progress = null) {
+export async function chinampas(progress = null, cfg = {}) {
+  const C = { levels: CHIN, text: CHIN_TEXT, name: 'Chinampas', win: 'The garden is laid out! Every plot has its number.', done: 'The garden grows!', next: 'Next garden ▸', ...cfg };
   const results = progress && progress.results ? progress.results.slice() : [];
-  for (let s = results.length; s < CHIN.length; s++) {
-    const r = await chinStage(CHIN[s], s);
+  for (let s = results.length; s < C.levels.length; s++) {
+    const r = await chinStage(C.levels[s], s, C);
     if (r.exit) { H.closeModal(); return { exited: true, progress: { results } }; }
     results.push(r);
-    await stageCard({ title: 'The garden grows!', stars: r.stars, lines: [`Hints: ${r.hints}`], astro: CHIN_TEXT[s].fact, btn: s < CHIN.length - 1 ? 'Next garden ▸' : 'Continue' });
+    await stageCard({ title: C.done, stars: r.stars, lines: [`Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.next : 'Continue' });
   }
   H.closeModal();
   return { stars: avgStars(results) };
