@@ -717,3 +717,12 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .tn-grid.win .tn-c.tent { background: #ffe08a; }
 .tn-k { background: #8ab85a; font-weight: 900; }
 @media (max-width: 700px) { .tn-wrap { grid-template-columns: 1fr; } }
+/* ---- Beijing: Yin and Yang ---- */
+.yy-wrap { display: grid; grid-template-columns: minmax(240px, 420px) 1fr; gap: 14px; align-items: start; }
+.yy-grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; border: 3px solid var(--ink); border-radius: 10px; padding: 4px; background: #a8281c; }
+.yy-c { aspect-ratio: 1; border: 0; border-radius: 50%; background: #f0d8b8; font-size: 18px; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.yy-c.l { background: #fff6e0; color: #b07a1e; } .yy-c.d { background: #1b1b24; color: #ffd65c; }
+.yy-c.f { box-shadow: inset 0 0 0 3px #d4a017; cursor: default; } .yy-c.bad { box-shadow: inset 0 0 0 3px #ff5a4a; }
+.yy-grid.win { box-shadow: 0 0 16px #ffd65c; }
+.yy-k.l { background: #fff6e0; border-radius: 50%; } .yy-k.d { background: #1b1b24; border-radius: 50%; } .yy-k.f { background: #f0d8b8; box-shadow: inset 0 0 0 2px #d4a017; border-radius: 50%; }
+@media (max-width: 700px) { .yy-wrap { grid-template-columns: 1fr; } }

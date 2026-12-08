@@ -39,11 +39,11 @@ function ringSolve(s0, G, N) {
   }
   return null;
 }
-function ringStage(lv, idx) {
+function ringStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = RING_TEXT[idx], N = lv.n, k = lv.start.length, G = lv.gear;
+    const T = C.text[idx], N = lv.n, k = lv.start.length, G = lv.gear;
     let st = lv.start.slice(), moves = 0, hints = 0, done = false;
-    H.openModal(`<div class="game-head"><h2>Set the Astrolabe · ${T.title} (${idx + 1}/${RINGS.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="asExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="asExit">✕ Leave</button></div>
       <div class="as-wrap"><svg class="as-svg" id="asSvg" viewBox="-110 -110 220 220"></svg>
       <div class="as-side"><div id="asCtl"></div><div class="as-gears" id="asGears"></div>
       <div class="kx-actions"><button class="gbtn" id="asHint">💡 Hint</button><button class="gbtn" id="asReset">↺ Reset</button></div></div></div>${tipBox('gTipText')}`);
@@ -71,7 +71,7 @@ function ringStage(lv, idx) {
       st = st.map((v, j) => ((v + d * G[i][j]) % N + N) % N); moves++; sfx.click(); draw();
       document.querySelectorAll('.as-row').forEach(r => r.classList.remove('hint'));
       if (st.every(v => v === 0)) {
-        done = true; sfx.right(); $('asSvg').classList.add('win'); tip('Every star is on the line. The astrolabe is set!');
+        done = true; sfx.right(); $('asSvg').classList.add('win'); tip(C.win);
         const extra = moves - lv.best + hints * 2;
         setTimeout(() => resolve({ stars: extra <= 0 ? 3 : extra <= 4 ? 2 : 1, moves, hints }), 1500);
       }
@@ -89,13 +89,14 @@ function ringStage(lv, idx) {
     draw();
   });
 }
-export async function setAstrolabe(progress = null) {
+export async function setAstrolabe(progress = null, cfg = {}) {
+  const C = { levels: RINGS, text: RING_TEXT, name: 'Set the Astrolabe', next: 'The stars align!', done: 'Master astronomer!', btn: 'Next instrument ▸', win: 'Every star is on the line. The astrolabe is set!', ...cfg };
   const results = progress && progress.results ? progress.results.slice() : [];
-  for (let s = results.length; s < RINGS.length; s++) {
-    const r = await ringStage(RINGS[s], s);
+  for (let s = results.length; s < C.levels.length; s++) {
+    const r = await ringStage(C.levels[s], s, C);
     if (r.exit) { H.closeModal(); return { exited: true, progress: { results } }; }
     results.push(r);
-    await stageCard({ title: s < RINGS.length - 1 ? 'The stars align!' : 'Master astronomer!', stars: r.stars, lines: [`Turns: ${r.moves} (fewest possible: ${RINGS[s].best}) · Hints: ${r.hints}`], astro: RING_TEXT[s].fact, btn: s < RINGS.length - 1 ? 'Next instrument ▸' : 'Continue' });
+    await stageCard({ title: s < C.levels.length - 1 ? C.next : C.done, stars: r.stars, lines: [`Turns: ${r.moves} (fewest possible: ${C.levels[s].best}) · Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.btn : 'Continue' });
   }
   H.closeModal();
   return { stars: avgStars(results) };
