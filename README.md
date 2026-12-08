@@ -4,12 +4,15 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1 to 5 complete (26 cities), Level 6 in progress (2 of 5)
+## Current build: Levels 1 to 5 complete (26 cities), Level 6 in progress (3 of 5)
 
 ## Level 6 · Consequences of Industrialization (c. 1750 to 1900)
 
 ### Canton (1839 CE, Topics 6.1 and 6.5)
-Howqua's Cohong hall, the Thirteen Factories and the Pearl River in June 1839. Puzzles: **Tea for Silver** (Takuzu with tea and silver: the trade imbalance) and **Lin Zexu's Trenches** (Sokoban: push 20,000 chests of opium into the lime trenches at Humen). Game shows on the Canton System and the Opium War, with Lin Zexu's letter to Queen Victoria as the source. Serious handling of addiction. Calcutta, Kimberley and Singapore are coming next.
+Howqua's Cohong hall, the Thirteen Factories and the Pearl River in June 1839. Puzzles: **Tea for Silver** (Takuzu with tea and silver: the trade imbalance) and **Lin Zexu's Trenches** (Sokoban: push 20,000 chests of opium into the lime trenches at Humen). Game shows on the Canton System and the Opium War, with Lin Zexu's letter to Queen Victoria as the source. Serious handling of addiction. Kimberley and Singapore are coming next.
+
+### Calcutta (1858 CE, Topics 6.1, 6.3 and 6.4)
+Government House, the Writers' Building, the Hooghly ghats with a paddle steamer, Burrabazar and the indigo vats, the month Crown rule begins. Puzzles: **Indigo Plots** (Shikaku) and **The Hooghly Cargo** (knapsack of raw materials for Britain). Game shows on the 1857 rebellion and the Raj, with Queen Victoria's 1858 Proclamation as the source. Serious notes on the rebellion's violence, famines and deindustrialization.
 
 ### Meiji Tokyo (1872 CE, Topics 5.4, 6.2 and 6.3)
 Shinbashi Station on the week the first railway opens, with a steam train that comes and goes, Ginza's new brick streets, old machiya and a samurai gate. Puzzles: **Gas Lamps of Ginza** (Light Up) and **The Land Tax Ledger** (Kakuro). Game shows on Perry, the Meiji Restoration and Japanese imperialism, with Fukuzawa Yukichi's Encouragement of Learning as the source.

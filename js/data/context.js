@@ -410,6 +410,20 @@ export const CONTEXT_Q = {
       'The Safavid shahs made Shi\'a Islam the official religion of Iran and rebuilt Isfahan.',
       'Japan followed the same rationales for imperialism as Europe.'),
   ],
+  calcutta: [
+    ctx('Explain the causes of the Indian Rebellion of 1857.',
+      'For a century the East India Company had seized land and states and raised taxes, while ignoring Indian customs.',
+      'Gandhi\'s Salt March of 1930 brought millions of Indians into the campaign against British rule.',
+      'The new Enfield rifle cartridges had to be bitten open, and soldiers believed they were greased with fat.',
+      'The Meiji government built Japan\'s first railway between Tokyo and Yokohama in 1872.',
+      'The cartridges were the spark; a century of Company rule was the fuel.'),
+    ctx('Explain how industrialization in Britain changed India\'s economy in the 1800s.',
+      'British factories needed raw cotton, indigo and jute and markets for their cloth, so India was made to supply both.',
+      'After independence in 1947, India built steel plants and dams under a series of five-year plans.',
+      'Calcutta\'s first jute mill opened at Rishra, up the Hooghly River, in 1855.',
+      'The Qing emperor sent Lin Zexu to Canton in 1839 to stop the opium trade there.',
+      'India\'s economy was reshaped around British industry.'),
+  ],
 };
 
 // One "connections" question per city, linking it to an earlier city.
@@ -441,6 +455,7 @@ export const LINK_Q = {
   caracas: link('How did Haiti help Simón Bolívar?', 'Haiti gave him refuge, ships and arms, asking him to free the enslaved', 'Haiti declared war on Spain in 1811 and sent its navy to invade Venezuela', 'Haiti sent an army of ten thousand soldiers to capture Caracas in 1808', 'Haiti refused to help him, because it feared Spain would take revenge', 'The Haitian Revolution shaped the revolutions that followed.'),
   canton: link('In Manchester you saw Britain\'s cotton mills. How did industrial Britain shape events in Canton?', 'Britain had the steam-powered navy to force China open to trade', 'Manchester sent many of its child workers to labor on tea farms in China', 'Britain wanted to buy China\'s steam engines and factories', 'There was no connection between Manchester and China', 'Industrialization at home made imperialism abroad possible.'),
   tokyo: link('You saw China lose the Opium War in Canton. How did that shape Japan?', 'It warned Japanese leaders to modernize fast before the same happened to them', 'Japan joined Britain in the Opium War and took a share of the treaty ports', 'It convinced Japan to ban Western ships and technology for another century', 'It had no effect at all, since news of the war never reached Japan', 'Comparison: two Asian responses to industrial imperialism.'),
+  calcutta: link('In Canton you saw opium smuggled into China. Where did most of that opium come from?', 'From British-ruled India, where the Company grew it for export', 'From farms in southern China owned by Hong merchants', 'From Japan, which sold it to pay for its railways', 'From Spanish America, on the Manila galleons', 'Calcutta and Canton were two ends of one trade.'),
 };
 
 // Astro reminds the player of earlier cities when they first arrive.
@@ -472,6 +487,7 @@ export const CALLBACK = {
   caracas: 'Every revolution in this level fed the next: Philadelphia, Paris, Saint-Domingue, and now Caracas. Napoleon helped too, by knocking over Spain\'s king.',
   canton: 'Remember the silver from Potosí and Manila that flowed into China? For two centuries it paid for tea. Now opium is pulling it back out. And the factories you saw in Manchester built the ships that come next.',
   tokyo: 'In Canton you watched British steamships humble the Qing. Japan watched too, and drew a different lesson: if you cannot beat the industrial powers yet, become one.',
+  calcutta: 'Remember the opium chests Lin Zexu destroyed in Canton? They were grown here, in Bengal and Bihar, and auctioned right in this city. Now the Company that ran that trade has been abolished.',
 };
 
 // "Meanwhile..." notes on the map city card: what was happening elsewhere at about the same time.
@@ -504,6 +520,7 @@ export const MEANWHILE = {
   caracas: [['Mexico', 'Father Hidalgo began a revolt in 1810.'], ['Egypt', 'Muhammad Ali massacres the Mamluks in 1811.'], ['England', 'Luddites are smashing textile machines.']],
   canton: [['France', 'Daguerre announces the first practical photography process in 1839.'], ['Ottoman Empire', 'The Tanzimat reforms begin in 1839.'], ['Britain', 'The Chartists petition Parliament for votes for working men.']],
   tokyo: [['Germany', 'Bismarck united Germany into one empire in 1871.'], ['Egypt', 'The Suez Canal, opened in 1869, is changing world shipping.'], ['Britain', 'The secret ballot becomes law in 1872.']],
+  calcutta: [['China', 'The Second Opium War is being fought (1856 to 1860).'], ['United States', 'Lincoln and Douglas debate slavery in Illinois in 1858.'], ['Britain', 'Darwin and Wallace present the theory of natural selection in 1858.']],
 };
 
 // End-of-level Context Builder.
