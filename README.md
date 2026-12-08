@@ -4,7 +4,7 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1 to 6 complete (31 cities), Level 7 in progress (3 of 5)
+## Current build: Levels 1 to 6 complete (31 cities), Level 7 in progress (4 of 5)
 
 ## Level 7 · Global Conflict (c. 1900 to 1945)
 
@@ -16,6 +16,9 @@ The Winter Palace and Palace Square, the cruiser Aurora on the Neva, a barricade
 
 ### Shanghai (October 1937, Topics 7.7 and 7.9)
 Suzhou Creek with the Sihang Warehouse flying the Chinese flag over burning Zhabei, a sandbagged bridge, a refugee camp, a Red Cross station and the Bund with a Japanese cruiser offshore. Puzzles: **Red Cross Supplies** (knapsack) and **The Safe Zone** (Shikaku: dividing Father Jacquinot's refugee zone into shelters). Yang Huimin, Father Jacquinot, H. S. "Newsreel" Wong and a mill owner moving his factory to Chongqing. Serious notes on the bombing of civilians, the Nanjing Massacre and the "comfort women".
+
+### London (October 1940, Topics 7.7 and 7.8)
+A Marylebone street at dusk during the Blitz: terraced houses with taped windows and Anderson shelters, a bombed gap, an Underground station, a red bus, an ARP post, a searchlight battery with sweeping beams, barrage balloons, fires over the docks and the dome of St Paul's. Puzzles: **Anderson Shelters** (Tents) and **Searchlights** (Light Up). Ita Ekpenyon (the Nigerian air raid warden), Churchill, a Polish pilot of 303 Squadron and Ruth, a Kindertransport girl from Berlin. Serious notes on civilian deaths on both sides, the empire's soldiers and the Bengal famine.
 
 ## Level 6 · Consequences of Industrialization (c. 1750 to 1900)
 

@@ -481,6 +481,20 @@ export const CONTEXT_Q = {
       'Commissioner Lin Zexu seized and destroyed more than a thousand tons of British opium at Humen, near Canton, in 1839.',
       'War reshaped Chinese politics.'),
   ],
+  london: [
+    ctx('Explain why Britain was able to avoid defeat in 1940.',
+      'Radar and the RAF stopped Germany winning control of the air, so the planned invasion was postponed.',
+      'Britain and France gave in to Hitler\'s demands over Czechoslovakia at the Munich Conference in September 1938.',
+      'Londoners sheltered in Underground stations, and buses kept running around the bomb craters during the raids.',
+      'British factory owners in Manchester built huge steam-powered cotton mills in the early nineteenth century.',
+      'Technology and air power decided the battle.'),
+    ctx('Explain how World War II affected civilians in Britain.',
+      'Bombing killed over 40,000 people, food was rationed, and women were mobilized for war work.',
+      'After the war, Britain built the welfare state and the National Health Service, which opened in 1948.',
+      'Sid, a bus conductor, ran a game show on the top deck of a number 13 bus in Marylebone.',
+      'The Representation of the People Act of 1918 gave many British women the vote for the first time.',
+      'Total war reached the home front.'),
+  ],
   petrograd: [
     ctx('Explain the causes of the Russian Revolution of 1917.',
       'World War I brought huge losses, food shortages and inflation, and the tsar\'s government had lost the trust of the people.',
@@ -531,6 +545,7 @@ export const LINK_Q = {
   singapore: link('In Kimberley you saw African migrant miners. What did Singapore\'s migrants have in common with them?', 'Both moved far from home for wages in industries feeding the world economy', 'Both were European settlers looking for farmland to buy and settle', 'Both were carried across the Atlantic as enslaved people in chains', 'Both were soldiers sent abroad to fight in the British army', 'Labor migration was a global pattern of Unit 6.'),
   ypres: link('In Level 6 you saw Indian, African and Chinese workers drawn into empires. How did that shape World War I?', 'Empires drew millions of soldiers and laborers from their colonies into the war', 'Colonial peoples were kept entirely out of the war by law', 'The colonies all declared war on Britain and France in 1914', 'The war was fought only in the colonies, never in Europe', 'Global empires made it a world war.'),
   shanghai: link('In Tokyo you saw Meiji Japan modernize. How did that help lead to the war in Shanghai?', 'An industrialized Japan needed raw materials and markets, and its army now had the power to take them', 'Meiji reforms made Japan a pacifist nation that only fought when it was attacked first', 'Japan copied Chinese reforms, and the two empires argued over who had modernized first', 'Western powers forced Japan to invade China, because the Treaty of Versailles made Japan responsible for keeping order there', 'Industrialization plus imperialism.'),
+  london: link('In Ypres you saw World War I. How did that war\'s settlement help lead to the war in 1939?', 'German anger at the Versailles treaty helped Hitler rise, and the war-weary democracies tried appeasement', 'The Versailles treaty made Germany the strongest power in Europe, so it had no reason to change anything', 'World War I ended all empires, so in 1939 there were no colonies left to fight over at all', 'Russia won World War I and then invaded Britain in 1939 to spread the revolution', 'Long-term causes: Versailles, the Depression and appeasement.'),
   petrograd: link('In Ypres you saw the war in the trenches. How did World War I help cause the Russian Revolution?', 'Defeats, huge losses and food shortages destroyed support for the tsar', 'Russia won the war quickly, and the victory made the tsar overconfident', 'The war made Russia rich, so workers demanded a share of the profits', 'Russia stayed neutral, and its people were angry about missing out', 'Total war could break whole states.'),
 };
 
@@ -568,6 +583,7 @@ export const CALLBACK = {
   singapore: 'In Canton you saw silver leave China; in Kimberley, men walking to the mines. Here both stories meet: Chinese and Indian migrants, sending money home from the busiest port in Asia.',
   ypres: 'In Kimberley and Calcutta you saw empires grab land and labor. Now the same empires are fighting each other, with factory-made guns, and pulling their colonies in with them.',
   shanghai: 'In Canton you saw Britain force China open with gunboats in the 1840s. The foreign settlements here are what those treaties built. Now another empire, Japan, wants China, and it does not care whose settlement is in the way.',
+  london: 'In Shanghai you watched the world\'s newspapers report bombs falling on Chinese civilians. Three years later the bombers are over London, and the people who read those papers are now the ones in the shelters.',
   petrograd: 'In Ypres the soldiers were cold and the generals far away. Russia\'s soldiers had it worse, and by 1917 they had stopped believing in the tsar. Tonight, many of them are on the other side of the barricade.',
 };
 
@@ -606,6 +622,7 @@ export const MEANWHILE = {
   singapore: [['Japan', 'Japan\'s first elected parliament, the Imperial Diet, meets in 1890.'], ['United States', 'The Census Bureau declares the western frontier closed in 1890.'], ['East Africa', 'Britain and Germany divide East Africa between them in 1890.']],
   ypres: [['Ottoman Empire', 'The Ottomans have joined the war on Germany\'s side (November 1914).'], ['Africa', 'British, French and German colonial armies are fighting in Africa.'], ['Mexico', 'The Mexican Revolution is still raging.']],
   shanghai: [['Germany', 'Hitler tells his generals he plans to expand by force (the Hossbach meeting, November 1937).'], ['Spain', 'The Spanish Civil War rages; German planes bombed Guernica in April 1937.'], ['Italy', 'Italy, which conquered Ethiopia in 1936, joins the Anti-Comintern Pact (November 1937).']],
+  london: [['Soviet Union', 'Stalin, still allied with Hitler by the Nazi-Soviet Pact, takes over the Baltic states (summer 1940).'], ['Vietnam', 'Japanese troops move into northern French Indochina (September 1940).'], ['United States', 'Roosevelt is elected to a third term (November 1940) and sends Britain old destroyers.']],
   petrograd: [['Western Front', 'The Battle of Passchendaele, near Ypres, is ending in mud (November 1917).'], ['Middle East', 'Britain issues the Balfour Declaration (2 November 1917).'], ['United States', 'American troops are arriving in France after the US entered the war in April 1917.']],
 };
 

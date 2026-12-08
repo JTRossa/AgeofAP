@@ -157,7 +157,7 @@ export const LEVELS = [
   { id: 'ypres', name: 'Ypres', lon: 2.9, lat: 50.85, place: 'Belgium · Christmas 1914', topic: 'Topics 7.3 and 7.4 · World War I', blurb: 'Trenches, telephones and the Christmas truce: why the great powers went to war, and how industry made it a slaughter.', built: true },
   { id: 'petrograd', name: 'Petrograd', lon: 30.3, lat: 59.9, place: 'Russia · October 1917', topic: 'Topics 7.2 and 7.4 · The Russian Revolution', blurb: 'Bread, peace and land: the fall of the tsar and the Bolshevik Revolution.', built: true },
   { id: 'shanghai', name: 'Shanghai', lon: 121.5, lat: 31.2, place: 'China · 1937', topic: 'Topics 7.7 and 7.9 · Japanese invasion', blurb: 'An international city caught in Japan\'s invasion of China.', built: true },
-  { id: 'london', name: 'London', lon: -0.1, lat: 51.5, place: 'Britain · 1940', topic: 'Topics 7.7 and 7.8 · World War II', blurb: 'The Blitz, radar and an empire at war.', built: false },
+  { id: 'london', name: 'London', lon: -0.1, lat: 51.5, place: 'Britain · 1940', topic: 'Topics 7.7 and 7.8 · World War II', blurb: 'The Blitz, radar and an empire at war.', built: true },
   { id: 'berlin1938', name: 'Berlin', lon: 13.4, lat: 52.5, place: 'Nazi Germany · 1938', topic: 'Topics 7.6 and 7.9 · Fascism and the Holocaust', blurb: 'How a dictatorship turned against its own citizens, on the road to genocide.', built: false },
 ],
     labels: [['Western Front', -3, 48.5], ['Eastern Front', 30, 51], ['Russia / USSR', 70, 58], ['Ottoman Empire', 35, 37], ['Japanese Empire', 128, 40], ['British Empire', 78, 22], ['United States', -95, 40]],

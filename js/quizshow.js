@@ -19,12 +19,12 @@ export function quizShow(cfg) {
 
     const intro = () => {
       H.openModal(`<div class="show">
-        <div class="show-lights">${'<i></i>'.repeat(14)}</div>
-        <div class="show-title">ASTRO'S<br><span>TIME TRIVIA</span></div>
+        ${cfg.solemn ? '' : `<div class="show-lights">${'<i></i>'.repeat(14)}</div>`}
+        <div class="show-title">${cfg.solemn ? 'ASTRO\'S<br><span>HISTORY LESSON</span>' : 'ASTRO\'S<br><span>TIME TRIVIA</span>'}</div>
         <div class="show-sub">${cfg.subtitle}</div>
         <div class="show-rules"><div><b>${Q.length}</b> questions</div><div><b>${T}s</b> each</div><div>Streaks <b>multiply</b> points</div><div>2 lifelines: <b>50:50</b> and <b>Phone a friend</b></div></div>
-        <div class="modal-astro"><div class="astro-icon" style="flex:0 0 34px;height:34px"></div><div><b>Astro:</b> Good evening, Hangzhou! I am your host, and tonight's contestant has already broken one time machine. Let's see if they can break a record!</div></div>
-        <div class="modal-actions" style="justify-content:center"><button class="big secondary" id="qsLater">Maybe later</button><button class="big" id="qsGo">Let's play!</button></div></div>`);
+        <div class="modal-astro"><div class="astro-icon" style="flex:0 0 34px;height:34px"></div><div><b>Astro:</b> ${cfg.intro || (cfg.solemn ? 'No game show today. These are questions about real people and what was done to them. Take your time and answer carefully.' : 'Good evening! I am your host, and tonight\'s contestant has already broken one time machine. Let\'s see if they can break a record!')}</div></div>
+        <div class="modal-actions" style="justify-content:center"><button class="big secondary" id="qsLater">Maybe later</button><button class="big" id="qsGo">${cfg.solemn ? 'Begin' : 'Let\'s play!'}</button></div></div>`);
       $('modal-card').classList.add('show-card');
       $('qsGo').onclick = () => { sfx.quest(); ask(); };
       $('qsLater').onclick = () => { sfx.click(); $('modal-card').classList.remove('show-card'); H.closeModal(); resolve({ exited: true }); };
@@ -54,7 +54,7 @@ export function quizShow(cfg) {
           const mult = Math.min(3, 1 + Math.floor((streak - 1) / 2));
           const pts = (100 + Math.round(left * 4)) * mult; score += pts;
           sfx.right();
-          $('qsFb').innerHTML = `<div class="show-fb ok"><b>${['Correct!', 'Nailed it!', 'The crowd goes wild!', 'Confucius approves!', 'Unstoppable!'][Math.min(4, streak - 1)]}</b> +${pts}${mult > 1 ? ` (×${mult} streak)` : ''}<br>${H.rich(q.why)}</div>`;
+          $('qsFb').innerHTML = `<div class="show-fb ok"><b>${cfg.solemn ? 'Correct.' : ['Correct!', 'Nailed it!', 'The crowd goes wild!', 'Confucius approves!', 'Unstoppable!'][Math.min(4, streak - 1)]}</b> +${pts}${mult > 1 ? ` (×${mult} streak)` : ''}<br>${H.rich(q.why)}</div>`;
         } else {
           streak = 0; sfx.wrong();
           $('qsFb').innerHTML = `<div class="show-fb bad"><b>${k === null ? 'Time\'s up!' : 'Ooh, not quite.'}</b> ${H.rich(q.why)}</div>`;
@@ -87,12 +87,12 @@ export function quizShow(cfg) {
       const pct = correct / Q.length;
       const stars = pct >= 0.9 ? 3 : pct >= 0.65 ? 2 : 1;
       sfx.quest();
-      H.openModal(`<div class="show"><div class="show-lights">${'<i></i>'.repeat(14)}</div>
+      H.openModal(`<div class="show">${cfg.solemn ? '' : `<div class="show-lights">${'<i></i>'.repeat(14)}</div>`}
         <div class="result"><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
         <div class="show-title small">${cfg.title}</div>
         <p class="rline"><b>${correct} / ${Q.length}</b> correct · Final score <b>${score}</b> · Best streak ${best}</p>
-        <div class="modal-astro"><div class="astro-icon" style="flex:0 0 34px;height:34px"></div><div><b>Astro:</b> ${stars === 3 ? 'Outstanding! The audience is throwing paper money. Please do not pick it up, it is still legal tender.' : stars === 2 ? 'Solid performance. Not legendary, but solid.' : 'Well... the audience enjoyed it. For different reasons than you hoped.'}</div></div>
-        <div class="modal-actions" style="justify-content:center"><button class="big secondary" id="qsRe">Play again</button><button class="big" id="qsOk">Continue</button></div></div></div>`);
+        <div class="modal-astro"><div class="astro-icon" style="flex:0 0 34px;height:34px"></div><div><b>Astro:</b> ${cfg.solemn ? (stars === 3 ? 'You understood it well. Now remember it, and the people in it.' : 'Read the explanations again, slowly. This history matters too much to guess at.') : stars === 3 ? 'Outstanding! The audience is throwing paper money. Please do not pick it up, it is still legal tender.' : stars === 2 ? 'Solid performance. Not legendary, but solid.' : 'Well... the audience enjoyed it. For different reasons than you hoped.'}</div></div>
+        <div class="modal-actions" style="justify-content:center"><button class="big secondary" id="qsRe">${cfg.solemn ? 'Try again' : 'Play again'}</button><button class="big" id="qsOk">Continue</button></div></div></div>`);
       $('qsOk').onclick = () => { $('modal-card').classList.remove('show-card'); H.closeModal(); resolve({ stars, correct }); };
       $('qsRe').onclick = () => { sfx.click(); i = 0; score = 0; streak = 0; best = 0; correct = 0; life.fifty = life.phone = true; Q.forEach(q => q.options = shuffle(q.options)); ask(); };
     };
