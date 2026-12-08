@@ -781,3 +781,13 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .sk-c.w b { position: absolute; top: 3px; right: 5px; font-size: 13px; color: #3a2a1a; }
 .sk-c.w.sel { box-shadow: inset 0 0 0 3px #d4a017; background: #f6ecd2; } .sk-c.w.bad { background: #f0b8a8; }
 .sk-grid.win .sk-c.w { background: #d8ecc4; }
+/* ---- Paris: The Queen's Cipher (Mastermind) ---- */
+.mm-wrap { display: flex; gap: 16px; flex-wrap: wrap; }
+.mm-hist { flex: 1 1 260px; max-height: 300px; overflow-y: auto; background: #f6eed8; border: 2px solid #8a6a4a; border-radius: 10px; padding: 8px; }
+.mm-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px dashed #c8b89a; font-size: 20px; }
+.mm-n { width: 22px; font-size: 13px; color: #8a6a4a; } .mm-g { width: 30px; text-align: center; }
+.mm-fb { margin-left: auto; letter-spacing: 2px; font-size: 18px; color: #3a2a1a; } .mm-empty { color: #8a6a4a; font-size: 14px; }
+.mm-side { flex: 0 1 260px; } .mm-cur { display: flex; gap: 6px; margin-bottom: 10px; }
+.mm-slot { width: 46px; height: 46px; border: 2px dashed #8a6a4a; border-radius: 8px; background: #fffaf0; font-size: 24px; cursor: pointer; }
+.mm-slot.lock { border-style: solid; border-color: #d4a017; background: #fff1c4; }
+.mm-pal { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; } .mm-s { font-size: 22px; min-width: 46px; }
