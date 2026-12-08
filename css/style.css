@@ -747,3 +747,13 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .sh-grid.win { box-shadow: 0 0 0 4px #7fb069; }
 .nn-wrap.codex .nn-cell.on { background: #2f7a5a; background-image: none; box-shadow: inset 0 0 0 2px #a8281c; }
 .nn-wrap.codex .nn-grid.win .nn-cell.on { background: #3aa07a; }
+/* ---- Potosí: Ore Carts (Sokoban) ---- */
+.sb-grid { display: grid; grid-template-columns: repeat(var(--w), 1fr); width: min(100%, calc(var(--w) * 46px + 10px)); gap: 0; border: 3px solid var(--ink); border-radius: 10px; padding: 3px; background: #3a2a22; }
+.sb-c { aspect-ratio: 1; border: 0; padding: 0; font-size: 22px; display: flex; align-items: center; justify-content: center; }
+.sb-c.wall { background: #6b4a3a; box-shadow: inset 0 0 0 2px #4a3226; } .sb-c.void { background: transparent; }
+.sb-c.floor { background: #c8a882; cursor: pointer; border: 1px solid rgba(0,0,0,.08); }
+.sb-c.goal { background: #e8e0d0; box-shadow: inset 0 0 0 3px #9a8a6a; } .sb-c.ok { background: #cfe3b8; box-shadow: inset 0 0 0 3px #4f8f3a; }
+.sb-c.hint { animation: hintPulse .7s ease-in-out infinite alternate; }
+.sb-pad { display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; margin: 8px 0; }
+.sb-grid.win { box-shadow: 0 0 0 4px #7fb069; }
+@keyframes hintPulse { from { background: #f2d16b; } to { background: #c8a882; } }

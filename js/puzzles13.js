@@ -27,12 +27,12 @@ const KAK_TEXT = [
   { title: 'The silk accounts', tip: 'Some totals have only one possible set of digits: a run of 2 that totals 3 must be 1 and 2; a run of 2 totaling 17 must be 8 and 9. Start there.', fact: 'Armenian merchants of New Julfa built a trade network from Amsterdam and Venice to India, Manila and Tibet. They kept careful accounts and wrote letters in their own dialect, which helped keep business secret.' },
   { title: 'The great ledger', tip: 'Seven by seven. Where an across run and a down run cross, the digit must fit both. If you get stuck, use a hint.', fact: 'Shah Abbas made raw silk a royal monopoly: only the Shah\'s agents could sell it for export. The profits paid for his army and his new capital.' },
 ];
-function kakStage(lv, idx) {
+function kakStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = KAK_TEXT[idx], N = lv.n, g = lv.grid;
+    const T = C.text[idx], N = lv.n, g = lv.grid;
     const clue = {}; lv.runs.forEach(([d, cells, sum]) => { const [r, c] = cells[0]; const k = d === 'a' ? `${r},${c - 1}` : `${r - 1},${c}`; clue[k] = clue[k] || {}; clue[k][d] = sum; });
     const val = {}; let sel = null, checks = 0, hints = 0, done = false;
-    H.openModal(`<div class="game-head"><h2>The Ledger of New Julfa · ${T.title} (${idx + 1}/${KAK.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="kkExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="kkExit">✕ Leave</button></div>
       <div class="kk-wrap"><div class="kk-grid" id="kkGrid" style="--n:${N}"></div>
       <div class="kk-side"><div class="kk-pad" id="kkPad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(v => `<button class="gbtn" data-v="${v}">${v}</button>`).join('')}<button class="gbtn" data-v="0">⌫</button></div>
       <div class="kx-actions"><button class="gbtn" id="kkHint">💡 Hint</button><button class="gbtn" id="kkReset">↺ Clear</button></div></div></div>${tipBox('gTipText')}`);
@@ -70,7 +70,7 @@ function kakStage(lv, idx) {
       const total = g.join('').replace(/#/g, '').length;
       if (Object.keys(val).length < total) return;
       if (bad().size) { tip('Every square is filled, but some runs are wrong (shown in red).'); return; }
-      done = true; sfx.right(); $('kkGrid').classList.add('win'); tip('The ledger balances! Every account adds up.');
+      done = true; sfx.right(); $('kkGrid').classList.add('win'); tip(C.win);
       setTimeout(() => resolve({ stars: hints === 0 ? 3 : hints <= 2 ? 2 : 1, hints }), 1500);
     }
     $('kkPad').querySelectorAll('button').forEach(b => b.onclick = () => put(+b.dataset.v));
@@ -90,13 +90,14 @@ function kakStage(lv, idx) {
     draw();
   });
 }
-export async function julfaLedger(progress = null) {
+export async function julfaLedger(progress = null, cfg = {}) {
+  const C = { levels: KAK, text: KAK_TEXT, name: 'The Ledger of New Julfa', win: 'The ledger balances! Every account adds up.', done: 'The accounts balance!', last: 'The great ledger is closed!', next: 'Next page ▸', ...cfg };
   const results = progress && progress.results ? progress.results.slice() : [];
-  for (let s = results.length; s < KAK.length; s++) {
-    const r = await kakStage(KAK[s], s);
+  for (let s = results.length; s < C.levels.length; s++) {
+    const r = await kakStage(C.levels[s], s, C);
     if (r.exit) { H.closeModal(); return { exited: true, progress: { results } }; }
     results.push(r);
-    await stageCard({ title: s < KAK.length - 1 ? 'The accounts balance!' : 'The great ledger is closed!', stars: r.stars, lines: [`Hints: ${r.hints}`], astro: KAK_TEXT[s].fact, btn: s < KAK.length - 1 ? 'Next page ▸' : 'Continue' });
+    await stageCard({ title: s < C.levels.length - 1 ? C.done : C.last, stars: r.stars, lines: [`Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.next : 'Continue' });
   }
   H.closeModal();
   return { stars: avgStars(results) };
