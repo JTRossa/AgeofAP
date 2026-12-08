@@ -52,16 +52,16 @@ function knapStage(lv, idx, C) {
     H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="kpExit">✕ Leave</button></div>
       <div class="kp-top"><div class="kp-load" id="kpLoad"></div><div class="kp-val" id="kpVal"></div></div>
       <div class="kp-goods" id="kpGoods"></div>
-      <div class="kx-actions" style="justify-content:center"><button class="gbtn go" id="kpGo">🐪 Depart!</button><button class="gbtn" id="kpHint">💡 Hint</button><button class="gbtn" id="kpReset">↺ Unload all</button></div>${tipBox('gTipText')}`);
+      <div class="kx-actions" style="justify-content:center"><button class="gbtn go" id="kpGo">${C.go || '🐪 Depart!'}</button><button class="gbtn" id="kpHint">💡 Hint</button><button class="gbtn" id="kpReset">↺ Unload all</button></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
     tip(T.tip);
     const W = () => [...sel].reduce((a, i) => a + lv.items[i][2], 0), V = () => [...sel].reduce((a, i) => a + lv.items[i][3], 0);
     function draw() {
       const w = W();
-      $('kpLoad').innerHTML = `<b>Loads: ${w} / ${lv.cap}</b><div class="kp-bar">${Array.from({ length: lv.cap }, (_, i) => `<span class="${i < w ? 'on' : ''}"></span>`).join('')}</div>`;
+      $('kpLoad').innerHTML = `<b>${C.loads || 'Loads'}: ${w} / ${lv.cap}</b><div class="kp-bar">${Array.from({ length: lv.cap }, (_, i) => `<span class="${i < w ? 'on' : ''}"></span>`).join('')}</div>`;
       $('kpVal').innerHTML = `Profit: <b>${V()}</b> ${C.unit}<br><small>Best possible: ${lv.best}</small>`;
-      $('kpGoods').innerHTML = lv.items.map(([n, ic, wt, v], i) => { const on = sel.has(i), can = on || w + wt <= lv.cap; return `<button class="kp-good${on ? ' on' : ''}${can ? '' : ' no'}" data-i="${i}"><span class="kp-ic">${ic}</span><b>${n}</b><small>${wt} load${wt > 1 ? 's' : ''} · ${v} silver</small></button>`; }).join('');
+      $('kpGoods').innerHTML = lv.items.map(([n, ic, wt, v], i) => { const on = sel.has(i), can = on || w + wt <= lv.cap; return `<button class="kp-good${on ? ' on' : ''}${can ? '' : ' no'}" data-i="${i}"><span class="kp-ic">${ic}</span><b>${n}</b><small>${wt} ${C.item || 'load'}${wt > 1 ? 's' : ''} · ${v} ${C.unit}</small></button>`; }).join('');
       document.querySelectorAll('.kp-good').forEach(b => b.onclick = () => toggle(+b.dataset.i));
       $('gStats').textContent = `Tries ${tries} · Hints ${hints}`;
     }
