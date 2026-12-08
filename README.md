@@ -4,7 +4,29 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1, 2 and 3 complete (16 cities)
+## Current build: Levels 1 to 4 complete (21 cities)
+
+## Level 4 · Transoceanic Interconnections (c. 1450 to 1750)
+
+### Elmina (1700 CE, Topics 4.5 to 4.7)
+- **The Strip Loom** (new): Lights Out on grids with exactly one solution (`tools/gen_elmina.py`). **Akan Goldweights**: the balance engine.
+- The Atlantic slave trade, told seriously throughout: the Dutch WIC castle, African states and merchants, the gun-slave cycle, the Middle Passage, resistance. The puzzles are about gold and cloth, never about captives. The Grand Final reviews the level.
+
+### Manila (1620 CE, Topics 4.4 and 4.5)
+- **The Dutch Blockade** (new): Battleships, with revealed squares added until one solution remains (`tools/gen_manila.py`). **Load the Galleon**: knapsack engine with cargo tickets.
+- The galleon trade, silver and China, the Sangleys and the 1603 massacre (serious), the polo labor draft, the VOC, Tokugawa Japan's ban on Christianity.
+
+### Potosí (1600 CE, Topics 4.4 and 4.5)
+- **Ore Carts** (new): Sokoban, fewest steps by BFS, with a live BFS hint (`tools/gen_potosi.py`). **The Royal Fifth**: Kakuro engine.
+- The mita (serious), mercury amalgamation, kurakas, Guaman Poma's letter to the King, silver to China, the price revolution.
+
+### Mexico City (1550 CE, Topics 4.3 and 4.4)
+- **Chinampas** (new): Shikaku, unique solutions (`tools/gen_mexicocity.py`). **Paint the Codex**: nonogram engine.
+- Conquest and smallpox (serious), the viceroy and the encomienda, the New Laws, the Columbian Exchange both ways, Sahagún and the Nahua view.
+
+### Lisbon (1499 CE, Topics 4.1 and 4.2)
+- **The Volta do Mar** (new): sail a fixed Atlantic wind field, fewest moves by BFS (`tools/gen_lisbon.py`). **Beacons of the Tagus**: Light Up engine.
+- Vasco da Gama's return, caravels and astrolabes, God, gold and glory, Zacuto and the expulsion of the Jews, the early slave trade (serious).
 
 ## Level 3 · Land-Based Empires (c. 1450 to 1750)
 
