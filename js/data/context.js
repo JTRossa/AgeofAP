@@ -467,6 +467,20 @@ export const CONTEXT_Q = {
       'The Meiji government built Japan\'s first railway from Tokyo to Yokohama in 1872.',
       'Defensive technology outpaced offensive tactics.'),
   ],
+  petrograd: [
+    ctx('Explain the causes of the Russian Revolution of 1917.',
+      'World War I brought huge losses, food shortages and inflation, and the tsar\'s government had lost the trust of the people.',
+      'Stalin\'s Five-Year Plans from 1928 forced rapid industrialization and the collectivization of farms.',
+      'Women in Petrograd\'s bread queues often waited all night in the freezing cold for a small ration.',
+      'The Meiji government sent the Iwakura Mission to study Western countries from 1871 to 1873.',
+      'War and hunger broke the old regime.'),
+    ctx('Explain why the Bolsheviks gained support in Russia during 1917.',
+      'The Provisional Government kept fighting the war, while the Bolsheviks promised peace, land and bread.',
+      'During the Cold War, the Soviet Union built up a huge arsenal of nuclear weapons to rival the United States.',
+      'John Reed called his eyewitness book about the October Revolution "Ten Days That Shook the World".',
+      'Japanese reformers abolished the samurai class and created a conscript army in the 1870s.',
+      'The Bolsheviks offered what the government would not.'),
+  ],
 };
 
 // One "connections" question per city, linking it to an earlier city.
@@ -502,6 +516,7 @@ export const LINK_Q = {
   kimberley: link('In Calcutta you saw India supply raw materials to Britain. What did Kimberley add to that pattern?', 'Minerals dug by African migrant workers for industrial economies abroad', 'Cotton cloth woven in Africa and sold to British factories', 'Tea grown in Africa for the markets of China and Japan', 'Nothing new, since Kimberley produced the same goods as India', 'The same colonial economy, a new raw material.'),
   singapore: link('In Kimberley you saw African migrant miners. What did Singapore\'s migrants have in common with them?', 'Both moved far from home for wages in industries feeding the world economy', 'Both were European settlers looking for farmland to buy and settle', 'Both were carried across the Atlantic as enslaved people in chains', 'Both were soldiers sent abroad to fight in the British army', 'Labor migration was a global pattern of Unit 6.'),
   ypres: link('In Level 6 you saw Indian, African and Chinese workers drawn into empires. How did that shape World War I?', 'Empires drew millions of soldiers and laborers from their colonies into the war', 'Colonial peoples were kept entirely out of the war by law', 'The colonies all declared war on Britain and France in 1914', 'The war was fought only in the colonies, never in Europe', 'Global empires made it a world war.'),
+  petrograd: link('In Ypres you saw the war in the trenches. How did World War I help cause the Russian Revolution?', 'Defeats, huge losses and food shortages destroyed support for the tsar', 'Russia won the war quickly, and the victory made the tsar overconfident', 'The war made Russia rich, so workers demanded a share of the profits', 'Russia stayed neutral, and its people were angry about missing out', 'Total war could break whole states.'),
 };
 
 // Astro reminds the player of earlier cities when they first arrive.
@@ -537,6 +552,7 @@ export const CALLBACK = {
   kimberley: 'In Calcutta, Indian land grew indigo and cotton for British mills. Here it is diamonds, dug by African men who walked hundreds of miles for the work. Different colony, same logic.',
   singapore: 'In Canton you saw silver leave China; in Kimberley, men walking to the mines. Here both stories meet: Chinese and Indian migrants, sending money home from the busiest port in Asia.',
   ypres: 'In Kimberley and Calcutta you saw empires grab land and labor. Now the same empires are fighting each other, with factory-made guns, and pulling their colonies in with them.',
+  petrograd: 'In Ypres the soldiers were cold and the generals far away. Russia\'s soldiers had it worse, and by 1917 they had stopped believing in the tsar. Tonight, many of them are on the other side of the barricade.',
 };
 
 // "Meanwhile..." notes on the map city card: what was happening elsewhere at about the same time.
@@ -573,6 +589,7 @@ export const MEANWHILE = {
   kimberley: [['Brazil', 'Brazil abolishes slavery in 1888, the last country in the Americas to do so.'], ['Germany', 'Wilhelm II becomes Kaiser in 1888.'], ['Johannesburg', 'The gold rush of 1886 is building a new city overnight.']],
   singapore: [['Japan', 'Japan\'s first elected parliament, the Imperial Diet, meets in 1890.'], ['United States', 'The Census Bureau declares the western frontier closed in 1890.'], ['East Africa', 'Britain and Germany divide East Africa between them in 1890.']],
   ypres: [['Ottoman Empire', 'The Ottomans have joined the war on Germany\'s side (November 1914).'], ['Africa', 'British, French and German colonial armies are fighting in Africa.'], ['Mexico', 'The Mexican Revolution is still raging.']],
+  petrograd: [['Western Front', 'The Battle of Passchendaele, near Ypres, is ending in mud (November 1917).'], ['Middle East', 'Britain issues the Balfour Declaration (2 November 1917).'], ['United States', 'American troops are arriving in France after the US entered the war in April 1917.']],
 };
 
 // End-of-level Context Builder.

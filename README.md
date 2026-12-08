@@ -4,12 +4,15 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1 to 6 complete (31 cities), Level 7 in progress (1 of 5)
+## Current build: Levels 1 to 6 complete (31 cities), Level 7 in progress (2 of 5)
 
 ## Level 7 · Global Conflict (c. 1900 to 1945)
 
 ### Ypres (Christmas 1914, Topics 7.3 and 7.4)
 British and German trenches, no man's land with craters and wire, candlelit trees on the German parapet, a field gun, a signals dugout, falling snow. Puzzles: **Field Telephone Lines** (Numberlink) and **Spot the Guns** (Battleships). The Grand Final is hosted by Kurt Zehmisch in no man's land during the Christmas truce. Serious notes on gas, casualties and colonial soldiers.
+
+### Petrograd (October 1917, Topics 7.2 and 7.4)
+The Winter Palace and Palace Square, the cruiser Aurora on the Neva, a barricade, Smolny, a bread queue and a tram. Puzzles: **The Bread Ledger** (Kakuro) and **Seize the Bridges** (Hashi across the Neva islands). Lenin, Kollontai, Antonov-Ovseenko, John Reed and a soldier of the Women's Battalion. Serious notes on the civil war, the Cheka and the famine of 1932 to 1933.
 
 ## Level 6 · Consequences of Industrialization (c. 1750 to 1900)
 
