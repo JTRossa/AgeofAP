@@ -726,3 +726,12 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .yy-grid.win { box-shadow: 0 0 16px #ffd65c; }
 .yy-k.l { background: #fff6e0; border-radius: 50%; } .yy-k.d { background: #1b1b24; border-radius: 50%; } .yy-k.f { background: #f0d8b8; box-shadow: inset 0 0 0 2px #d4a017; border-radius: 50%; }
 @media (max-width: 700px) { .yy-wrap { grid-template-columns: 1fr; } }
+/* ---- Moscow: Shave the Boyars (Hitori) ---- */
+.ht-wrap { display: grid; grid-template-columns: minmax(240px, 420px) 1fr; gap: 14px; align-items: start; }
+.ht-grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; border: 3px solid var(--ink); border-radius: 10px; padding: 4px; background: #6b3a22; }
+.ht-c { aspect-ratio: 1; border: 0; border-radius: 6px; background: #f2e2c4; font-weight: 800; font-size: 20px; color: #3a2410; cursor: pointer; padding: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+.ht-c.s { background: #3a3a44; color: #ffd65c; font-size: 16px; } .ht-c.s small { position: absolute; top: 2px; left: 4px; font-size: 10px; color: #aaa; }
+.ht-c.k { box-shadow: inset 0 0 0 3px #2f8a4a; } .ht-c.bad { background: #ff9a8a; }
+.ht-grid.win .ht-c:not(.s) { background: #d8f0c8; }
+.ht-k { background: #f2e2c4; } .ht-k.s { background: #3a3a44; color: #ffd65c; } .ht-k.k { box-shadow: inset 0 0 0 2px #2f8a4a; }
+@media (max-width: 700px) { .ht-wrap { grid-template-columns: 1fr; } }

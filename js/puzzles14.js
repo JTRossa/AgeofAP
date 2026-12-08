@@ -27,14 +27,14 @@ const TENT_TEXT = [
   { title: 'The army camp', tip: 'Rows and columns with a 0: fill them with grass first. Then look for trees with only one free side.', fact: 'Mughal nobles, called mansabdars, held ranks that set how many soldiers and horses they had to bring to the emperor\'s army. In return they got the right to collect taxes from lands called jagirs.' },
   { title: 'The emperor\'s great camp', tip: 'Ten by ten, eighteen trees. Mark grass on every square that touches a tent. If you get stuck, ask for a hint.', fact: 'Zamindars, local landholders, collected land taxes from farmers for the empire and kept a share. Under Akbar, taxes were based on careful surveys of land and harvests, set at about a third of the crop.' },
 ];
-function tentStage(lv, idx) {
+function tentStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = TENT_TEXT[idx], N = lv.n;
+    const T = C.text[idx], N = lv.n;
     const tree = new Set(lv.trees.map(([r, c]) => r + ',' + c)), sol = new Set(lv.sol.map(([r, c]) => r + ',' + c));
     const st = {}; let hints = 0, done = false;   // st[k] = 1 tent, 2 grass
-    H.openModal(`<div class="game-head"><h2>The Emperor's Camp · ${T.title} (${idx + 1}/${TENTS.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="tnExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="tnExit">✕ Leave</button></div>
       <div class="tn-wrap"><div class="tn-grid" id="tnGrid" style="--n:${N + 1}"></div>
-      <div class="tn-side"><ul class="cv-legend"><li><span class="cv-k">🌳</span> Shade tree</li><li><span class="cv-k">⛺</span> Tent (1 tap)</li><li><span class="cv-k tn-k">·</span> Grass (2 taps)</li></ul>
+      <div class="tn-side"><ul class="cv-legend"><li><span class="cv-k">${C.treeIc}</span> ${C.treeName}</li><li><span class="cv-k">${C.tentIc}</span> ${C.tentName} (1 tap)</li><li><span class="cv-k tn-k">·</span> Grass (2 taps)</li></ul>
       <div class="kx-actions"><button class="gbtn" id="tnHint">💡 Hint</button><button class="gbtn" id="tnReset">↺ Clear</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
@@ -47,7 +47,7 @@ function tentStage(lv, idx) {
       let h = '<div class="tn-n"></div>' + lv.cols.map((v, c) => `<div class="tn-n${cc[c] === v ? ' ok' : cc[c] > v ? ' over' : ''}">${v}</div>`).join('');
       for (let r = 0; r < N; r++) {
         h += `<div class="tn-n${rc[r] === lv.rows[r] ? ' ok' : rc[r] > lv.rows[r] ? ' over' : ''}">${lv.rows[r]}</div>`;
-        for (let c = 0; c < N; c++) { const k = r + ',' + c; h += tree.has(k) ? `<div class="tn-c tree">🌳</div>` : `<button class="tn-c${st[k] === 1 ? ' tent' : st[k] === 2 ? ' grass' : ''}${touch.has(k) ? ' bad' : ''}" data-k="${k}">${st[k] === 1 ? '⛺' : st[k] === 2 ? '·' : ''}</button>`; }
+        for (let c = 0; c < N; c++) { const k = r + ',' + c; h += tree.has(k) ? `<div class="tn-c tree">${C.treeIc}</div>` : `<button class="tn-c${st[k] === 1 ? ' tent' : st[k] === 2 ? ' grass' : ''}${touch.has(k) ? ' bad' : ''}" data-k="${k}">${st[k] === 1 ? C.tentIc : st[k] === 2 ? '·' : ''}</button>`; }
       }
       $('tnGrid').innerHTML = h;
       $('gStats').innerHTML = `Tents ${tl.length}/${lv.trees.length} · Hints ${hints}`;
@@ -55,29 +55,30 @@ function tentStage(lv, idx) {
     }
     function check() {
       const tl = tents(); if (tl.length !== sol.size) return;
-      if (tl.every(k => sol.has(k))) { done = true; sfx.right(); $('tnGrid').classList.add('win'); tip('The camp is pitched! Every tree has its tent, and no tents touch.'); setTimeout(() => resolve({ stars: hints === 0 ? 3 : hints <= 2 ? 2 : 1, hints }), 1500); }
-      else tip('The right number of tents, but some are in the wrong places. Check that every tree has its own tent and that no tents touch.');
+      if (tl.every(k => sol.has(k))) { done = true; sfx.right(); $('tnGrid').classList.add('win'); tip(C.win); setTimeout(() => resolve({ stars: hints === 0 ? 3 : hints <= 2 ? 2 : 1, hints }), 1500); }
+      else tip(C.wrong);
     }
     $('tnReset').onclick = () => { if (done) return; for (const k in st) delete st[k]; sfx.click(); draw(); };
     $('tnHint').onclick = () => {
       if (done) return;
       const wrong = tents().find(k => !sol.has(k));
       hints++; sfx.talk();
-      if (wrong) { delete st[wrong]; tip('Hint: I took down a tent that does not belong.'); draw(); return; }
+      if (wrong) { delete st[wrong]; tip(C.hintOff); draw(); return; }
       const miss = [...sol].find(k => st[k] !== 1);
-      if (miss) { st[miss] = 1; tip('Hint: I pitched one tent for you.'); draw(); check(); }
+      if (miss) { st[miss] = 1; tip(C.hintOn); draw(); check(); }
     };
     $('tnExit').onclick = () => { sfx.click(); resolve({ exit: true }); };
     draw();
   });
 }
-export async function emperorCamp(progress = null) {
+export async function emperorCamp(progress = null, cfg = {}) {
+  const C = { levels: TENTS, text: TENT_TEXT, name: 'The Emperor\'s Camp', treeIc: '🌳', treeName: 'Shade tree', tentIc: '⛺', tentName: 'Tent', win: 'The camp is pitched! Every tree has its tent, and no tents touch.', wrong: 'The right number of tents, but some are in the wrong places. Check that every tree has its own tent and that no tents touch.', hintOff: 'Hint: I took down a tent that does not belong.', hintOn: 'Hint: I pitched one tent for you.', next: 'The camp is ready!', done: 'The emperor can march!', btn: 'Next camp ▸', ...cfg };
   const results = progress && progress.results ? progress.results.slice() : [];
-  for (let s = results.length; s < TENTS.length; s++) {
-    const r = await tentStage(TENTS[s], s);
+  for (let s = results.length; s < C.levels.length; s++) {
+    const r = await tentStage(C.levels[s], s, C);
     if (r.exit) { H.closeModal(); return { exited: true, progress: { results } }; }
     results.push(r);
-    await stageCard({ title: s < TENTS.length - 1 ? 'The camp is ready!' : 'The emperor can march!', stars: r.stars, lines: [`Hints: ${r.hints}`], astro: TENT_TEXT[s].fact, btn: s < TENTS.length - 1 ? 'Next camp ▸' : 'Continue' });
+    await stageCard({ title: s < C.levels.length - 1 ? C.next : C.done, stars: r.stars, lines: [`Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.btn : 'Continue' });
   }
   H.closeModal();
   return { stars: avgStars(results) };
