@@ -32,10 +32,11 @@ export function quizShow(cfg) {
 
     const ask = () => {
       const q = Q[i];
-      let left = T, answered = false, removed = new Set();
+      const QT = T + (q.tag ? 15 : 0); let left = QT, answered = false, removed = new Set();
       H.openModal(`<div class="show">
         <div class="show-top"><button class="gbtn exit-btn" id="qsExit" title="Leave and come back later">✕ Leave</button><span>Question <b>${i + 1}</b> / ${Q.length}</span><span class="streak${streak >= 2 ? ' hot' : ''}">Streak ×${Math.min(3, 1 + Math.floor(streak / 2))}</span><span>Score <b>${score}</b></span></div>
         <div class="show-timer"><i id="qsT"></i></div>
+        ${q.tag ? `<div class="q-tag ${q.tag.toLowerCase()}">${q.tag === 'Context' ? '🧭 AP skill: Contextualization' : '🔗 Connections'}</div>` : ''}
         ${q.source ? `<div class="source"><div class="src-h">${q.source.h}</div>${q.source.text}</div>` : ''}
         <div class="show-q">${H.rich(q.q)}</div>
         <div class="show-opts">${q.options.map((o, k) => `<button class="show-opt" data-k="${k}"><span class="lt">${'ABCD'[k]}</span>${H.rich(o.t)}</button>`).join('')}</div>
@@ -76,7 +77,7 @@ export function quizShow(cfg) {
       };
       timer = setInterval(() => {
         if (!$('qsT')) { clearInterval(timer); return; }
-        left -= 0.1; $('qsT').style.width = Math.max(0, left / T * 100) + '%';
+        left -= 0.1; $('qsT').style.width = Math.max(0, left / QT * 100) + '%';
         $('qsT').classList.toggle('low', left < 6);
         if (left <= 0) finish(null);
       }, 100);

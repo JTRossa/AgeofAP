@@ -6,6 +6,17 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 ## Current build: Levels 1 to 5 complete (26 cities)
 
+## Contextualization layer (AP skill practice, Levels 1 to 5)
+
+- **Context questions:** every Grand Final has 2 AP-style prompts asking for the best broader context. Wrong answers are deliberately too late, too narrow, or unrelated, and the feedback names which.
+- **Connections:** every city after the first has a question linking it to an earlier city (e.g. Potosí's mine draft and the Inca mit'a in Cusco), and Astro makes a callback to an earlier city when you arrive.
+- **Meanwhile on the map:** each city card lists what was happening elsewhere in the world at about the same date.
+- **Context Builder:** at the end of each level (or any time in teacher mode, via the map's 🧭 button), students pick the 3 best context cards for a real AP-style prompt, choose the sentence that links them to the prompt, then rewrite the paragraph in their own words and copy it for the teacher.
+- **Bridges:** opening a new level asks one question on how the previous level led into it.
+- **Map themes:** each level's map has its own look and moving era props (parchment chart, trade routes, empire banners, galleons, industrial smoke and railways).
+
+All content lives in `js/data/context.js`; map themes in `js/mapthemes.js`.
+
 ## Level 5 · Revolutions (c. 1750 to 1900)
 
 ### Caracas (1811 CE, Topic 5.2)

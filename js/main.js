@@ -34,12 +34,15 @@ import { initPuzzles26 } from './puzzles26.js';
 
 // ---------- City selection ----------
 import { ALL_CITIES } from './data/levels.js';
+import { CONTEXT_Q, LINK_Q, CALLBACK } from './data/context.js';
 export const CITIES = ALL_CITIES;
 const urlCity = new URLSearchParams(location.search).get('city');
 let CITY_ID = urlCity || localStorage.getItem('ageofap.city') || 'hangzhou';
 if (!CITIES.find(c => c.id === CITY_ID)) CITY_ID = 'hangzhou';
 localStorage.setItem('ageofap.city', CITY_ID);
 const C = await import(`./cities/${CITY_ID}.js`);
+// contextualization layer: AP context questions + a cross-city link question join the Grand Final
+if (C.QUIZ_FINAL && !C.QUIZ_FINAL._ctx) { C.QUIZ_FINAL._ctx = true; C.QUIZ_FINAL.questions.push(...(CONTEXT_Q[CITY_ID] || []), ...(LINK_Q[CITY_ID] ? [LINK_Q[CITY_ID]] : [])); }
 const { LEVEL, GLOSSARY, CAST, INTRO, CINEMATIC, OBJECTIVE_START, quests, INVENTIONS } = C;
 const MYSTERY = C.MYSTERY || null;
 const MUSIC = C.MUSIC;
@@ -911,7 +914,7 @@ async function startPlay(first = false) {
   mode = 'play';
   save();
   if (state.exchanged && !state.exchanged.shown) { state.exchanged.shown = true; setTimeout(() => astroBubble(`Exchange Desk: your ${state.exchanged.amount} ${state.exchanged.cur} became <b>${state.exchanged.got} ${CUR}</b>. Different era, different money.`, 7000), 400); save(); }
-  else setTimeout(() => { if (!Object.keys(state.flags).length) astroBubble(C.START_HINT); }, 1200);
+  else setTimeout(() => { if (!Object.keys(state.flags).length) { astroBubble(C.START_HINT); if (CALLBACK[CITY_ID]) setTimeout(() => { if (mode === 'play') astroBubble(CALLBACK[CITY_ID], 9000); }, 7000); } }, 1200);
 }
 
 async function levelComplete() {

@@ -6,6 +6,7 @@ import { LEVELS, ALL_CITIES } from './data/levels.js';
 export { LEVELS };
 import { studTexture } from './world.js';
 import { THEMES, buildThemeProps } from './mapthemes.js';
+import { MEANWHILE, BUILDER, KIND_WHY, BRIDGE } from './data/context.js';
 import { sfx, playMusic, stopMusic, isSfxOn, isMusicOn, setSfx, setMusic, unlock } from './audio.js';
 
 const $ = id => document.getElementById(id);
@@ -241,7 +242,7 @@ function cityCard(c, idx) {
   const prev = CITIES[idx - 1];
   const status = !c.built ? 'Coming soon' : locked ? `Locked: finish ${prev.name} first` : st === 'done' ? `Complete · ${stars} ★ earned` : st === 'progress' ? 'In progress' : 'Not started';
   openModal(`<div class="city-card"><div class="cc-head"><h2>${c.name}</h2><span class="cc-status ${!c.built || locked ? 'lock' : st}">${status}</span></div>
-    <p class="cc-place">${c.place} · ${c.topic}</p><p>${c.blurb}</p>
+    <p class="cc-place">${c.place} · ${c.topic}</p><p>${c.blurb}</p>${MEANWHILE[c.id] ? `<div class="meanwhile"><h4>🌍 Meanwhile, around the world</h4><ul>${MEANWHILE[c.id].map(([w, t]) => `<li><b>${w}:</b> ${t}</li>`).join('')}</ul></div>` : ''}
     <div class="modal-actions"><button class="big secondary" id="ccClose">Back to map</button>${c.built && !locked ? `<button class="big" id="ccGo">${st === 'new' ? 'Travel here ▸' : st === 'done' ? 'Revisit ▸' : 'Continue ▸'}</button>` : ''}</div></div>`);
   $('ccClose').onclick = () => { sfx.click(); closeModal(); };
   if ($('ccGo')) $('ccGo').onclick = () => travel(c.id);
@@ -271,6 +272,7 @@ function showMapHUD() {
   $('title').classList.add('hidden');
   $('map-hud').classList.remove('hidden');
   levelStrip();
+  $('mm-ctx').classList.toggle('hidden', !BUILDER[CUR] || !(TEACHER || CITIES.every(c => statusOf(c.id) === 'done')));
   const next = CITIES[unlockedIndex()];
   const allDone = CITIES.every(c => statusOf(c.id) === 'done');
   $('map-hint').innerHTML = allDone ? `Level ${CUR} complete! Revisit any city, or click a landmark.${levelOpen(CUR + 1) && LEVELS[CUR] && LEVELS[CUR].cities.some(c => c.built) ? ` Level ${CUR + 1} is open: click it in the strip above.` : ' The next level is coming soon.'}` : `Drag to move · scroll to zoom · click a glowing pin or a landmark. Next stop: <b>${next.name}</b>`;
@@ -322,6 +324,82 @@ function playIntro() {
     resolve();
   });
 }
+const shuffleA = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// ---------- Context Builder (end of level): AP contextualization practice ----------
+function contextBuilder(n = CUR) {
+  const B = BUILDER[n]; if (!B) return;
+  const prevMode = mode; mode = 'modal'; sfx.quest();
+  const cards = shuffleA(B.cards), links = shuffleA(B.links);
+  let tries = 0, firstScore = null; const sel = new Set(), locked = new Set();
+  const done = () => { closeModal(); mode = prevMode === 'modal' ? 'map' : prevMode; };
+  const step1 = () => {
+    openModal(`<div class="cb-wrap"><div class="lc-num">LEVEL ${n} · CONTEXT BUILDER</div><h2>Build the context</h2>
+      <p>On the AP exam, you earn a point for describing the <b>broader historical context</b> of a prompt: big developments from <b>before or during</b> the period that help explain it.</p>
+      <div class="cb-prompt">Prompt: ${B.prompt}</div>
+      <div class="cb-step">Step 1 of 3 · Pick the 3 cards that give the best context</div>
+      <div class="cb-cards">${cards.map((c, i) => `<button class="cb-card${locked.has(i) ? ' ok' : ''}" data-i="${i}" ${locked.has(i) ? 'disabled' : ''}>${c.t}${locked.has(i) ? `<small>${KIND_WHY.good}</small>` : ''}</button>`).join('')}</div>
+      <p id="cbMsg" style="min-height:20px"></p>
+      <div class="modal-actions"><button class="big secondary" id="cbClose">Close</button><button class="big" id="cbCheck">Check my 3 cards</button></div></div>`);
+    $('modal-card').classList.add('wide');
+    sel.clear(); locked.forEach(i => sel.add(i));
+    document.querySelectorAll('.cb-card').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i; if (locked.has(i)) return;
+      if (sel.has(i)) sel.delete(i); else if (sel.size < 3) sel.add(i); else { $('cbMsg').textContent = 'You can only pick 3. Click a card again to unpick it.'; return; }
+      b.classList.toggle('sel', sel.has(i)); sfx.click();
+    });
+    $('cbClose').onclick = () => { sfx.click(); done(); };
+    $('cbCheck').onclick = () => {
+      if (sel.size < 3) { $('cbMsg').textContent = 'Pick 3 cards first.'; return; }
+      tries++; let good = 0;
+      document.querySelectorAll('.cb-card').forEach(b => {
+        const i = +b.dataset.i; if (!sel.has(i)) return; const k = cards[i].k;
+        b.classList.remove('sel'); b.classList.add(k === 'good' ? 'ok' : 'bad'); b.disabled = true;
+        b.insertAdjacentHTML('beforeend', `<small>${KIND_WHY[k]}</small>`);
+        if (k === 'good') { good++; locked.add(i); }
+      });
+      if (firstScore === null) firstScore = good;
+      if (good === 3) { sfx.right(); $('cbMsg').innerHTML = '<b>All three are strong context.</b>'; $('cbCheck').textContent = 'Next step ▸'; $('cbCheck').onclick = () => { sfx.click(); step2(); }; }
+      else { sfx.wrong(); $('cbMsg').innerHTML = `<b>${good} of 3</b> are good context. Read why the others miss, then try again.`; $('cbCheck').textContent = 'Try again'; $('cbCheck').onclick = () => { sfx.click(); step1(); }; }
+    };
+  };
+  let linkTries = 0;
+  const step2 = () => {
+    openModal(`<div class="cb-wrap"><div class="lc-num">LEVEL ${n} · CONTEXT BUILDER</div><h2>Connect it to the prompt</h2>
+      <div class="cb-prompt">Prompt: ${B.prompt}</div>
+      <p>Context only earns the point if it is <b>connected to the prompt</b>. Pick the sentence that makes that link best.</p>
+      <div class="cb-step">Step 2 of 3 · Choose the linking sentence</div>
+      <div class="cb-cards" style="grid-template-columns:1fr">${links.map((l, i) => `<button class="cb-card" data-i="${i}">${l.t}</button>`).join('')}</div>
+      <p id="cbMsg" style="min-height:20px"></p>
+      <div class="modal-actions"><button class="big secondary" id="cbClose">Close</button></div></div>`);
+    $('modal-card').classList.add('wide');
+    $('cbClose').onclick = () => { sfx.click(); done(); };
+    document.querySelectorAll('.cb-card').forEach(b => b.onclick = () => {
+      const l = links[+b.dataset.i]; linkTries++;
+      if (l.ok) { sfx.right(); b.classList.add('ok'); document.querySelectorAll('.cb-card').forEach(x => x.disabled = true); setTimeout(() => step3(l.t), 900); }
+      else { sfx.wrong(); b.classList.add('bad'); b.disabled = true; b.insertAdjacentHTML('beforeend', `<small>${l.why}</small>`); }
+    });
+  };
+  const step3 = linkT => {
+    const goods = cards.filter(c => c.k === 'good').map(c => c.t);
+    const para = goods.join(' ') + ' ' + linkT;
+    const score = Math.max(0, (firstScore || 0) + (linkTries === 1 ? 1 : 0));
+    const stars = score >= 4 ? 3 : score >= 3 ? 2 : 1;
+    try { const old = JSON.parse(localStorage.getItem('ageofap.ctx.' + n) || 'null'); if (!old || old.stars < stars) localStorage.setItem('ageofap.ctx.' + n, JSON.stringify({ stars, text: para })); } catch (e) {}
+    sfx.quest();
+    openModal(`<div class="cb-wrap"><div class="lc-num">LEVEL ${n} · CONTEXT BUILDER</div><h2>Your context paragraph</h2>
+      <div class="cb-prompt">Prompt: ${B.prompt}</div>
+      <p class="cb-score"><span class="stars" style="color:#d4a017;font-size:22px">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span> First try: ${firstScore} of 3 cards, linking sentence ${linkTries === 1 ? 'first time' : 'after ' + linkTries + ' tries'}.</p>
+      <div class="cb-step">Step 3 of 3 · Make it yours</div>
+      <p>Here is your paragraph. Now <b>rewrite it in your own words</b> below: add a specific example you saw in this level (a city, a person, a date). Then copy it for your teacher.</p>
+      <textarea class="cb-para" id="cbPara">${para}</textarea>
+      <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> Context first, then your argument. It's like arriving in a city: you check what century it is before you start talking.</div></div>
+      <div class="modal-actions"><button class="big secondary" id="cbCopy">Copy paragraph</button><button class="big" id="cbDone">Done</button></div></div>`);
+    $('modal-card').classList.add('wide');
+    $('cbCopy').onclick = async () => { const t = $('cbPara'); try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); } toast('Paragraph copied'); try { const o = JSON.parse(localStorage.getItem('ageofap.ctx.' + n)); o.text = t.value; localStorage.setItem('ageofap.ctx.' + n, JSON.stringify(o)); } catch (e) {} };
+    $('cbDone').onclick = () => { sfx.click(); done(); };
+  };
+  step1();
+}
 function levelCard(n = 1) {
   const L = LEVELS[n - 1];
   return new Promise(res => {
@@ -329,8 +407,14 @@ function levelCard(n = 1) {
     openModal(`<div class="level-card"><div class="lc-num">LEVEL ${n}</div><h2>${L.title}</h2><p class="lc-years">${L.years}</p>
       <p>${L.intro || ''}</p>
       <p>Visit ${L.cities.length} cities. <b>Cities unlock one at a time</b>: finish a city to open the next.</p>
+      ${BRIDGE[n] ? `<div class="meanwhile"><h4>🔗 Bridge from Level ${n - 1}</h4><p style="margin:2px 0 4px"><b>${BRIDGE[n].q}</b></p><div class="bridge-opts">${shuffleA(BRIDGE[n].options).map(o => `<button class="gbtn" data-ok="${o.ok ? 1 : 0}">${o.t}</button>`).join('')}</div><div id="brFb"></div></div>` : ''}
       <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> ${L.introAstro || ''}</div></div>
       <div class="modal-actions"><button class="big" id="lcOk">Open the map ▸</button></div></div>`);
+    document.querySelectorAll('.bridge-opts button').forEach(b => b.onclick = () => {
+      const ok = b.dataset.ok === '1';
+      if (ok) { sfx.right(); document.querySelectorAll('.bridge-opts button').forEach(x => { x.disabled = true; if (x.dataset.ok === '1') x.style.background = '#cfeed6'; }); $('brFb').innerHTML = `<p style="margin:4px 0"><b>Right.</b> ${BRIDGE[n].why}</p>`; }
+      else { sfx.wrong(); b.disabled = true; b.style.background = '#f6d6cf'; $('brFb').innerHTML = '<p style="margin:4px 0">Not quite. Think about how the last level ended, and try again.</p>'; }
+    });
     $('lcOk').onclick = () => { sfx.click(); closeModal(); mode = prevMode === 'modal' ? 'map' : prevMode; res(); };
   });
 }
@@ -376,6 +460,7 @@ $('btn-load').onclick = () => {
 const syncAudio = () => { $('mm-music').classList.toggle('off', !isMusicOn()); $('mm-music').textContent = isMusicOn() ? '♪ Music: on' : '♪ Music: OFF'; $('mm-sound').textContent = isSfxOn() ? 'Sound: on' : 'Sound: off'; };
 $('mm-music').onclick = () => { unlock(); setMusic(!isMusicOn()); syncAudio(); };
 $('mm-sound').onclick = () => { unlock(); setSfx(!isSfxOn()); syncAudio(); };
+$('mm-ctx').onclick = () => { sfx.click(); contextBuilder(CUR); };
 syncAudio();
 $('mm-menu').onclick = () => {
   const all = { profile: loadJSON(PROFILE_KEY), saves: {} };
@@ -400,8 +485,9 @@ function levelDoneCard() {
     <p>You visited all ${CITIES.length} cities: ${CITIES.map(c => c.name).join(', ')}. <b>${stars} of ${max} stars</b> earned.</p>
     <p>${LV.done || ''}</p>
     <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> ${LV.doneAstro || ''} ${nextOpen ? '' : `Level ${CUR + 1} is still being built.`} Revisit any city to improve your stars.</div></div>
-    <div class="modal-actions">${nextOpen ? `<button class="big secondary" id="ldOk">Stay here</button><button class="big" id="ldNext">On to Level ${CUR + 1} ▸</button>` : '<button class="big" id="ldOk">Back to the map ▸</button>'}</div></div>`);
+    <div class="modal-actions"><button class="big secondary" id="ldCtx">🧭 Context Builder</button>${nextOpen ? `<button class="big secondary" id="ldOk">Stay here</button><button class="big" id="ldNext">On to Level ${CUR + 1} ▸</button>` : '<button class="big" id="ldOk">Back to the map ▸</button>'}</div></div>`);
   $('ldOk').onclick = () => { sfx.click(); closeModal(); };
+  $('ldCtx').onclick = () => { sfx.click(); contextBuilder(CUR); };
   if ($('ldNext')) $('ldNext').onclick = () => { sfx.portal(); location.href = location.pathname + '?map=1&level=' + (CUR + 1); };
 }
 
@@ -430,7 +516,7 @@ function loop() {
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
-window.__map = { cityCard: (i) => cityCard(CITIES[i], i), get mode() { return mode; }, level: CUR, view, showMapHUD, toXZ };
+window.__map = { contextBuilder, levelCard, cityCard: (i) => cityCard(CITIES[i], i), get mode() { return mode; }, level: CUR, view, showMapHUD, toXZ };
 loop();
 $('loading').classList.add('hidden');
 
