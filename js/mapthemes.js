@@ -1,0 +1,201 @@
+// Per-level look for the world map: sky, sea, land tint, lights, and animated era props.
+import * as THREE from 'three';
+import { mat } from './characters.js';
+
+export const THEMES = {
+  1: { // Global Tapestry: an old parchment chart
+    sky: 0xcbb489, fogNear: 110, fogFar: 260, hemi: [0xfff1d6, 0x6a5030, 1.4], sun: [0xffe6b8, 2.0],
+    sea: ['#7fa096', '#8cab9f', '#6e8e84'], tint: 0xc9a66b, tintK: 0.38, frame: 0x4a2e14,
+    labelBg: 'rgba(245,228,190,0.92)', labelColor: '#4a2a10',
+  },
+  2: { // Networks of Exchange: warm golden trade light
+    sky: 0x4a2a18, fogNear: 100, fogFar: 250, hemi: [0xffe2b0, 0x4a3020, 1.35], sun: [0xffcf8a, 2.4],
+    sea: ['#2e7c86', '#3a8b94', '#256a73'], tint: 0xe0b060, tintK: 0.18, frame: 0x6a3a14,
+    labelBg: 'rgba(255,236,190,0.9)', labelColor: '#5a2e08',
+  },
+  3: { // Land-Based Empires: deep crimson and gold
+    sky: 0x3a1218, fogNear: 95, fogFar: 240, hemi: [0xffd8c8, 0x3a1a1a, 1.25], sun: [0xffd8a0, 2.2],
+    sea: ['#2c4470', '#35507e', '#243a60'], tint: 0xa8602a, tintK: 0.12, frame: 0x6a1a1a,
+    labelBg: 'rgba(120,20,28,0.88)', labelColor: '#ffe7a8',
+  },
+  4: { // Transoceanic: bright open-sea blue
+    sky: 0x86c8ee, fogNear: 120, fogFar: 280, hemi: [0xf0fbff, 0x3a5a6a, 1.45], sun: [0xfff6e0, 2.4],
+    sea: ['#1f86c4', '#2a96d4', '#1a74ad'], tint: 0x4fb04a, tintK: 0.05, frame: 0x3a2a1a,
+    labelBg: 'rgba(240,250,255,0.9)', labelColor: '#0e3a5a',
+  },
+  5: { // Revolutions / Industry: coal smoke and grey skies
+    sky: 0x5c5f66, fogNear: 70, fogFar: 200, hemi: [0xdfe2e6, 0x3a3a40, 1.2], sun: [0xe8e0d0, 1.6],
+    sea: ['#3e5a6c', '#48667a', '#34505f'], tint: 0x6a6a68, tintK: 0.28, frame: 0x2e2e32,
+    labelBg: 'rgba(230,226,218,0.9)', labelColor: '#2a2a2e',
+  },
+};
+
+// Build animated props for a level. ctx = { scene, toXZ, groundY, lowGfx }. Returns list of update(dt, t).
+export function buildThemeProps(level, ctx) {
+  const { scene, toXZ, groundY, lowGfx } = ctx;
+  const ups = [];
+  const P = (lon, lat, y) => { const [x, z] = toXZ(lon, lat); return new THREE.Vector3(x, y, z); };
+  const box = (w, h, d, c) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c));
+  // a dashed route over a list of [lon, lat] points
+  function route(pts, color, y = 0.35, dash = 1.4) {
+    const curve = new THREE.CatmullRomCurve3(pts.map(([lo, la]) => P(lo, la, y)), false, 'centripetal');
+    const len = curve.getLength(), n = Math.max(2, Math.floor(len / dash));
+    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.08, dash * 0.55), mat(color), n);
+    const o = new THREE.Object3D();
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, p = curve.getPointAt(u), tg = curve.getTangentAt(u);
+      o.position.copy(p); o.lookAt(p.clone().add(tg)); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+    }
+    scene.add(im);
+    return curve;
+  }
+  // something that travels along a curve, looping (pingpong for return trips)
+  function mover(obj, curve, speed, offset = 0, pingpong = false) {
+    scene.add(obj);
+    ups.push((dt, t) => {
+      let u = (t * speed + offset) % 1, dir = 1;
+      if (pingpong) { u = (t * speed + offset) % 2; if (u > 1) { u = 2 - u; dir = -1; } }
+      const p = curve.getPointAt(u), tg = curve.getTangentAt(u).multiplyScalar(dir);
+      obj.position.copy(p); obj.position.y += Math.sin(t * 3 + offset * 9) * 0.05;
+      obj.lookAt(p.x + tg.x, obj.position.y, p.z + tg.z);
+    });
+  }
+  const ship = (hull, sail, masts = 2, s = 1) => {
+    const g = new THREE.Group();
+    const h = box(0.6, 0.35, 1.8, hull); h.position.y = 0.18; g.add(h);
+    for (let i = 0; i < masts; i++) {
+      const z = masts === 1 ? 0 : -0.5 + i * (1 / (masts - 1));
+      const m = box(0.05, 1.3, 0.05, 0x3a2a1a); m.position.set(0, 0.95, z); g.add(m);
+      const sl = box(0.7, 0.6, 0.04, sail); sl.position.set(0, 1.1, z); g.add(sl);
+    }
+    g.scale.setScalar(s); return g;
+  };
+
+  if (level === 1) {
+    // compass rose in the Atlantic
+    const rose = new THREE.Group();
+    const disk = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 0.12, 40), mat(0xe8d6a8)); rose.add(disk);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(4.0, 0.12, 6, 48), mat(0x6a3a14)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.08; rose.add(ring);
+    for (let i = 0; i < 8; i++) {
+      const big = i % 2 === 0, L = big ? 3.8 : 2.4;
+      const pt = new THREE.Mesh(new THREE.ConeGeometry(big ? 0.55 : 0.35, L, 4), mat(i === 0 ? 0xa8281c : big ? 0x3a2510 : 0xb8902a));
+      pt.rotation.z = -Math.PI / 2; pt.scale.y = 1; pt.position.x = L / 2;
+      const arm = new THREE.Group(); arm.add(pt); arm.rotation.y = -i * Math.PI / 4 + Math.PI / 2; arm.position.y = 0.12; arm.scale.y = 0.15; rose.add(arm);
+    }
+    rose.position.copy(P(-38, 28, 0.1)); scene.add(rose);
+    ups.push((dt, t) => { rose.rotation.y = Math.sin(t * 0.3) * 0.06; });
+    // sea serpents
+    const serpent = (lon, lat, color, ph) => {
+      const g = new THREE.Group(), segs = [];
+      for (let i = 0; i < 7; i++) {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(0.42 - i * 0.03, 10, 8), mat(color)); g.add(s); segs.push(s);
+      }
+      const head = segs[0];
+      for (const sx of [-0.18, 0.18]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), mat(0xfff2c0)); e.position.set(sx, 0.18, 0.28); head.add(e); }
+      const fin = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.45, 4), mat(0xa8281c)); fin.position.y = 0.4; head.add(fin);
+      g.position.copy(P(lon, lat, 0)); scene.add(g);
+      ups.push((dt, t) => {
+        segs.forEach((s, i) => { const a = t * 1.6 + ph - i * 0.9; s.position.set(0, Math.sin(a) * 0.55 - 0.05, -i * 0.62); s.visible = s.position.y > -0.35; });
+        g.rotation.y = ph + t * 0.08;
+        g.position.copy(P(lon + Math.sin(t * 0.1 + ph) * 4, lat + Math.cos(t * 0.1 + ph) * 3, 0));
+      });
+    };
+    serpent(-150, 20, 0x2f8a6a, 0); serpent(-28, -25, 0x3a7a4a, 2); serpent(78, -25, 0x2f6a8a, 4); serpent(-25, 50, 0x4a8a5a, 1);
+  }
+
+  if (level === 2) {
+    const caravan = () => { const g = new THREE.Group(); for (let i = 0; i < 3; i++) { const b = box(0.35, 0.4, 0.7, 0xc8955a); b.position.set(0, 0.35, -i * 0.9); g.add(b); const hump = box(0.3, 0.25, 0.3, 0xa8753a); hump.position.set(0, 0.65, -i * 0.9); g.add(hump); const pack = box(0.5, 0.2, 0.25, [0xa8281c, 0x2e6fb5, 0xd4a017][i]); pack.position.set(0, 0.6, -i * 0.9 - 0.2); g.add(pack); } return g; };
+    const silk = route([[116, 40], [108, 34], [94, 40], [80, 41], [67, 39.6], [59, 37], [51, 35.7], [44, 33.3], [36, 36], [29, 41]], 0xd4a017, 1.35);
+    mover(caravan(), silk, 0.012, 0, true); mover(caravan(), silk, 0.012, 1.0, true);
+    const steppe = route([[106, 47.5], [90, 48], [70, 47], [50, 48.5], [40, 46], [34, 45]], 0xb88a3a, 1.35);
+    mover(caravan(), steppe, 0.015, 0.4, true);
+    const sahara = route([[-3, 16.8], [-4, 22], [0, 27], [10, 30], [20, 30], [31, 30]], 0xc87a2a, 1.25);
+    mover(caravan(), sahara, 0.016, 0.3, true);
+    const indian = route([[113, 22], [110, 12], [104, 2], [95, 6], [80, 6], [75, 10], [65, 14], [52, 13], [45, 12], [43, 2], [40, -6], [39.5, -9]], 0xfff0c0, 0.3);
+    mover(ship(0x6b4423, 0xf2ede0, 1, 1.1), indian, 0.01, 0, true);
+    mover(ship(0x5a3a22, 0xb8402a, 3, 1.3), indian, 0.01, 1.1, true);
+  }
+
+  if (level === 3) {
+    const flags = [[33, 40.5, 0xb8202a, 0xffffff], [53, 30.5, 0x2f8a4a, 0xd4a017], [77, 21.5, 0x1e6a3a, 0xd4a017], [108, 31.5, 0xe8c020, 0x2e6fb5], [70, 55, 0xffffff, 0x2e6fb5], [105, 59.5, 0x2e6fb5, 0xffffff], [12, 47.5, 0xe8c020, 0x1b1b1b], [0, 13.5, 0x8a4a2a, 0xd4a017]];
+    flags.forEach(([lon, lat, c1, c2], k) => {
+      const g = new THREE.Group(), y0 = groundY(lon, lat);
+      const pole = box(0.12, 3.6, 0.12, 0x3a2a1a); pole.position.y = 1.8; g.add(pole);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), mat(0xd4a017)); knob.position.y = 3.7; g.add(knob);
+      const geo = new THREE.PlaneGeometry(1.8, 1.1, 10, 1); geo.translate(0.9, 0, 0);
+      const flag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: c1, side: THREE.DoubleSide, roughness: 0.8 })); flag.position.y = 3.0; g.add(flag);
+      const trimGeo = new THREE.PlaneGeometry(1.8, 0.18, 10, 1); trimGeo.translate(0.9, -0.46, 0.01);
+      const trim = new THREE.Mesh(trimGeo, new THREE.MeshStandardMaterial({ color: c2, side: THREE.DoubleSide })); trim.position.y = 3.0; g.add(trim);
+      g.position.copy(P(lon, lat, y0)); g.traverse(m => { if (m.isMesh) m.castShadow = true; }); scene.add(g);
+      const base = [geo, trimGeo].map(gg => Float32Array.from(gg.attributes.position.array));
+      ups.push((dt, t) => {
+        [geo, trimGeo].forEach((gg, j) => {
+          const a = gg.attributes.position, b = base[j];
+          for (let i = 0; i < a.count; i++) { const x = b[i * 3]; a.array[i * 3 + 2] = b[i * 3 + 2] + Math.sin(x * 2.4 - t * 4 + k) * 0.18 * (x / 1.8); }
+          a.needsUpdate = true;
+        });
+        g.rotation.y = Math.sin(t * 0.4 + k) * 0.25 - 0.4;
+      });
+    });
+    // gunpowder armies on the march between rival empires
+    const march = (pts) => { const c = route(pts, 0xd4a017, 1.4, 1.8); const army = new THREE.Group(); for (let i = 0; i < 4; i++) { const s = box(0.25, 0.5, 0.25, i ? 0xa8281c : 0x2a2a30); s.position.set((i % 2) * 0.35 - 0.17, 0.25, -Math.floor(i / 2) * 0.4); army.add(s); } mover(army, c, 0.02, Math.random(), true); };
+    march([[29, 41], [38, 39.5], [44, 39], [48, 38]]); // Ottoman vs Safavid (Chaldiran)
+    march([[69, 34.5], [72, 31], [77, 28.6]]); // into the Mughal heartland
+  }
+
+  if (level === 4) {
+    const gal = () => ship(0x5a3a22, 0xf2ede0, 3, 1.3);
+    const tri = [[-9, 38.7], [-17, 28], [-17, 15], [-1.3, 5], [-15, 0], [-30, -5], [-38, -13], [-55, 5], [-70, 16], [-76, 18], [-70, 28], [-50, 38], [-25, 42], [-9, 38.7]];
+    const triC = route(tri, 0xffffff, 0.3);
+    mover(gal(), triC, 0.008, 0); mover(ship(0x6b4423, 0xf2ede0, 2, 1.1), triC, 0.008, 0.5);
+    const flota = route([[-96, 19.2], [-88, 23], [-82.4, 23.1], [-75, 28], [-60, 36], [-35, 38], [-15, 37], [-6, 36.8]], 0xf2d060, 0.3);
+    mover(gal(), flota, 0.012, 0.2);
+    // Manila galleon: Acapulco west to the date line, then on to Manila
+    const pacE = route([[-99.9, 16.8], [-120, 14], [-150, 13], [-179, 13]], 0xf2d060, 0.3);
+    const pacW = route([[179, 13], [160, 13], [140, 13.5], [124, 13], [121, 14.6]], 0xf2d060, 0.3);
+    mover(gal(), pacE, 0.02, 0); mover(gal(), pacW, 0.02, 0.5);
+    const cape = route([[-9, 38.7], [-18, 10], [-5, -20], [18.4, -34.5], [35, -28], [45, -10], [60, 5], [75.8, 11.2]], 0xffffff, 0.3);
+    mover(ship(0x6b4423, 0xf2ede0, 2, 1.1), cape, 0.01, 0.3, true);
+  }
+
+  if (level === 5) {
+    // smoking factory chimneys
+    const chim = [[-2.2, 53.5], [-1.5, 52.5], [-3, 55.5], [-75.2, 40], [-71, 42.3], [2.3, 48.8], [7, 51.3], [4.4, 50.8]];
+    const puffs = [];
+    const puffGeo = new THREE.SphereGeometry(0.4, 8, 6);
+    chim.forEach(([lon, lat], k) => {
+      const y0 = groundY(lon, lat);
+      const c = box(0.35, 2.2, 0.35, 0x8a3a2a); c.position.copy(P(lon, lat, y0 + 1.1)); c.castShadow = true; scene.add(c);
+      const n = lowGfx ? 3 : 6;
+      for (let i = 0; i < n; i++) {
+        const m = new THREE.Mesh(puffGeo, new THREE.MeshStandardMaterial({ color: 0x4a4a4e, transparent: true, opacity: 0.6, depthWrite: false }));
+        m.userData = { base: P(lon, lat, y0 + 2.3), ph: i / n + k * 0.13 }; scene.add(m); puffs.push(m);
+      }
+    });
+    ups.push((dt, t) => puffs.forEach(m => {
+      const u = (t * 0.25 + m.userData.ph) % 1, b = m.userData.base;
+      m.position.set(b.x + u * 2.2, b.y + u * 4, b.z - u * 0.8); m.scale.setScalar(0.5 + u * 2); m.material.opacity = 0.65 * (1 - u);
+    }));
+    // steamships across the Atlantic
+    const steamer = () => { const g = new THREE.Group(); const h = box(0.7, 0.4, 2.2, 0x1b1b1b); h.position.y = 0.2; g.add(h); const d = box(0.6, 0.3, 1.2, 0xe8e2d0); d.position.y = 0.55; g.add(d); const f = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.7, 10), mat(0xa8281c)); f.position.y = 1.0; g.add(f); g.scale.setScalar(1.2); return g; };
+    const atl = route([[-3, 53.4], [-10, 52], [-30, 49], [-50, 45], [-65, 42], [-74, 40.6]], 0xbfc4ca, 0.3);
+    mover(steamer(), atl, 0.018, 0, true); mover(steamer(), atl, 0.018, 1.0, true);
+    const sa = route([[-9, 38.7], [-20, 20], [-30, 0], [-38, -13], [-43.2, -22.9]], 0xbfc4ca, 0.3);
+    mover(steamer(), sa, 0.015, 0.4, true);
+    // railway lines with trains
+    const rail = (pts, y) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map(([lo, la]) => P(lo, la, y)), false, 'centripetal');
+      const n = Math.floor(curve.getLength() / 0.7), im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.7, 0.06, 0.14), mat(0x5a3a22), n), o = new THREE.Object3D();
+      for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, p = curve.getPointAt(u), tg = curve.getTangentAt(u); o.position.copy(p); o.lookAt(p.clone().add(tg)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
+      scene.add(im);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, n * 2, 0.05, 4), mat(0x2a2a2e)); tube.position.y = 0.05; scene.add(tube);
+      return curve;
+    };
+    const train = () => { const g = new THREE.Group(); const b = box(0.4, 0.4, 0.9, 0x1e3a1e); b.position.y = 0.3; g.add(b); const s = box(0.12, 0.35, 0.12, 0x1b1b1b); s.position.set(0, 0.65, 0.3); g.add(s); for (let i = 1; i < 3; i++) { const w = box(0.38, 0.32, 0.7, 0x7a2a1a); w.position.set(0, 0.26, -i * 0.85); g.add(w); } return g; };
+    const us = rail([[-74, 40.7], [-75.2, 40], [-80, 40.4], [-84.5, 39.1], [-87.6, 41.9], [-90.2, 38.6]], 1.25);
+    mover(train(), us, 0.02, 0, true);
+    const eu = rail([[-3, 53.4], [-2.2, 53.5], [-1.5, 52.5], [-0.1, 51.5], [2.3, 48.8], [4.4, 50.8], [7, 51.3], [13.4, 52.5]], 1.25);
+    mover(train(), eu, 0.02, 0.5, true);
+  }
+  return ups;
+}

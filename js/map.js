@@ -5,6 +5,7 @@ import { openCreator } from './creator.js';
 import { LEVELS, ALL_CITIES } from './data/levels.js';
 export { LEVELS };
 import { studTexture } from './world.js';
+import { THEMES, buildThemeProps } from './mapthemes.js';
 import { sfx, playMusic, stopMusic, isSfxOn, isMusicOn, setSfx, setMusic, unlock } from './audio.js';
 
 const $ = id => document.getElementById(id);
@@ -43,12 +44,13 @@ renderer.shadowMap.enabled = !lowGfx;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0e2a40);
-scene.fog = new THREE.Fog(0x0e2a40, 90, 240);
+const TH = THEMES[CUR] || {};
+scene.background = new THREE.Color(TH.sky ?? 0x0e2a40);
+scene.fog = new THREE.Fog(TH.sky ?? 0x0e2a40, TH.fogNear ?? 90, TH.fogFar ?? 240);
 const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.5, 600);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
-scene.add(new THREE.HemisphereLight(0xe8f4ff, 0x30404a, 1.3));
-const sun = new THREE.DirectionalLight(0xfff2d6, 2.2); sun.position.set(-60, 120, 80); sun.castShadow = !lowGfx;
+scene.add(new THREE.HemisphereLight(...(TH.hemi || [0xe8f4ff, 0x30404a, 1.3])));
+const sun = new THREE.DirectionalLight(...(TH.sun || [0xfff2d6, 2.2])); sun.position.set(-60, 120, 80); sun.castShadow = !lowGfx;
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -140, right: 140, top: 80, bottom: -80, near: 1, far: 400 }); scene.add(sun);
 
 // Map labels use the game's rounded font (not a serif)
@@ -85,26 +87,29 @@ for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (MASK.rows[r][c
 const landGeo = new THREE.BoxGeometry(1, 1, 1);
 const landMat = new THREE.MeshStandardMaterial({ map: studMap, roughness: 0.7 });
 const land = new THREE.InstancedMesh(landGeo, landMat, cells.length);
-const m4 = new THREE.Matrix4(), col = new THREE.Color();
+const m4 = new THREE.Matrix4(), col = new THREE.Color(), tintCol = new THREE.Color(TH.tint ?? 0xffffff);
 const heights = {};
 cells.forEach(([r, c], i) => {
   const lon = MASK.lon0 + (c + 0.5) * STEP, lat = MASK.lat1 - (r + 0.5) * STEP;
   const [hex, h] = biome(lon, lat);
   const hh = 0.6 * h * (0.9 + noise(c / 4, r / 4) * 0.25);
   m4.makeScale(1, hh, 1); m4.setPosition(c - COLS / 2 + 0.5, hh / 2, r - ROWS / 2 + 0.5);
-  land.setMatrixAt(i, m4); land.setColorAt(i, col.setHex(hex)); heights[r + ',' + c] = hh;
+  land.setMatrixAt(i, m4); col.setHex(hex); if (TH.tint != null) col.lerp(tintCol, TH.tintK); land.setColorAt(i, col); heights[r + ',' + c] = hh;
 });
 land.castShadow = true; land.receiveShadow = true; scene.add(land);
 // ocean baseplate
-const sea = studTexture('#2d6f9a', '#3a7fab', '#245c80', 8); sea.repeat.set(COLS / 4, ROWS / 4);
+const sea = studTexture(...(TH.sea || ['#2d6f9a', '#3a7fab', '#245c80']), 8); sea.repeat.set(COLS / 4, ROWS / 4);
 const ocean = new THREE.Mesh(new THREE.PlaneGeometry(COLS + 40, ROWS + 30), new THREE.MeshStandardMaterial({ map: sea, roughness: 0.4, metalness: 0.1 }));
 ocean.rotation.x = -Math.PI / 2; ocean.position.y = 0.02; ocean.receiveShadow = true; scene.add(ocean);
-const frame = new THREE.Mesh(new THREE.BoxGeometry(COLS + 44, 1.2, ROWS + 34), mat(0x5a3a1a)); frame.position.y = -0.62; scene.add(frame);
+const frame = new THREE.Mesh(new THREE.BoxGeometry(COLS + 44, 1.2, ROWS + 34), mat(TH.frame ?? 0x5a3a1a)); frame.position.y = -0.62; scene.add(frame);
+// era props (routes, ships, banners, smoke) for this level's theme
+const groundY = (lon, lat) => { const [x, z] = toXZ(lon, lat); return heights[Math.floor(z + ROWS / 2) + ',' + Math.floor(x + COLS / 2)] || 0; };
+const themeUps = buildThemeProps(CUR, { scene, toXZ, groundY, lowGfx });
 
 // era labels
 for (const [txt, lon, lat] of ERA_LABELS) {
   const [x, z] = toXZ(lon, lat);
-  const s = label(txt, { bg: 'rgba(255,244,214,0.88)', color: '#3a2510', size: 44 });
+  const s = label(txt, { bg: TH.labelBg || 'rgba(255,244,214,0.88)', color: TH.labelColor || '#3a2510', size: 44 });
   s.scale.multiplyScalar(3.4); s.position.set(x, 4.5, z); s.material.depthTest = true; s.material.opacity = 0.9; s.renderOrder = 1; scene.add(s);
 }
 
@@ -406,6 +411,7 @@ const ease = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 function loop() {
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   sea.offset.x += dt * 0.01;
+  for (const u of themeUps) u(dt, t);
   if (mode === 'cinema' && cine) {
     cine.t += dt; const s = cine.shot, k = ease(Math.min(1, cine.t / cine.dur));
     const L = (a, b) => a + (b - a) * k;
@@ -424,7 +430,7 @@ function loop() {
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
-window.__map = { cityCard: (i) => cityCard(CITIES[i], i), get mode() { return mode; }, level: CUR };
+window.__map = { cityCard: (i) => cityCard(CITIES[i], i), get mode() { return mode; }, level: CUR, view, showMapHUD, toXZ };
 loop();
 $('loading').classList.add('hidden');
 
