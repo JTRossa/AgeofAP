@@ -4,7 +4,12 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1 to 5 complete (26 cities)
+## Current build: Levels 1 to 5 complete (26 cities), Level 6 in progress (1 of 5)
+
+## Level 6 · Consequences of Industrialization (c. 1750 to 1900)
+
+### Canton (1839 CE, Topics 6.1 and 6.5)
+Howqua's Cohong hall, the Thirteen Factories and the Pearl River in June 1839. Puzzles: **Tea for Silver** (Takuzu with tea and silver: the trade imbalance) and **Lin Zexu's Trenches** (Sokoban: push 20,000 chests of opium into the lime trenches at Humen). Game shows on the Canton System and the Opium War, with Lin Zexu's letter to Queen Victoria as the source. Serious handling of addiction. Meiji Tokyo, Calcutta, Kimberley and Singapore are coming next.
 
 ## Contextualization layer (AP skill practice, Levels 1 to 5)
 

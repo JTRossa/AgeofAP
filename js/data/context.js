@@ -381,6 +381,21 @@ export const CONTEXT_Q = {
       'The Mughal Empire declined in the 1700s.',
       'Latin American leaders learned from the revolutions before them.'),
   ],
+  // ---------- Level 6 ----------
+  canton: [
+    ctx('Explain the causes of the First Opium War (1839 to 1842).',
+      'Britain bought huge amounts of tea but sold China little, so it turned to Indian opium to stop paying in silver.',
+      'The Boxer Rebellion of 1900 attacked foreigners and Chinese Christians, and was crushed by an army of eight nations.',
+      'Howqua, the senior Hong merchant, was so rich that American traders called him the richest man in the whole world.',
+      'Mughal emperors collected land taxes through zamindars, who gathered the payments from millions of farmers.',
+      'A trade imbalance, and the drug used to fix it, set up the war.'),
+    ctx('Explain how industrialization allowed Western states to expand their power in Asia, c. 1750 to 1900.',
+      'Factories, steam power and new weapons gave industrial states navies that older empires could not match.',
+      'Japan\'s attack on Pearl Harbor in 1941 brought the United States into the Second World War in the Pacific.',
+      'The steamship Nemesis had a shallow iron hull, so it could sail up rivers where wooden warships could not go.',
+      'Mansa Musa\'s hajj in 1324 spread the fame of Mali\'s gold across North Africa, Arabia and even Europe.',
+      'Industrial technology changed the balance of power.'),
+  ],
 };
 
 // One "connections" question per city, linking it to an earlier city.
@@ -410,6 +425,7 @@ export const LINK_Q = {
   saintdomingue: link('How did Paris in 1789 affect Saint-Domingue?', 'Ideas of liberty and equality spread to the colony and were taken up', 'Paris immediately freed every enslaved person in all French colonies in 1789', 'Paris sold the colony to Spain', 'There was no connection, because news from Paris never reached the colony', 'Ideas crossed the Atlantic faster than reforms did.'),
   manchester: link('Where did most of Manchester\'s raw cotton come from in the 1840s?', 'Slave plantations in the southern United States', 'Cotton farms around Manchester run by mill owners', 'Fur-trading posts in Siberia run by Russian merchants', 'Silver-mining towns and haciendas around Potosí', 'Industrialization was tied to slavery across the Atlantic.'),
   caracas: link('How did Haiti help Simón Bolívar?', 'Haiti gave him refuge, ships and arms, asking him to free the enslaved', 'Haiti declared war on Spain in 1811 and sent its navy to invade Venezuela', 'Haiti sent an army of ten thousand soldiers to capture Caracas in 1808', 'Haiti refused to help him, because it feared Spain would take revenge', 'The Haitian Revolution shaped the revolutions that followed.'),
+  canton: link('In Manchester you saw Britain\'s cotton mills. How did industrial Britain shape events in Canton?', 'Britain had the steam-powered navy to force China open to trade', 'Manchester sent many of its child workers to labor on tea farms in China', 'Britain wanted to buy China\'s steam engines and factories', 'There was no connection between Manchester and China', 'Industrialization at home made imperialism abroad possible.'),
 };
 
 // Astro reminds the player of earlier cities when they first arrive.
@@ -439,6 +455,7 @@ export const CALLBACK = {
   saintdomingue: 'The Declaration of the Rights of Man from Paris said men are born free and equal. Here, half a million enslaved people are about to hold France to its word.',
   manchester: 'In Saint-Domingue sugar was king. Here it is cotton, much of it grown by enslaved people in the American South and spun by children in Manchester.',
   caracas: 'Every revolution in this level fed the next: Philadelphia, Paris, Saint-Domingue, and now Caracas. Napoleon helped too, by knocking over Spain\'s king.',
+  canton: 'Remember the silver from Potosí and Manila that flowed into China? For two centuries it paid for tea. Now opium is pulling it back out. And the factories you saw in Manchester built the ships that come next.',
 };
 
 // "Meanwhile..." notes on the map city card: what was happening elsewhere at about the same time.
@@ -469,6 +486,7 @@ export const MEANWHILE = {
   saintdomingue: [['United States', 'The Bill of Rights is ratified in 1791.'], ['Britain', 'Mary Wollstonecraft will publish A Vindication of the Rights of Woman in 1792.'], ['China', 'Britain\'s Macartney mission will reach China in 1793.']],
   manchester: [['China', 'The Treaty of Nanjing ends the First Opium War in 1842.'], ['Ottoman Empire', 'The Tanzimat reforms began in 1839.'], ['Manchester', 'Friedrich Engels arrives in 1842 to work in his family\'s mill.']],
   caracas: [['Mexico', 'Father Hidalgo began a revolt in 1810.'], ['Egypt', 'Muhammad Ali massacres the Mamluks in 1811.'], ['England', 'Luddites are smashing textile machines.']],
+  canton: [['France', 'Daguerre announces the first practical photography process in 1839.'], ['Ottoman Empire', 'The Tanzimat reforms begin in 1839.'], ['Britain', 'The Chartists petition Parliament for votes for working men.']],
 };
 
 // End-of-level Context Builder.
@@ -578,4 +596,5 @@ export const BRIDGE = {
   3: { q: 'Level 2 ended with the Black Death and the breakup of the Mongol khanates. Which development helped new land empires rise after 1450?', options: [{ t: 'Gunpowder weapons spreading from China across Eurasia', ok: true }, { t: 'Steam engines powering new factories and warships' }, { t: 'The end of long-distance trade after the plague' }, { t: 'European colonies taking control of most of Asia' }], why: 'Level 3 is the age of the gunpowder empires.' },
   4: { q: 'Level 3\'s empires were mostly land-based. Which development from Level 2 helps explain why Europeans went to sea after 1450?', options: [{ t: 'Asian goods reached Europe only through Muslim and Italian middlemen, which made them expensive', ok: true }, { t: 'Europeans had lost interest in Asian goods after the Black Death killed so many buyers' }, { t: 'The Mongol khans invited European ships to sail directly to China and trade there' }, { t: 'Europe\'s new factories needed raw materials and markets that only the Americas had' }], why: 'Level 4 follows the sea routes that went around those middlemen.' },
   5: { q: 'Level 4 built an Atlantic world of colonies, silver and slavery. Which development grew out of it and led toward revolution?', options: [{ t: 'Colonial elites grew wealthy and came to resent imperial taxes and control', ok: true }, { t: 'Colonies stopped trading with Europe and became self-sufficient by 1700' }, { t: 'Enslaved people had been freed everywhere in the Americas by 1700' }, { t: 'Mongol armies invaded the Americas and weakened the European empires' }], why: 'Level 5 is the age of Atlantic revolutions.' },
+  6: { q: 'Level 5 ended with industrial Britain and the Atlantic revolutions. Which development from Level 5 most shaped Level 6?', options: [{ t: 'Industrialization gave a few states the steamships, guns and need for markets to build empires', ok: true }, { t: 'The revolutions ended all European monarchies, so the old empires broke apart everywhere' }, { t: 'Slavery was abolished everywhere, so colonies lost all their value to Europe' }, { t: 'Factories closed across Europe, forcing workers to emigrate to Asia' }], why: 'Level 6 is about the consequences of industrialization.' },
 };

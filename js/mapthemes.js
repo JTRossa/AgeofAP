@@ -28,6 +28,11 @@ export const THEMES = {
     sea: ['#3e5a6c', '#48667a', '#34505f'], tint: 0x6a6a68, tintK: 0.28, frame: 0x2e2e32,
     labelBg: 'rgba(230,226,218,0.9)', labelColor: '#2a2a2e',
   },
+  6: { // Consequences of Industrialization: imperial brass and steamer smoke
+    sky: 0x4a3a2e, fogNear: 90, fogFar: 240, hemi: [0xfff0d8, 0x4a3a2a, 1.3], sun: [0xffe2b0, 2.2],
+    sea: ['#2f5f78', '#386a84', '#28546a'], tint: 0xb08a5a, tintK: 0.12, frame: 0x3a2a1a,
+    labelBg: 'rgba(40,30,22,0.88)', labelColor: '#f2d9a0',
+  },
 };
 
 // Build animated props for a level. ctx = { scene, toXZ, groundY, lowGfx }. Returns list of update(dt, t).
@@ -196,6 +201,16 @@ export function buildThemeProps(level, ctx) {
     mover(train(), us, 0.02, 0, true);
     const eu = rail([[-3, 53.4], [-2.2, 53.5], [-1.5, 52.5], [-0.1, 51.5], [2.3, 48.8], [4.4, 50.8], [7, 51.3], [13.4, 52.5]], 1.25);
     mover(train(), eu, 0.02, 0.5, true);
+  }
+  if (level === 6) {
+    // steamship lines of empire: Britain to India and China via Suez, and telegraph cable along the same route
+    const steamer = () => { const g = new THREE.Group(); const h = box(0.7, 0.4, 2.2, 0x1b1b1b); h.position.y = 0.2; g.add(h); const d = box(0.6, 0.3, 1.2, 0xe8e2d0); d.position.y = 0.55; g.add(d); const f = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.7, 10), mat(0xd4a017)); f.position.y = 1.0; g.add(f); g.scale.setScalar(1.2); return g; };
+    const east = route([[-5, 49], [-12, 42], [-6, 36], [5, 38], [20, 34], [32.3, 31.3], [34, 27], [40, 18], [44, 12.5], [55, 13], [65, 16], [72.8, 18.9], [76, 8], [80.3, 6], [90, 6], [98, 5], [103.8, 1.3], [108, 10], [113.3, 21.5], [121.5, 31]], 0xf2d9a0, 0.3);
+    mover(steamer(), east, 0.006, 0, true); mover(steamer(), east, 0.006, 0.7, true); mover(steamer(), east, 0.006, 1.4, true);
+    const cape = route([[-5, 49], [-15, 30], [-18, 10], [-5, -15], [10, -30], [18.4, -34.5], [30, -32], [45, -20], [60, -5], [72.8, 18.9]], 0xbfa878, 0.3);
+    mover(steamer(), cape, 0.007, 0.3, true);
+    const pac = route([[121.5, 31], [135, 34], [139.7, 35.3]], 0xf2d9a0, 0.3);
+    mover(steamer(), pac, 0.03, 0, true);
   }
   return ups;
 }
