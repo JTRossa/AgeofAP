@@ -4,7 +4,7 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1 to 6 complete (31 cities), Level 7 in progress (2 of 5)
+## Current build: Levels 1 to 6 complete (31 cities), Level 7 in progress (3 of 5)
 
 ## Level 7 · Global Conflict (c. 1900 to 1945)
 
@@ -13,6 +13,9 @@ British and German trenches, no man's land with craters and wire, candlelit tree
 
 ### Petrograd (October 1917, Topics 7.2 and 7.4)
 The Winter Palace and Palace Square, the cruiser Aurora on the Neva, a barricade, Smolny, a bread queue and a tram. Puzzles: **The Bread Ledger** (Kakuro) and **Seize the Bridges** (Hashi across the Neva islands). Lenin, Kollontai, Antonov-Ovseenko, John Reed and a soldier of the Women's Battalion. Serious notes on the civil war, the Cheka and the famine of 1932 to 1933.
+
+### Shanghai (October 1937, Topics 7.7 and 7.9)
+Suzhou Creek with the Sihang Warehouse flying the Chinese flag over burning Zhabei, a sandbagged bridge, a refugee camp, a Red Cross station and the Bund with a Japanese cruiser offshore. Puzzles: **Red Cross Supplies** (knapsack) and **The Safe Zone** (Shikaku: dividing Father Jacquinot's refugee zone into shelters). Yang Huimin, Father Jacquinot, H. S. "Newsreel" Wong and a mill owner moving his factory to Chongqing. Serious notes on the bombing of civilians, the Nanjing Massacre and the "comfort women".
 
 ## Level 6 · Consequences of Industrialization (c. 1750 to 1900)
 
