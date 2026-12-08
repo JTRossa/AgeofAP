@@ -136,7 +136,7 @@ export const LEVELS = [
   { id: 'tokyo', name: 'Meiji Tokyo', lon: 139.7, lat: 35.7, place: 'Meiji Japan · 1872', topic: 'Topics 6.2 and 6.3 · State expansion and reform', blurb: 'Black ships, the Meiji Restoration, railways and a new army: how Japan industrialized to avoid China\'s fate.', built: true },
   { id: 'calcutta', name: 'Calcutta', lon: 88.4, lat: 22.6, place: 'British India · 1858', topic: 'Topics 6.1 and 6.3 · Colonial rule and resistance', blurb: 'The East India Company, the 1857 rebellion, and the start of direct British rule.', built: true },
   { id: 'kimberley', name: 'Kimberley', lon: 24.8, lat: -28.7, place: 'Cape Colony · 1888', topic: 'Topics 6.4 and 6.6 · Raw materials and labor', blurb: 'The diamond rush, migrant labor and the scramble for Africa.', built: true },
-  { id: 'singapore', name: 'Singapore', lon: 103.8, lat: 1.3, place: 'Straits Settlements · 1890', topic: 'Topics 6.6 and 7 · Migration', blurb: 'A free port of steamships, rubber and tin, built by migrants from China, India and the Malay world.', built: false },
+  { id: 'singapore', name: 'Singapore', lon: 103.8, lat: 1.3, place: 'Straits Settlements · 1890', topic: 'Topics 6.6 and 6.7 · Migration', blurb: 'A free port of steamships, rubber and tin, built by migrants from China, India and the Malay world.', built: true },
 ],
     labels: [['Qing China', 108, 34], ['Meiji Japan', 138, 39], ['British India', 78, 22], ['Cape Colony', 22, -31], ['Straits Settlements', 101, -2], ['Ottoman Empire', 33, 38], ['Russian Empire', 80, 58]],
     landmarks: [

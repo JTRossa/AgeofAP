@@ -54,7 +54,7 @@ function chinStage(lv, idx, C) {
         h += `<button class="sh-c${pend === k ? ' pend' : ''}" data-k="${k}" style="${st}">${clue.has(k) ? clue.get(k) : ''}</button>`;
       }
       $('shGrid').innerHTML = h;
-      $('gStats').innerHTML = `Garden ${cov}/${N * N} · Hints ${hints}`;
+      $('gStats').innerHTML = `${C.statLabel || 'Garden'} ${cov}/${N * N} · Hints ${hints}`;
       document.querySelectorAll('.sh-c').forEach(b => b.onclick = () => tap(+b.dataset.k));
       if (!done && cov === N * N && rects.every(ok)) {
         done = true; sfx.right(); $('shGrid').classList.add('win'); tip(C.win);

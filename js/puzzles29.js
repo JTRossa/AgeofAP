@@ -11,7 +11,7 @@ const PLOT_TEXT = [
   { title: 'The whole district', tip: 'Eight by eight. A prime number like 5 or 7 can only be a straight line.', fact: 'In 1859 and 1860, Bengal\'s peasants refused to plant indigo at all: the Indigo Revolt. A play about it, Nil Darpan, shocked Calcutta, and the government had to limit forced planting.' },
 ];
 export function indigoPlots(progress = null) {
-  return chinampas(progress, { levels: PLOTS, text: PLOT_TEXT, name: 'Indigo Plots', win: 'The fields are mapped. Now everyone can see what the planters are taking.', done: 'The fields are mapped.', next: 'Next village ▸' });
+  return chinampas(progress, { levels: PLOTS, text: PLOT_TEXT, name: 'Indigo Plots', statLabel: 'Land mapped', win: 'The fields are mapped. Now everyone can see what the planters are taking.', done: 'The fields are mapped.', next: 'Next village ▸' });
 }
 
 /* ===================== THE HOOGHLY CARGO (knapsack engine) ===================== */

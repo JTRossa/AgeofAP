@@ -11,7 +11,7 @@ const CLAIM_TEXT = [
   { title: 'The whole mine', tip: 'Ten by ten. Mark empty ground around every windlass as you go.', fact: 'The small claims were bought up by companies. By 1888 Cecil Rhodes had combined them into De Beers Consolidated, which controlled almost all the world\'s diamonds.' },
 ];
 export function minersClaims(progress = null) {
-  return emperorCamp(progress, { levels: CLAIMS, text: CLAIM_TEXT, name: 'Claims and Windlasses', treeIc: '💎', treeName: 'Diggers\' claim', tentIc: '🪝', tentName: 'Windlass', win: 'Every claim has its windlass. The digging can begin.', wrong: 'The right number of windlasses, but some are in the wrong places.', hintOff: 'Hint: I removed a windlass that does not belong.', hintOn: 'Hint: I placed one windlass for you.', next: 'The claims are working!', done: 'The mine is working!', btn: 'Next section ▸' });
+  return emperorCamp(progress, { levels: CLAIMS, text: CLAIM_TEXT, name: 'Claims and Windlasses', treeIc: '💎', treeName: 'Diggers\' claim', tentIc: '🪝', tentName: 'Windlass', statLabel: 'Windlasses', blankName: 'Bare ground', win: 'Every claim has its windlass. The digging can begin.', wrong: 'The right number of windlasses, but some are in the wrong places.', hintOff: 'Hint: I removed a windlass that does not belong.', hintOn: 'Hint: I placed one windlass for you.', next: 'The claims are working!', done: 'The mine is working!', btn: 'Next section ▸' });
 }
 
 /* ===================== RAILS TO THE COAST (Hashi engine) ===================== */

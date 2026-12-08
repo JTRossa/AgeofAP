@@ -438,6 +438,20 @@ export const CONTEXT_Q = {
       'Indian hand-weavers lost work to cheap machine-made cloth from Manchester.',
       'Push factors (taxes, land loss) and pull factors (wages) drove migration.'),
   ],
+  singapore: [
+    ctx('Explain the causes of large-scale migration from Asia in the late 1800s.',
+      'Poverty and war at home, and jobs in mines and plantations abroad, pushed and pulled millions to move.',
+      'Labor shortages in Western Europe after 1950 led to new waves of migration from former colonies in Asia.',
+      'Many migrants to Singapore arrived from the ports of Xiamen and Shantou on crowded steamships.',
+      'Peter the Great taxed men who kept their beards in order to make Russian nobles look more European.',
+      'Push and pull factors together drove migration.'),
+    ctx('Explain the effects of migration on receiving societies, c. 1850 to 1914.',
+      'Migrants built enclaves and mixed cultures, and some host countries passed laws to keep them out.',
+      'The European Union allowed its citizens to live and work freely in any member country after 1993.',
+      'Singapore\'s shophouses had a covered walkway in front, called the five-foot way, to shelter shoppers.',
+      'The Safavid shahs made Shi\'a Islam the official religion of Iran and rebuilt their capital at Isfahan.',
+      'Enclaves, new mixed cultures and exclusion laws were all effects.'),
+  ],
 };
 
 // One "connections" question per city, linking it to an earlier city.
@@ -471,6 +485,7 @@ export const LINK_Q = {
   tokyo: link('You saw China lose the Opium War in Canton. How did that shape Japan?', 'It warned Japanese leaders to modernize fast before the same happened to them', 'Japan joined Britain in the Opium War and took a share of the treaty ports', 'It convinced Japan to ban Western ships and technology for another century', 'It had no effect at all, since news of the war never reached Japan', 'Comparison: two Asian responses to industrial imperialism.'),
   calcutta: link('In Canton you saw opium smuggled into China. Where did most of that opium come from?', 'From British-ruled India, where the Company grew it for export', 'From farms in southern China owned by Hong merchants', 'From Japan, which sold it to pay for its railways', 'From Spanish America, on the Manila galleons', 'Calcutta and Canton were two ends of one trade.'),
   kimberley: link('In Calcutta you saw India supply raw materials to Britain. What did Kimberley add to that pattern?', 'Minerals dug by African migrant workers for industrial economies abroad', 'Cotton cloth woven in Africa and sold to British factories', 'Tea grown in Africa for the markets of China and Japan', 'Nothing new, since Kimberley produced the same goods as India', 'The same colonial economy, a new raw material.'),
+  singapore: link('In Kimberley you saw African migrant miners. What did Singapore\'s migrants have in common with them?', 'Both moved far from home for wages in industries feeding the world economy', 'Both were European settlers looking for farmland to buy and settle', 'Both were carried across the Atlantic as enslaved people in chains', 'Both were soldiers sent abroad to fight in the British army', 'Labor migration was a global pattern of Unit 6.'),
 };
 
 // Astro reminds the player of earlier cities when they first arrive.
@@ -504,6 +519,7 @@ export const CALLBACK = {
   tokyo: 'In Canton you watched British steamships humble the Qing. Japan watched too, and drew a different lesson: if you cannot beat the industrial powers yet, become one.',
   calcutta: 'Remember the opium chests Lin Zexu destroyed in Canton? They were grown here, in Bengal and Bihar, and auctioned right in this city. Now the Company that ran that trade has been abolished.',
   kimberley: 'In Calcutta, Indian land grew indigo and cotton for British mills. Here it is diamonds, dug by African men who walked hundreds of miles for the work. Different colony, same logic.',
+  singapore: 'In Canton you saw silver leave China; in Kimberley, men walking to the mines. Here both stories meet: Chinese and Indian migrants, sending money home from the busiest port in Asia.',
 };
 
 // "Meanwhile..." notes on the map city card: what was happening elsewhere at about the same time.
@@ -538,6 +554,7 @@ export const MEANWHILE = {
   tokyo: [['Germany', 'Bismarck united Germany into one empire in 1871.'], ['Egypt', 'The Suez Canal, opened in 1869, is changing world shipping.'], ['Britain', 'The secret ballot becomes law in 1872.']],
   calcutta: [['China', 'The Second Opium War is being fought (1856 to 1860).'], ['United States', 'Lincoln and Douglas debate slavery in Illinois in 1858.'], ['Britain', 'Darwin and Wallace present the theory of natural selection in 1858.']],
   kimberley: [['Brazil', 'Brazil abolishes slavery in 1888, the last country in the Americas to do so.'], ['Germany', 'Wilhelm II becomes Kaiser in 1888.'], ['Johannesburg', 'The gold rush of 1886 is building a new city overnight.']],
+  singapore: [['Japan', 'Japan\'s first elected parliament, the Imperial Diet, meets in 1890.'], ['United States', 'The Census Bureau declares the western frontier closed in 1890.'], ['East Africa', 'Britain and Germany divide East Africa between them in 1890.']],
 };
 
 // End-of-level Context Builder.
@@ -631,6 +648,24 @@ export const BUILDER = {
       { t: 'In this context, the American, French, Haitian and Latin American revolutions each inspired, funded or warned the next.', ok: true },
       { t: 'Because of this, all four revolutions had identical causes and results, and each one created the same kind of new state.', why: 'This overgeneralizes: the Haitian Revolution, led by the enslaved, was very different from the creole-led revolutions.' },
       { t: 'This background explains why the Liberty Bell in Philadelphia cracked and later became a symbol of independence.', why: 'Too narrow and not connected to the prompt.' },
+    ],
+  },
+  6: {
+    prompt: 'Explain the effects of industrialization on societies outside Europe, c. 1750 to 1900.',
+    cards: [
+      { t: 'Factories in Britain and Western Europe needed huge supplies of raw materials like cotton, rubber and tin.', k: 'good' },
+      { t: 'Steamships, railways and the telegraph shrank distances and let industrial states move goods and soldiers fast.', k: 'good' },
+      { t: 'Industrial weapons like rifles and machine guns gave a few states far more military power than their rivals.', k: 'good' },
+      { t: 'Commissioner Lin Zexu destroyed about twenty thousand chests of opium in lime trenches at Humen in June 1839.', k: 'narrow' },
+      { t: 'After 1945, many colonies in Asia and Africa won their independence as the European empires grew weaker and poorer.', k: 'late' },
+      { t: 'Henry Ridley found a way to tap rubber trees without killing them in Singapore\'s Botanic Gardens.', k: 'narrow' },
+      { t: 'The Cold War divided the world into rival blocs led by the United States and the Soviet Union after 1947.', k: 'late' },
+      { t: 'The Mongol Empire used a system of relay stations to carry messages and goods quickly across the whole of Eurasia.', k: 'off' },
+    ],
+    links: [
+      { t: 'In this context, industrial powers reshaped Asia and Africa through trade, conquest and migration.', ok: true },
+      { t: 'Because of this, every society outside Europe became an industrial power just like Britain by 1900.', why: 'This overgeneralizes: only Japan industrialized on that scale by 1900.' },
+      { t: 'This background explains why Kimberley\'s Big Hole became one of the largest hand-dug holes on Earth.', why: 'Too narrow: one detail, not the prompt.' },
     ],
   },
 };

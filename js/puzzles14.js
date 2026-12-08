@@ -34,7 +34,7 @@ function tentStage(lv, idx, C) {
     const st = {}; let hints = 0, done = false;   // st[k] = 1 tent, 2 grass
     H.openModal(`<div class="game-head"><h2>${C.name} · ${T.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="tnExit">✕ Leave</button></div>
       <div class="tn-wrap"><div class="tn-grid" id="tnGrid" style="--n:${N + 1}"></div>
-      <div class="tn-side"><ul class="cv-legend"><li><span class="cv-k">${C.treeIc}</span> ${C.treeName}</li><li><span class="cv-k">${C.tentIc}</span> ${C.tentName} (1 tap)</li><li><span class="cv-k tn-k">·</span> Grass (2 taps)</li></ul>
+      <div class="tn-side"><ul class="cv-legend"><li><span class="cv-k">${C.treeIc}</span> ${C.treeName}</li><li><span class="cv-k">${C.tentIc}</span> ${C.tentName} (1 tap)</li><li><span class="cv-k tn-k">·</span> ${C.blankName || 'Grass'} (2 taps)</li></ul>
       <div class="kx-actions"><button class="gbtn" id="tnHint">💡 Hint</button><button class="gbtn" id="tnReset">↺ Clear</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
@@ -50,7 +50,7 @@ function tentStage(lv, idx, C) {
         for (let c = 0; c < N; c++) { const k = r + ',' + c; h += tree.has(k) ? `<div class="tn-c tree">${C.treeIc}</div>` : `<button class="tn-c${st[k] === 1 ? ' tent' : st[k] === 2 ? ' grass' : ''}${touch.has(k) ? ' bad' : ''}" data-k="${k}">${st[k] === 1 ? C.tentIc : st[k] === 2 ? '·' : ''}</button>`; }
       }
       $('tnGrid').innerHTML = h;
-      $('gStats').innerHTML = `Tents ${tl.length}/${lv.trees.length} · Hints ${hints}`;
+      $('gStats').innerHTML = `${C.statLabel || 'Tents'} ${tl.length}/${lv.trees.length} · Hints ${hints}`;
       document.querySelectorAll('.tn-c[data-k]').forEach(b => b.onclick = () => { if (done) return; const k = b.dataset.k; st[k] = ((st[k] || 0) + 1) % 3; if (!st[k]) delete st[k]; sfx.click(); draw(); check(); });
     }
     function check() {

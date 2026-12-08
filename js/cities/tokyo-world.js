@@ -22,7 +22,7 @@ function brickBlock(w = 8) {
   g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return g;
 }
 function gasLamp() { const g = new THREE.Group(); g.add(box(0.14, 3.2, 0.14, DARK, 0, 1.6, 0)); g.add(box(0.5, 0.6, 0.5, 0xf2e6b0, 0, 3.4, 0)); g.add(box(0.6, 0.12, 0.6, DARK, 0, 3.75, 0)); return g; }
-function rickshaw(col = 0x1b1b1b) {
+export function rickshaw(col = 0x1b1b1b) {
   const g = new THREE.Group(); g.add(box(1, 0.6, 1, col, 0, 0.9, 0)); g.add(box(1, 1, 0.1, col, 0, 1.4, -0.45));
   for (const x of [-0.6, 0.6]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 6, 16), mat(0x6b4423)); w.rotation.y = Math.PI / 2; w.position.set(x, 0.6, 0); g.add(w); }
   for (const x of [-0.35, 0.35]) g.add(box(0.06, 0.06, 1.8, 0x6b4423, x, 0.8, 1.3));
