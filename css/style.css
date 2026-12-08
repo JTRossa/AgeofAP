@@ -801,3 +801,12 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .nl-end { position: absolute; inset: 12%; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #f6eed8; border: 3px solid var(--pc); font-size: 18px; z-index: 1; }
 .nl-grid.win { box-shadow: 0 0 0 4px #d4a017; }
 .nl-key span { display: inline-block; border: 3px solid; border-radius: 50%; width: 30px; height: 30px; text-align: center; line-height: 24px; background: #f6eed8; margin: 2px; }
+/* ---- Manchester: The Line Shafts (rotation puzzle) ---- */
+.ls-grid { display: grid; grid-template-columns: repeat(var(--c), 1fr); width: min(100%, calc(var(--c) * 58px + 10px)); gap: 2px; border: 3px solid var(--ink); border-radius: 10px; padding: 3px; background: #3a3a40; }
+.ls-c { aspect-ratio: 1; position: relative; border: 0; padding: 0; background: #b8a888; cursor: pointer; border-radius: 4px; --sc: #6a6a70; }
+.ls-c.on { --sc: #d4a017; background: #d8c8a0; }
+.ls-c i { position: absolute; background: var(--sc); }
+.ls-c .ls-U { left: 40%; width: 20%; top: 0; height: 60%; } .ls-c .ls-D { left: 40%; width: 20%; bottom: 0; height: 60%; }
+.ls-c .ls-L { top: 40%; height: 20%; left: 0; width: 60%; } .ls-c .ls-R { top: 40%; height: 20%; right: 0; width: 60%; }
+.ls-hub { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.ls-grid.win { box-shadow: 0 0 0 4px #d4a017; }

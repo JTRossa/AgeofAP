@@ -50,13 +50,13 @@ function bfsHint(P, p0, boxes0) {
   }
   return null;
 }
-function cartStage(lv, idx) {
+function cartStage(lv, idx, C) {
   return new Promise(resolve => {
-    const T = CART_TEXT[idx], P = parse(lv);
+    const T = C.text[idx], P = parse(lv);
     let p = P.p, boxes = new Set(P.boxes), steps = 0, hints = 0, hist = [], done = false;
-    H.openModal(`<div class="game-head"><h2>Ore Carts · ${lv.title} (${idx + 1}/${CARTS.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="sbExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${C.name} · ${lv.title} (${idx + 1}/${C.levels.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="sbExit">✕ Leave</button></div>
       <div class="mn-wrap"><div><div class="sb-grid" id="sbGrid" style="--w:${P.W}"></div></div>
-      <div class="mn-side"><ul class="cv-legend"><li><span class="cv-k">🧑🏽</span> You</li><li><span class="cv-k">🪨</span> Cart of ore</li><li><span class="cv-k">⬜</span> Mill platform</li></ul>
+      <div class="mn-side"><ul class="cv-legend"><li><span class="cv-k">🧑🏽</span> You</li><li><span class="cv-k">${C.box}</span> ${C.boxName}</li><li><span class="cv-k">⬜</span> ${C.goalName}</li></ul>
       <div class="sb-pad"><span></span><button class="gbtn" data-d="U">▲</button><span></span><button class="gbtn" data-d="L">◀</button><button class="gbtn" data-d="D">▼</button><button class="gbtn" data-d="R">▶</button></div>
       <div class="kx-actions"><button class="gbtn" id="sbUndo">↶ Undo</button><button class="gbtn" id="sbHint">💡 Hint</button><button class="gbtn" id="sbReset">↺ Restart</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
@@ -68,11 +68,11 @@ function cartStage(lv, idx) {
         const k = r * P.W + c, ch = P.rows[r][c];
         if (P.walls.has(k) || (ch === ' ' && !inside(k))) { h += `<div class="sb-c ${P.walls.has(k) ? 'wall' : 'void'}"></div>`; continue; }
         const g = P.goals.has(k), b = boxes.has(k);
-        h += `<button class="sb-c floor${g ? ' goal' : ''}${b && g ? ' ok' : ''}${k === hl ? ' hint' : ''}" data-k="${k}">${k === p ? '🧑🏽' : b ? '🪨' : ''}</button>`;
+        h += `<button class="sb-c floor${g ? ' goal' : ''}${b && g ? ' ok' : ''}${k === hl ? ' hint' : ''}" data-k="${k}">${k === p ? '🧑🏽' : b ? C.box : ''}</button>`;
       }
       $('sbGrid').innerHTML = h;
       const on = [...boxes].filter(k => P.goals.has(k)).length;
-      $('gStats').innerHTML = `Steps ${steps} · Fewest ${lv.best} · Carts placed ${on}/${boxes.size} · Hints ${hints}`;
+      $('gStats').innerHTML = `Steps ${steps} · Fewest ${lv.best} · ${C.placed} ${on}/${boxes.size} · Hints ${hints}`;
       document.querySelectorAll('.sb-c.floor').forEach(b => b.onclick = () => { const k = +b.dataset.k; for (const [d, [dr, dc]] of Object.entries(DIRS)) if (p + dr * P.W + dc === k) move(d); });
     }
     const reach = new Set(); (function flood() { const st = [P.p]; reach.add(P.p); while (st.length) { const k = st.pop(); for (const [dr, dc] of Object.values(DIRS)) { const n = k + dr * P.W + dc; if (!P.walls.has(n) && !reach.has(n) && n >= 0 && n < P.W * P.Hh) { reach.add(n); st.push(n); } } } })();
@@ -85,7 +85,7 @@ function cartStage(lv, idx) {
       else { hist.push([p, new Set(boxes)]); sfx.click(); }
       p = n; steps++; draw();
       if ([...boxes].every(k => P.goals.has(k))) {
-        done = true; sfx.right(); $('sbGrid').classList.add('win'); tip(`Every cart is at the mill, in ${steps} steps!`);
+        done = true; sfx.right(); $('sbGrid').classList.add('win'); tip(C.win(steps));
         const extra = steps - lv.best + hints * 4;
         setTimeout(() => resolve({ stars: extra <= 0 ? 3 : extra <= 8 ? 2 : 1, steps, hints }), 1500);
       }
@@ -97,7 +97,7 @@ function cartStage(lv, idx) {
     $('sbReset').onclick = () => { if (done) return; p = P.p; boxes = new Set(P.boxes); hist = []; sfx.click(); tip(T.tip); draw(); };
     $('sbHint').onclick = () => {
       if (done) return; const path = bfsHint(P, p, boxes);
-      if (!path) { tip('A cart is stuck where it can never reach a platform. Undo or restart.'); return; }
+      if (!path) { tip(C.stuck); return; }
       hints++; sfx.talk(); const [dr, dc] = DIRS[path[0]]; draw(p + dr * P.W + dc);
       tip(`Hint: step to the flashing square (${{ U: 'up', D: 'down', L: 'left', R: 'right' }[path[0]]}). From here the best finish takes ${path.length} more steps.`);
     };
@@ -105,13 +105,14 @@ function cartStage(lv, idx) {
     draw();
   });
 }
-export async function oreCarts(progress = null) {
+export async function oreCarts(progress = null, cfg = {}) {
+  const C = { levels: CARTS, text: CART_TEXT, name: 'Ore Carts', box: '🪨', boxName: 'Cart of ore', goalName: 'Mill platform', placed: 'Carts placed', win: n => `Every cart is at the mill, in ${n} steps!`, stuck: 'A cart is stuck where it can never reach a platform. Undo or restart.', done: 'The ore is at the mill!', last: 'The quota is filled!', next: 'Next gallery ▸', ...cfg };
   const results = progress && progress.results ? progress.results.slice() : [];
-  for (let s = results.length; s < CARTS.length; s++) {
-    const r = await cartStage(CARTS[s], s);
+  for (let s = results.length; s < C.levels.length; s++) {
+    const r = await cartStage(C.levels[s], s, C);
     if (r.exit) { H.closeModal(); return { exited: true, progress: { results } }; }
     results.push(r);
-    await stageCard({ title: s < CARTS.length - 1 ? 'The ore is at the mill!' : 'The quota is filled!', stars: r.stars, lines: [`Steps: ${r.steps} (fewest possible: ${CARTS[s].best}) · Hints: ${r.hints}`], astro: CART_TEXT[s].fact, btn: s < CARTS.length - 1 ? 'Next gallery ▸' : 'Continue' });
+    await stageCard({ title: s < C.levels.length - 1 ? C.done : C.last, stars: r.stars, lines: [`Steps: ${r.steps} (fewest possible: ${C.levels[s].best}) · Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? C.next : 'Continue' });
   }
   H.closeModal();
   return { stars: avgStars(results) };
