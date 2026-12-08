@@ -495,6 +495,20 @@ export const CONTEXT_Q = {
       'The Representation of the People Act of 1918 gave many British women the vote for the first time.',
       'Total war reached the home front.'),
   ],
+  berlin1938: [
+    ctx('Explain how the Nazi regime was able to persecute Germany\'s Jews between 1933 and 1939.',
+      'A one-party state controlled the police, courts, schools and press, and antisemitism was made into law.',
+      'After 1945, the Nuremberg Trials put leading Nazis on trial for crimes against humanity.',
+      'A police lieutenant, Wilhelm Krützfeld, saved Berlin\'s Neue Synagoge from burning on 9 November 1938.',
+      'The Ottoman government deported and killed around a million Armenians during World War I.',
+      'Totalitarian control made persecution possible.'),
+    ctx('Explain why few German Jews were able to escape before 1941.',
+      'Most countries kept strict immigration limits, and Germany seized most of the refugees\' money and property.',
+      'In 1948 the United Nations adopted the Genocide Convention and the Universal Declaration of Human Rights.',
+      'Children on the Kindertransport were allowed one small suitcase each and wore numbered labels on their coats.',
+      'The Treaty of Versailles of 1919 took away Germany\'s colonies and limited the size of its army.',
+      'Closed doors abroad and robbery at home.'),
+  ],
   petrograd: [
     ctx('Explain the causes of the Russian Revolution of 1917.',
       'World War I brought huge losses, food shortages and inflation, and the tsar\'s government had lost the trust of the people.',
@@ -546,6 +560,7 @@ export const LINK_Q = {
   ypres: link('In Level 6 you saw Indian, African and Chinese workers drawn into empires. How did that shape World War I?', 'Empires drew millions of soldiers and laborers from their colonies into the war', 'Colonial peoples were kept entirely out of the war by law', 'The colonies all declared war on Britain and France in 1914', 'The war was fought only in the colonies, never in Europe', 'Global empires made it a world war.'),
   shanghai: link('In Tokyo you saw Meiji Japan modernize. How did that help lead to the war in Shanghai?', 'An industrialized Japan needed raw materials and markets, and its army now had the power to take them', 'Meiji reforms made Japan a pacifist nation that only fought when it was attacked first', 'Japan copied Chinese reforms, and the two empires argued over who had modernized first', 'Western powers forced Japan to invade China, because the Treaty of Versailles made Japan responsible for keeping order there', 'Industrialization plus imperialism.'),
   london: link('In Ypres you saw World War I. How did that war\'s settlement help lead to the war in 1939?', 'German anger at the Versailles treaty helped Hitler rise, and the war-weary democracies tried appeasement', 'The Versailles treaty made Germany the strongest power in Europe, so it had no reason to change anything', 'World War I ended all empires, so in 1939 there were no colonies left to fight over at all', 'Russia won World War I and then invaded Britain in 1939 to spread the revolution', 'Long-term causes: Versailles, the Depression and appeasement.'),
+  berlin1938: link('In London you met Ruth, a Kindertransport girl from Berlin. Which event in Berlin explains why her parents sent her away?', 'The November Pogrom of 1938 showed that Jews were in physical danger, not only facing unfair laws', 'The Blitz on Berlin in 1940 made the city too dangerous for children to stay in', 'Germany was about to be invaded by Britain and France in the winter of 1938', 'Her school had closed for a long holiday and her parents wanted her to learn English', 'Causation: the pogrom turned persecution into open violence.'),
   petrograd: link('In Ypres you saw the war in the trenches. How did World War I help cause the Russian Revolution?', 'Defeats, huge losses and food shortages destroyed support for the tsar', 'Russia won the war quickly, and the victory made the tsar overconfident', 'The war made Russia rich, so workers demanded a share of the profits', 'Russia stayed neutral, and its people were angry about missing out', 'Total war could break whole states.'),
 };
 
@@ -584,6 +599,7 @@ export const CALLBACK = {
   ypres: 'In Kimberley and Calcutta you saw empires grab land and labor. Now the same empires are fighting each other, with factory-made guns, and pulling their colonies in with them.',
   shanghai: 'In Canton you saw Britain force China open with gunboats in the 1840s. The foreign settlements here are what those treaties built. Now another empire, Japan, wants China, and it does not care whose settlement is in the way.',
   london: 'In Shanghai you watched the world\'s newspapers report bombs falling on Chinese civilians. Three years later the bombers are over London, and the people who read those papers are now the ones in the shelters.',
+  berlin1938: 'In London you met Ruth, who came to England alone on a train in 1939. This is her city, and this is the morning that made her parents decide to send her.',
   petrograd: 'In Ypres the soldiers were cold and the generals far away. Russia\'s soldiers had it worse, and by 1917 they had stopped believing in the tsar. Tonight, many of them are on the other side of the barricade.',
 };
 
@@ -623,6 +639,7 @@ export const MEANWHILE = {
   ypres: [['Ottoman Empire', 'The Ottomans have joined the war on Germany\'s side (November 1914).'], ['Africa', 'British, French and German colonial armies are fighting in Africa.'], ['Mexico', 'The Mexican Revolution is still raging.']],
   shanghai: [['Germany', 'Hitler tells his generals he plans to expand by force (the Hossbach meeting, November 1937).'], ['Spain', 'The Spanish Civil War rages; German planes bombed Guernica in April 1937.'], ['Italy', 'Italy, which conquered Ethiopia in 1936, joins the Anti-Comintern Pact (November 1937).']],
   london: [['Soviet Union', 'Stalin, still allied with Hitler by the Nazi-Soviet Pact, takes over the Baltic states (summer 1940).'], ['Vietnam', 'Japanese troops move into northern French Indochina (September 1940).'], ['United States', 'Roosevelt is elected to a third term (November 1940) and sends Britain old destroyers.']],
+  berlin1938: [['Czechoslovakia', 'At Munich in September, Britain and France let Germany take the Sudetenland (1938).'], ['China', 'Japanese troops capture Wuhan and Guangzhou (October 1938).'], ['Mexico', 'President Cárdenas nationalizes foreign-owned oil companies (March 1938).']],
   petrograd: [['Western Front', 'The Battle of Passchendaele, near Ypres, is ending in mud (November 1917).'], ['Middle East', 'Britain issues the Balfour Declaration (2 November 1917).'], ['United States', 'American troops are arriving in France after the US entered the war in April 1917.']],
 };
 
@@ -737,6 +754,24 @@ export const BUILDER = {
       { t: 'This background explains why Kimberley\'s Big Hole became one of the largest hand-dug holes on Earth.', why: 'Too narrow: one detail, not the prompt.' },
     ],
   },
+  7: {
+    prompt: 'Explain the causes of World War II.',
+    cards: [
+      { t: 'Germans resented the Treaty of Versailles, which blamed Germany for World War I and took land and colonies.', k: 'good' },
+      { t: 'The Great Depression caused mass unemployment and helped fascist and militarist movements win power.', k: 'good' },
+      { t: 'Britain and France followed a policy of appeasement while Germany, Italy and Japan seized territory.', k: 'good' },
+      { t: 'Ita Ekpenyon, a Nigerian air raid warden, ran a shelter in Marylebone during the Blitz.', k: 'narrow' },
+      { t: 'The United States and the Soviet Union competed for influence around the world in the Cold War after 1947.', k: 'late' },
+      { t: 'Yang Huimin carried a Chinese flag across Suzhou Creek to the soldiers in the Sihang Warehouse.', k: 'narrow' },
+      { t: 'Many colonies in Africa and Asia won independence in the decades after 1945.', k: 'late' },
+      { t: 'The Columbian Exchange moved crops, animals and diseases between the Americas and Afro-Eurasia after 1492.', k: 'off' },
+    ],
+    links: [
+      { t: 'In this context, aggressive states in Europe and Asia expanded by force, and the democracies failed to stop them until war broke out.', ok: true },
+      { t: 'Because of this, World War II began in exactly the same way in every part of the world, on the very same day in September 1939, everywhere at once.', why: 'This overgeneralizes: war began in China in 1937 and in Europe in 1939.' },
+      { t: 'This background explains why searchlights and barrage balloons were placed all around London to find and stop German bombers at night.', why: 'Too narrow: one detail, not the prompt.' },
+    ],
+  },
 };
 export const KIND_WHY = {
   good: 'Good context: a broad development from before or during the period that helps explain the prompt.',
@@ -753,4 +788,5 @@ export const BRIDGE = {
   5: { q: 'Level 4 built an Atlantic world of colonies, silver and slavery. Which development grew out of it and led toward revolution?', options: [{ t: 'Colonial elites grew wealthy and came to resent imperial taxes and control', ok: true }, { t: 'Colonies stopped trading with Europe and became self-sufficient by 1700' }, { t: 'Enslaved people had been freed everywhere in the Americas by 1700' }, { t: 'Mongol armies invaded the Americas and weakened the European empires' }], why: 'Level 5 is the age of Atlantic revolutions.' },
   6: { q: 'Level 5 ended with industrial Britain and the Atlantic revolutions. Which development from Level 5 most shaped Level 6?', options: [{ t: 'Industrialization gave a few states the steamships, guns and need for markets to build empires', ok: true }, { t: 'The revolutions ended all European monarchies, so the old empires broke apart everywhere' }, { t: 'Slavery was abolished everywhere, so colonies lost all their value to Europe' }, { t: 'Factories closed across Europe, forcing workers to emigrate to Asia' }], why: 'Level 6 is about the consequences of industrialization.' },
   7: { q: 'Level 6 ended with industrial empires competing for colonies around the world. Which development from Level 6 helped lead to World War I?', options: [{ t: 'Imperial rivalry and an arms race between industrial powers', ok: true }, { t: 'The end of all European empires in Africa and Asia by 1900' }, { t: 'A worldwide ban on steamships and railways in 1910' }, { t: 'China and Japan uniting to conquer Europe' }], why: 'Level 7 begins with the empires turning on each other.' },
+  8: { q: 'Level 7 ended with two world wars that exhausted Europe\'s empires. Which development from Level 7 most shaped the world after 1945?', options: [{ t: 'The war left the US and USSR as superpowers and weakened the colonial empires', ok: true }, { t: 'Germany and Japan emerged from the war as the strongest powers in the world' }, { t: 'The League of Nations grew stronger and settled every dispute peacefully after 1945' }, { t: 'Britain and France expanded their empires across Asia and Africa after the war' }], why: 'Level 8 is the Cold War and decolonization.' },
 };

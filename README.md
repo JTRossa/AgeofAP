@@ -4,7 +4,7 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1 to 6 complete (31 cities), Level 7 in progress (4 of 5)
+## Current build: Levels 1 to 7 complete (36 cities)
 
 ## Level 7 · Global Conflict (c. 1900 to 1945)
 
@@ -19,6 +19,11 @@ Suzhou Creek with the Sihang Warehouse flying the Chinese flag over burning Zhab
 
 ### London (October 1940, Topics 7.7 and 7.8)
 A Marylebone street at dusk during the Blitz: terraced houses with taped windows and Anderson shelters, a bombed gap, an Underground station, a red bus, an ARP post, a searchlight battery with sweeping beams, barrage balloons, fires over the docks and the dome of St Paul's. Puzzles: **Anderson Shelters** (Tents) and **Searchlights** (Light Up). Ita Ekpenyon (the Nigerian air raid warden), Churchill, a Polish pilot of 303 Squadron and Ruth, a Kindertransport girl from Berlin. Serious notes on civilian deaths on both sides, the empire's soldiers and the Bengal famine.
+
+### Berlin (10 November 1938, Topics 7.7 and 7.9)
+The morning after the November Pogrom: Jewish-owned shops with smashed windows and glass across the pavement, the Neue Synagoge with smoke still rising from its vestibule, the Jewish school and Friedrichstrasse station. No Nazi symbols appear anywhere. Puzzles: **The Family Album** (nonograms that restore a family's torn photographs) and **Routes to Safety** (Hashi). Hannah Cohn and her daughter Ruth, Rabbi Leo Baeck, Wilfrid Israel, the police lieutenant Wilhelm Krützfeld who saved the synagogue, and a bystander neighbor. Astro makes no jokes here, and both quizzes run in the quiz engine's solemn "History Lesson" mode. The city ends with the Holocaust stated plainly and the Stolpersteine.
+
+Level 7's Context Builder asks students to explain the causes of World War II, and a bridge question leads into Level 8.
 
 ## Level 6 · Consequences of Industrialization (c. 1750 to 1900)
 
