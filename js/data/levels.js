@@ -178,9 +178,9 @@ export const LEVELS = [
     cities: [
   { id: 'berlin1961', name: 'Berlin', lon: 13.4, lat: 52.5, place: 'Divided Germany · August 1961', topic: 'Topics 8.2 and 8.3 · The Cold War', blurb: 'Capitalist West, communist East, and the night the wall went up.', built: true },
   { id: 'newdelhi', name: 'New Delhi', lon: 77.2, lat: 28.6, place: 'India · August 1947', topic: 'Topics 8.5 and 8.6 · Independence and Partition', blurb: 'Gandhi\'s nonviolence, Nehru\'s "tryst with destiny", and the violence of Partition.', built: true },
-  { id: 'accra', name: 'Accra', lon: -0.2, lat: 5.6, place: 'Ghana · March 1957', topic: 'Topics 8.5 and 8.6 · African independence', blurb: 'Kwame Nkrumah and the first new nation of sub-Saharan Africa.', built: false },
-  { id: 'havana', name: 'Havana', lon: -82.4, lat: 23.1, place: 'Cuba · October 1962', topic: 'Topics 8.3 and 8.4 · Revolution and the missile crisis', blurb: 'Castro\'s revolution and thirteen days on the edge of nuclear war.', built: false },
-  { id: 'hanoi', name: 'Hanoi', lon: 105.85, lat: 21.0, place: 'Vietnam · September 1945', topic: 'Topics 8.4 and 8.5 · Independence and revolution', blurb: 'The August Revolution and the Declaration of Independence at Ba Đình Square.', built: false },
+  { id: 'accra', name: 'Accra', lon: -0.2, lat: 5.6, place: 'Ghana · March 1957', topic: 'Topics 8.5 and 8.6 · African independence', blurb: 'Kwame Nkrumah and the first new nation of sub-Saharan Africa.', built: true },
+  { id: 'havana', name: 'Havana', lon: -82.4, lat: 23.1, place: 'Cuba · October 1962', topic: 'Topics 8.3 and 8.4 · Revolution and the missile crisis', blurb: 'Castro\'s revolution and thirteen days on the edge of nuclear war.', built: true },
+  { id: 'hanoi', name: 'Hanoi', lon: 105.85, lat: 21.0, place: 'Vietnam · September 1945', topic: 'Topics 8.4 and 8.5 · Independence and revolution', blurb: 'The August Revolution and the Declaration of Independence at Ba Đình Square.', built: true },
 ],
     labels: [['NATO', -10, 54], ['Warsaw Pact', 32, 53], ['United States', -98, 40], ['Soviet Union', 80, 60], ['People\'s Republic of China', 104, 34], ['Non-Aligned Movement', 70, 8], ['Newly independent Africa', 18, 2]],
     landmarks: [

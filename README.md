@@ -4,7 +4,7 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1 to 7 complete (36 cities), Level 8 in progress (2 of 5)
+## Current build: Levels 1 to 8 complete (41 cities)
 
 ## Level 8 · Cold War and Decolonization (c. 1900 to present)
 
@@ -15,6 +15,17 @@ Bernauer Strasse two days after the border closed: apartment fronts that are the
 
 ### New Delhi (15 August 1947, Topics 8.5 and 8.6)
 Independence Day on the avenue to India Gate: water channels, new tricolors on every pole, the round Council House, a chai stall, a tonga, a flag-maker's table and refugee tents on the east side. Puzzles: **Dividing Everything** (balance: the Partition Council weighing out British India's assets) and **The New Flag** (nonograms: the Ashoka chakra, the charkha, the tricolor). Nehru, a Partition clerk, a Muslim tailor deciding whether to leave Delhi and a Sikh refugee from Lahore. Gandhi is absent, in Calcutta praying for peace, and Astro states the human cost of Partition plainly.
+
+### Accra (5 March 1957, Topics 8.5 and 8.6)
+Independence eve at the Old Polo Ground: the dais and flagpole, floodlight towers, the Legislative Assembly, Makola market umbrellas, a highlife bandstand, palms, the sea and test fireworks. Puzzles: **The Market Ledger** (Kakuro: a Makola market queen's accounts) and **Midnight at the Polo Ground** (Light Up). Kwame Nkrumah, Martin Luther King Jr., flag designer Theodosia Okoh and an ex-serviceman from the 1948 Christiansborg shooting. Astro covers pan-Africanism, neocolonialism and Nkrumah's later one-party rule and overthrow.
+
+### Havana (27 October 1962, Topics 8.3 and 8.4)
+The most dangerous day of the Cold War on the Malecón: anti-aircraft guns facing the sea, El Morro's lighthouse, the Hotel Nacional, colonial arcades, a cigar factory, the cable office and pre-revolution American cars. Puzzles: **Spot the Missile Sites** (Battleships, from U-2 photographs) and **Back Channels** (Numberlink). Fidel Castro, a cigar-factory lector, a Soviet officer in a checked shirt, a Canadian reporter and a family leaving for Miami. Astro notes the U-2 shot down that day, Castro's letter urging a nuclear strike, Arkhipov's refusal, and both the revolution's schools and clinics and its political prisoners.
+
+### Hanoi (2 September 1945, Topics 8.4 and 8.5)
+Ba Đình square on Independence Day: the platform where the Declaration was read, red flags with the gold star, the colonial palace, the One Pillar Pagoda, a famine-relief rice storehouse, a literacy classroom, a phở stall and flame trees. Puzzles: **The Rice Jar** (Sokoban: the 1945 "skip a meal" famine relief campaign) and **Evening Classes** (Shikaku: the Bình dân học vụ literacy campaign). Hồ Chí Minh, OSS Major Archimedes Patti, a famine survivor from Thái Bình and a teacher. Astro sets out what followed: French return, Điện Biên Phủ, Geneva, the American war and reunification in 1975.
+
+Level 8's Context Builder asks students to explain the causes of decolonization, and a bridge question leads into Level 9.
 
 ## Level 7 · Global Conflict (c. 1900 to 1945)
 
