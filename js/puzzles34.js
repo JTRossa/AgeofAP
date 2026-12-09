@@ -22,5 +22,5 @@ const AID_TEXT = [
   { title: 'The convoy', tip: 'Ten supplies, eighteen spaces. Light, vital supplies first, then fill the gaps.', fact: 'Most of the aid workers were Chinese volunteers, students and nurses. Many later joined the resistance or the long retreat to the interior.' },
 ];
 export function redCrossSupplies(progress = null) {
-  return packCaravan(progress, { levels: AID, text: AID_TEXT, name: 'Red Cross Supplies', done: 'The supplies are on their way!', over: 'The truck is full. Unload something first.', win: 'The most useful load possible. It will help a lot of people.', unit: 'points of need', go: '🚚 Send it!', loads: 'Truck space', item: 'space' });
+  return packCaravan(progress, { levels: AID, text: AID_TEXT, name: 'Red Cross Supplies', done: 'The supplies are on their way!', over: 'The truck is full. Unload something first.', win: 'The most useful load possible. It will help a lot of people.', unit: 'points of need', go: '🚚 Send it!', loads: 'Truck space', item: 'space', next: 'Next truck ▸', triesLabel: 'Trucks sent' });
 }

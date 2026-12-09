@@ -38,6 +38,11 @@ export const THEMES = {
     sea: ['#23384a', '#2a4254', '#1e3040'], tint: 0x5a6a5a, tintK: 0.3, frame: 0x22262e,
     labelBg: 'rgba(20,24,32,0.9)', labelColor: '#e8e0c8',
   },
+  8: { // Cold War and Decolonization: a cold blue-grey dawn, the Iron Curtain, satellites overhead
+    sky: 0x8aa4bc, fogNear: 110, fogFar: 300, hemi: [0xeef2f8, 0x50607a, 1.15], sun: [0xf4f0e8, 1.9],
+    sea: ['#3a6a8a', '#447494', '#345f7c'], tint: 0x9ab0c4, tintK: 0.22, frame: 0x2a3a4a,
+    labelBg: 'rgba(240,244,248,0.92)', labelColor: '#1b2a3a',
+  },
 };
 
 // Build animated props for a level. ctx = { scene, toXZ, groundY, lowGfx }. Returns list of update(dt, t).
@@ -232,6 +237,20 @@ export function buildThemeProps(level, ctx) {
     const plane = () => { const g = new THREE.Group(); g.add(box(0.25, 0.25, 1.3, 0x6a5a3a)); const w1 = box(2, 0.05, 0.45, 0xc8b88a); w1.position.y = 0.15; g.add(w1); const w2 = box(2, 0.05, 0.45, 0xc8b88a); w2.position.y = 0.45; g.add(w2); const tl = box(0.7, 0.05, 0.3, 0xc8b88a); tl.position.set(0, 0.15, -0.6); g.add(tl); return g; };
     const patrol = route([[-2, 52.5], [4, 51.5], [8, 48], [2, 47], [-2, 50], [-2, 52.5]], null, 3.4);
     mover(plane(), patrol, 0.03, 0); mover(plane(), patrol, 0.03, 0.5);
+  }
+  if (level === 8) {
+    // the Iron Curtain, from the Baltic to the Adriatic
+    route([[10.9, 54.2], [11.2, 52.6], [10.2, 51.2], [12.1, 50.3], [13.8, 48.8], [16.9, 48.1], [16.5, 46.8], [13.7, 45.7]], 0xb82a2a, 1.3, 0.8);
+    // the 38th parallel in Korea and the 17th in Vietnam
+    route([[124.6, 38.0], [128.6, 38.3]], 0xb82a2a, 1.3, 0.6); route([[106.6, 17.0], [107.2, 17.0]], 0xb82a2a, 1.3, 0.4);
+    // Sputnik and a rival satellite orbiting high over the map
+    const sat = c => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 8), mat(c, { metalness: 0.7, roughness: 0.25 })); g.add(b); for (let i = 0; i < 4; i++) { const a = box(0.04, 0.04, 1.6, 0xd8d8d8); a.rotation.y = i * Math.PI / 2 + 0.4; a.rotation.x = 0.5; a.position.z = -0.2; g.add(a); } return g; };
+    const orbitA = route([[-160, 40], [-80, 55], [0, 50], [80, 35], [160, 15], [100, -20], [0, -30], [-100, 0], [-160, 40]], null, 14);
+    const orbitB = route([[-150, -10], [-60, 20], [30, 45], [110, 50], [170, 20], [80, -35], [-40, -25], [-150, -10]], null, 12);
+    mover(sat(0xd8d8d8), orbitA, 0.012, 0); mover(sat(0x9ab0c8), orbitB, 0.009, 0.4);
+    // a U-2 spy plane on its long patrol
+    const u2 = () => { const g = new THREE.Group(); g.add(box(0.18, 0.18, 1.6, 0x2a2e36)); g.add(box(3, 0.04, 0.3, 0x2a2e36)); const tl = box(0.8, 0.04, 0.2, 0x2a2e36); tl.position.z = -0.7; g.add(tl); return g; };
+    mover(u2(), route([[-80, 27], [-82, 21], [-76, 20], [-74, 23], [-80, 27]], null, 3.6), 0.04, 0);
   }
   return ups;
 }

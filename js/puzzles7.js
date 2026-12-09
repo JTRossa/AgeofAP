@@ -43,7 +43,7 @@ const KNAP_TEXT = [
 const KNAP_CFG = { name: 'Pack the Caravan', done: 'The caravan sets out!', next: null, over: 'The camels cannot carry that much. Unload something first.', win: 'The best possible load! Your caravan leaves Samarkand with a fortune on its back.', unit: 'silver' };
 export function packCaravan(progress = null, cfg = {}) {
   const C = { ...KNAP_CFG, levels: KNAP, text: KNAP_TEXT, ...cfg };
-  return runStages(C.levels, (lv, i) => knapStage(lv, i, C), (r, s) => stageCard({ title: C.done, stars: r.stars, lines: [`Departures tried: ${r.tries} · Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? 'Next caravan ▸' : 'Continue' }), progress);
+  return runStages(C.levels, (lv, i) => knapStage(lv, i, C), (r, s) => stageCard({ title: C.done, stars: r.stars, lines: [`${C.triesLabel || 'Departures tried'}: ${r.tries} · Hints: ${r.hints}`], astro: C.text[s].fact, btn: s < C.levels.length - 1 ? (C.next || 'Next caravan ▸') : 'Continue' }), progress);
 }
 function knapStage(lv, idx, C) {
   return new Promise(resolve => {

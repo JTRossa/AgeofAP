@@ -4,7 +4,17 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1 to 7 complete (36 cities)
+## Current build: Levels 1 to 7 complete (36 cities), Level 8 in progress (2 of 5)
+
+## Level 8 · Cold War and Decolonization (c. 1900 to present)
+
+The map turns a cold blue-grey, with the Iron Curtain drawn in red, the 38th and 17th parallels, Sputnik and a rival satellite orbiting overhead, and a U-2 spy plane on patrol. Landmarks include the UN, Tiananmen 1949, the 38th parallel, Bandung, Sputnik, Suez and the Algerian War.
+
+### Berlin (15 August 1961, Topics 8.2 and 8.3)
+Bernauer Strasse two days after the border closed: apartment fronts that are the border itself, coils of barbed wire, concrete blocks going up by crane, a firemen's jumping sheet and the Church of Reconciliation in the death strip. Puzzles: **Don't Look Like You're Leaving** (knapsack: what you could carry onto the S-Bahn without arousing suspicion) and **Divided City** (Takuzu, East and West). Monika the cross-border nurse, Willy Brandt, Conrad Schumann before his famous jump, and Erika of the Free German Youth giving the official East German view.
+
+### New Delhi (15 August 1947, Topics 8.5 and 8.6)
+Independence Day on the avenue to India Gate: water channels, new tricolors on every pole, the round Council House, a chai stall, a tonga, a flag-maker's table and refugee tents on the east side. Puzzles: **Dividing Everything** (balance: the Partition Council weighing out British India's assets) and **The New Flag** (nonograms: the Ashoka chakra, the charkha, the tricolor). Nehru, a Partition clerk, a Muslim tailor deciding whether to leave Delhi and a Sikh refugee from Lahore. Gandhi is absent, in Calcutta praying for peace, and Astro states the human cost of Partition plainly.
 
 ## Level 7 · Global Conflict (c. 1900 to 1945)
 
