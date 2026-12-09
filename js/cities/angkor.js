@@ -52,7 +52,7 @@ export const GLOSSARY = {
   'cham': { term: 'Champa', def: 'A kingdom of the Cham people in what is now central and southern Vietnam. Its army sacked Angkor in 1177.', vi: 'Chăm Pa' },
   'srivijaya': { term: 'Srivijaya', def: 'A Buddhist sea-trading empire based on Sumatra (c. 650 to 1275) that grew rich by controlling the Strait of Malacca.', vi: 'Tam Phật Tề (Srivijaya)' },
   'majapahit': { term: 'Majapahit', def: 'A Hindu-Buddhist kingdom on Java (1293 to c. 1527) that dominated the trade of the islands of Southeast Asia.', vi: 'Đế quốc Majapahit' },
-  'malacca': { term: 'Strait of Malacca', def: 'The narrow sea route between Sumatra and the Malay Peninsula, connecting the Indian Ocean with the South China Sea.', vi: 'eo biển Malacca' },
+  'malacca': { term: 'Strait of Malacca', def: 'The narrow sea route between Sumatra and the Malay Peninsula, connecting the Indian Ocean with the seas of East Asia.', vi: 'eo biển Malacca' },
   'chola': { term: 'Chola dynasty', def: 'A powerful Hindu kingdom in southern India with a strong navy. It controlled much Indian Ocean trade and attacked Srivijaya in 1025.', vi: 'triều đại Chola' },
   'delhi': { term: 'Delhi Sultanate', def: 'A Muslim state founded in northern India in 1206 by Turkic rulers.', vi: 'Vương quốc Hồi giáo Delhi' },
   'vijayanagara': { term: 'Vijayanagara Empire', def: 'A Hindu empire in southern India founded in 1336, partly in resistance to the Delhi Sultanate.', vi: 'Đế quốc Vijayanagara' },

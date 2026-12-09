@@ -13,7 +13,7 @@ export const LOWER = ['augustrevolution', 'vietminh', 'decolonization', 'famine1
 export const NEXT = null;
 export const START_HINT = 'The <b>!</b> marks your mission. Mrs. Lan of the Women\'s Union is at the rice storehouse on the east side.';
 export const GAMES = { rice: p => riceJar(p), classes: p => eveningClasses(p), quiz1: () => quizShow(QUIZ1), final: () => quizShow(QUIZ_FINAL) };
-export const GAME_NAMES = { rice: 'The Rice Jar', classes: 'Evening Classes', quiz1: 'Time Trivia: Hanoi Round 1', final: 'Time Trivia: Hanoi Grand Final' };
+export const GAME_NAMES = { rice: 'The Rice Jar', classes: 'Evening Classes', quiz1: 'Time Trivia: Hanoi Round 1', final: 'History Lesson: A Nation Declared' };
 
 export const WARDROBE = [
   { id: 'aodai', name: 'Áo dài', note: 'The long tunic over trousers, worn by many women in the crowd on Independence Day, often in white.', boy: { shirt: 0x3a3a5a, pants: 0xf0ebe0, robe: true, belt: 0x1b1b1b, hat: 'none' }, girl: { shirt: 0xf8f8f0, pants: 0xf8f8f0, robe: true, belt: 0xe8e0d0, hat: 'none', hair: 'bun' } },
@@ -77,7 +77,7 @@ export function quests(api) {
       if (api.progressOf('rice')) await say('lan', 'Back to the sacks? Good.');
       else {
         await say('lan', 'Chào con. I am Lan, from the Women\'s Union of this ward. This spring I walked through villages where whole families had died of hunger. Today is a happy day, but people are still hungry. Every family is giving rice. Help me get these sacks into the storehouse.');
-        await astro('Serious note. The {{famine1945|famine of 1945}} killed somewhere between one and two million people in northern Vietnam. This puzzle is Sokoban, from Potosí and Canton: push the sacks onto the storehouse squares, and never into a corner.');
+        await astro('Serious note. Vietnamese sources put the death toll of the {{famine1945|famine of 1945}} in the north at about two million; historians\' estimates range from about one to two million. This puzzle is Sokoban, from Potosí and Canton: push the sacks onto the storehouse squares, and never into a corner.');
       }
       const r = await play('rice');
       if (r.exited) { await say('lan', 'Go if you must. The rice will wait for you.'); return; }
@@ -118,24 +118,25 @@ export function quests(api) {
       marker('ho', '!');
     },
     async ho() {
-      if (flag('finalDone')) { await say('ho', 'Go, and study well. Independence must be defended, and a nation must also learn to read.'); return; }
+      if (flag('finalDone')) { await say('ho', 'Thank you. The ceremony is about to begin.'); return; }
       if (!flag('classesDone')) { await say('ho', 'Please wait. The ceremony will begin soon.'); return; }
       if (!flag('hTalked')) {
         flag('hTalked', true);
-        await say('ho', 'Hồ Chí Minh. Today, in front of our people and the world, I will read Vietnam\'s Declaration of Independence. It begins with the words of the American Declaration of 1776: all men are created equal. And with the Declaration of the French Revolution: all people are born free and equal in rights. We ask the Allies to recognize what those words mean for us.');
+        await say('ho', 'Hồ Chí Minh. Today I will read the Declaration of Independence of the Democratic Republic of Vietnam.');
+        await astro('The Declaration opens with words from the American Declaration of Independence of 1776 and the French Revolution\'s Declaration of the Rights of Man, and it ends by stating that Vietnam has the right to be a free and independent country.');
         await astro('Serious notes, and the history that followed. The Allies did not recognize Vietnam\'s independence. Chinese Nationalist troops occupied the north, British troops the south, and France returned. War with France began in 1946 and ended with the Vietnamese victory at {{dienbienphu|Điện Biên Phủ}} in 1954. The {{geneva1954|Geneva Accords}} then divided the country, and the war that followed, with the United States, lasted until 1975. Millions of Vietnamese died in these wars. Vietnam was reunified in 1975 to 1976.');
-        await say('ho', 'Before I speak, let me hear what you know.');
+        await astro('Before the ceremony begins, a final review. Cô Mai has prepared the questions.');
       }
       const r = await play('final');
-      if (r.exited) { await say('ho', 'Come back when you are ready.'); return; }
+      if (r.exited) { await astro('Come back when you are ready.'); return; }
       flag('finalDone', true); marker('ho', null);
       artifact('A copy of the Declaration', 'A printed copy of the Declaration of Independence of the Democratic Republic of Vietnam, 2 September 1945.');
-      await astro('Hanoi complete, and with it Level 8. You started this level in a divided Berlin and finished it at the very beginning of the story, in 1945, when empires were ending and the Cold War was just starting to take shape. Next: the age of globalization. The portal is south.');
+      await astro('That same month, Hồ Chí Minh wrote a letter to Vietnam\'s schoolchildren for the first school year of the new country, telling them that its future depended in large part on their studies. Hanoi complete, and with it Level 8. You started this level in a divided Berlin and finished it at the very beginning of the story, in 1945, when empires were ending and the Cold War was just starting to take shape. Next: the age of globalization. The portal is south.');
       objective('Walk south to the time portal.');
       portal();
     },
     async patti() {
-      await say('patti', 'Major Archimedes Patti, Office of Strategic Services. During the war, our team worked with the Việt Minh against the Japanese. Mr. Hồ asked me to check his English translation of the Declaration. He quotes Jefferson. I told Washington this man wants independence first of all. I am not sure anyone is listening.');
+      await say('patti', 'Major Archimedes Patti, Office of Strategic Services. During the war, our team worked with the Việt Minh against the Japanese. I am told the Declaration quotes Jefferson. I told Washington this man wants independence first of all. I am not sure anyone is listening.');
       await astro('American officers really were in Hanoi that day, and some urged support for Vietnamese independence. But the US backed its ally France, and later, as the Cold War deepened, fought its own war in Vietnam. It is a famous "what if" of history.');
     },
     async thu() {
@@ -172,10 +173,11 @@ export const QUIZ1 = {
 };
 
 export const QUIZ_FINAL = {
-  title: 'Hanoi Grand Final · A Nation Declared',
-  subtitle: 'Live from Ba Đình square, with Hồ Chí Minh',
+  title: 'Hanoi Final Lesson · A Nation Declared',
+  subtitle: 'With Cô Mai, at Ba Đình square, 2 September 1945',
   time: 30,
-  friend: { name: 'Cô Mai' },
+  solemn: true,
+  friend: { name: 'Mrs. Lan' },
   questions: [
     { q: 'Why did Vietnam\'s Declaration of Independence quote the American Declaration of 1776?', options: [{ t: 'To appeal to universal ideals and to the United States for support', ok: true }, { t: 'Because the United States had written it for the Việt Minh and sent it from Washington' }, { t: 'Because Vietnam planned to join the United States as a new territory after the war' }, { t: 'It was a translation mistake' }], why: 'A shrewd appeal to Enlightenment ideals and to a possible ally.' },
     { q: 'Which BEST explains why Vietnam\'s independence led to war rather than a peaceful handover?', options: [{ t: 'France was determined to restore its empire, and the Allies did not recognize the new state', ok: true }, { t: 'Vietnam immediately invaded its neighbors, Laos and Cambodia, and refused all negotiations with anyone' }, { t: 'Japan refused to surrender and kept fighting in Vietnam until 1950' }, { t: 'The UN ordered France to stay' }], why: 'Compare India and Ghana, where Britain negotiated.' },
@@ -196,10 +198,10 @@ export function journal(state) {
     { done: f.riceDone, started: true, name: 'Big puzzle: The Rice Jar', hint: 'Mrs. Lan, at the rice storehouse (east).', game: 'rice' },
     { done: f.quiz1Done, started: f.riceDone, name: 'Game show: Hanoi Round 1', hint: f.riceDone ? 'Chú Ba, at the phở stall (west).' : 'Locked.', game: 'quiz1' },
     { done: f.classesDone, started: f.quiz1Done, name: 'Big puzzle: Evening Classes', hint: f.quiz1Done ? 'Cô Mai, by the school (south-east).' : 'Locked.', game: 'classes' },
-    { done: f.finalDone, started: f.classesDone, name: 'Game show: Hanoi Grand Final', hint: f.classesDone ? 'Hồ Chí Minh, at the platform (north).' : 'Locked.', game: 'final' },
+    { done: f.finalDone, started: f.classesDone, name: 'History Lesson: A Nation Declared', hint: f.classesDone ? 'At the platform (north) of Ba Đình square.' : 'Locked.', game: 'final' },
   ];
 }
-export const RESULTS = [['rice', 'The Rice Jar'], ['quiz1', 'Time Trivia Round 1'], ['classes', 'Evening Classes'], ['final', 'Hanoi Grand Final']];
+export const RESULTS = [['rice', 'The Rice Jar'], ['quiz1', 'Time Trivia Round 1'], ['classes', 'Evening Classes'], ['final', 'History Lesson: A Nation Declared']];
 export const LEARNED = 'After decades of French rule in {{indochina|Indochina}}, Japanese occupation and the {{famine1945|famine of 1945}}, the {{vietminh|Việt Minh}} led the {{augustrevolution|August Revolution}}, and Hồ Chí Minh declared independence on 2 September 1945, quoting American and French ideals. The new state taught millions to read in {{quocngu|quốc ngữ}}. But France returned: {{decolonization|decolonization}} came through war, victory at {{dienbienphu|Điện Biên Phủ}}, division at {{geneva1954|Geneva}}, and a long Cold War conflict before reunification in 1975.';
 
 export const INVENTIONS = [
