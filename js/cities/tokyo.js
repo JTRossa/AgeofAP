@@ -172,7 +172,7 @@ export const QUIZ1 = {
     { q: 'What was the Iwakura Mission (1871 to 1873)?', options: [{ t: 'Leaders touring the US and Europe to study how they worked', ok: true }, { t: 'An army sent to conquer Korea' }, { t: 'A Christian missionary group' }, { t: 'A trade fleet sent to India to buy cotton for the new mills' }], why: 'The {{iwakura|Iwakura Mission}}.' },
     { q: 'Where did Japan\'s first railway run, from 1872?', options: [{ t: 'Between Tokyo and Yokohama', ok: true }, { t: 'Between Kyoto and Osaka only' }, { t: 'Across the whole country' }, { t: 'From Tokyo to Korea by ferry' }], why: 'Built with British engineers and loans.' },
     { q: 'What happened to the samurai class after 1868?', options: [{ t: 'It lost its privileges, stipends and the right to carry swords', ok: true }, { t: 'It took over the government forever' }, { t: 'It became the new merchant class' }, { t: 'Nothing changed for samurai, who kept their swords and their pay' }], why: 'Some, like the Satsuma rebels of 1877, fought back and lost.' },
-    { q: 'What was "bunmei kaika"?', options: [{ t: 'The craze for Western ideas, clothes, food and technology', ok: true }, { t: 'A ban on Western books' }, { t: 'A type of samurai sword' }, { t: 'A Buddhist festival held each spring in the old capital, Kyoto' }], why: '{{bunmei|Bunmei kaika}}.' },
+    { q: 'What was "bunmei kaika"?', options: [{ t: 'The craze for Western ideas, clothes, food and technology', ok: true }, { t: 'A government ban on Western books and dress' }, { t: 'A type of samurai sword' }, { t: 'A Buddhist festival held each spring in the old capital, Kyoto' }], why: '{{bunmei|Bunmei kaika}}.' },
   ],
 };
 
