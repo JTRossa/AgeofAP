@@ -133,7 +133,7 @@ export const LEVELS = [
     doneAstro: 'Five cities, and every one of them changed by a steam engine somewhere else.',
     cities: [
   { id: 'canton', name: 'Canton', lon: 113.3, lat: 23.1, place: 'Qing China · 1839', topic: 'Topics 6.1 and 6.5 · Economic imperialism', blurb: 'Tea, silver and opium: the Canton System, Commissioner Lin, and the Opium War that opened China by force.', built: true },
-  { id: 'tokyo', name: 'Meiji Tokyo', lon: 139.7, lat: 35.7, place: 'Meiji Japan · 1872', topic: 'Topics 6.2 and 6.3 · State expansion and reform', blurb: 'Black ships, the Meiji Restoration, railways and a new army: how Japan industrialized to avoid China\'s fate.', built: true },
+  { id: 'tokyo', name: 'Meiji Tokyo', lon: 139.7, lat: 35.7, place: 'Meiji Japan · 1872', topic: 'Topics 5.6 and 6.2 · State-led industrialization and expansion', blurb: 'Black ships, the Meiji Restoration, railways and a new army: how Japan industrialized to avoid China\'s fate.', built: true },
   { id: 'calcutta', name: 'Calcutta', lon: 88.4, lat: 22.6, place: 'British India · 1858', topic: 'Topics 6.1 and 6.3 · Colonial rule and resistance', blurb: 'The East India Company, the 1857 rebellion, and the start of direct British rule.', built: true },
   { id: 'kimberley', name: 'Kimberley', lon: 24.8, lat: -28.7, place: 'Cape Colony · 1888', topic: 'Topics 6.4 and 6.6 · Raw materials and labor', blurb: 'The diamond rush, migrant labor and the scramble for Africa.', built: true },
   { id: 'singapore', name: 'Singapore', lon: 103.8, lat: 1.3, place: 'Straits Settlements · 1890', topic: 'Topics 6.6 and 6.7 · Migration', blurb: 'A free port of steamships, rubber and tin, built by migrants from China, India and the Malay world.', built: true },
@@ -154,11 +154,11 @@ export const LEVELS = [
     done: 'You saw total war in the trenches, revolution in Russia, Japanese invasion in China, the Blitz in London and the persecution that led to the Holocaust. Next, the world that came out of the ruins.',
     doneAstro: 'Five cities, two world wars. Remember the people, not just the battles.',
     cities: [
-  { id: 'ypres', name: 'Ypres', lon: 2.9, lat: 50.85, place: 'Belgium · Christmas 1914', topic: 'Topics 7.3 and 7.4 · World War I', blurb: 'Trenches, telephones and the Christmas truce: why the great powers went to war, and how industry made it a slaughter.', built: true },
-  { id: 'petrograd', name: 'Petrograd', lon: 30.3, lat: 59.9, place: 'Russia · October 1917', topic: 'Topics 7.2 and 7.4 · The Russian Revolution', blurb: 'Bread, peace and land: the fall of the tsar and the Bolshevik Revolution.', built: true },
-  { id: 'shanghai', name: 'Shanghai', lon: 121.5, lat: 31.2, place: 'China · 1937', topic: 'Topics 7.7 and 7.9 · Japanese invasion', blurb: 'An international city caught in Japan\'s invasion of China.', built: true },
-  { id: 'london', name: 'London', lon: -0.1, lat: 51.5, place: 'Britain · 1940', topic: 'Topics 7.7 and 7.8 · World War II', blurb: 'The Blitz, radar and an empire at war.', built: true },
-  { id: 'berlin1938', name: 'Berlin', lon: 13.4, lat: 52.5, place: 'Nazi Germany · 1938', topic: 'Topics 7.7 and 7.9 · Nazi Germany and the Holocaust', blurb: 'How a dictatorship turned against its own citizens, on the road to genocide.', built: true },
+  { id: 'ypres', name: 'Ypres', lon: 2.9, lat: 50.85, place: 'Belgium · Christmas 1914', topic: 'Topics 7.2 and 7.3 · World War I', blurb: 'Trenches, telephones and the Christmas truce: why the great powers went to war, and how industry made it a slaughter.', built: true },
+  { id: 'petrograd', name: 'Petrograd', lon: 30.3, lat: 59.9, place: 'Russia · October 1917', topic: 'Topics 7.1 and 7.4 · The Russian Revolution', blurb: 'Bread, peace and land: the fall of the tsar and the Bolshevik Revolution.', built: true },
+  { id: 'shanghai', name: 'Shanghai', lon: 121.5, lat: 31.2, place: 'China · 1937', topic: 'Topics 7.6 and 7.8 · Japanese invasion', blurb: 'An international city caught in Japan\'s invasion of China.', built: true },
+  { id: 'london', name: 'London', lon: -0.1, lat: 51.5, place: 'Britain · 1940', topic: 'Topics 7.6 and 7.7 · World War II', blurb: 'The Blitz, radar and an empire at war.', built: true },
+  { id: 'berlin1938', name: 'Berlin', lon: 13.4, lat: 52.5, place: 'Nazi Germany · 1938', topic: 'Topics 7.6 and 7.8 · Nazi Germany and the Holocaust', blurb: 'How a dictatorship turned against its own citizens, on the road to genocide.', built: true },
 ],
     labels: [['Western Front', -3, 48.5], ['Eastern Front', 30, 51], ['Russia / USSR', 70, 58], ['Ottoman Empire', 35, 37], ['Japanese Empire', 128, 40], ['British Empire', 78, 22], ['United States', -95, 40]],
     landmarks: [

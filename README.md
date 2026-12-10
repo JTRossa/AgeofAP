@@ -51,19 +51,19 @@ Level 8's Context Builder asks students to explain the causes of decolonization,
 
 ## Level 7 · Global Conflict (c. 1900 to 1945)
 
-### Ypres (Christmas 1914, Topics 7.3 and 7.4)
+### Ypres (Christmas 1914, Topics 7.2 and 7.3)
 British and German trenches, no man's land with craters and wire, candlelit trees on the German parapet, a field gun, a signals dugout, falling snow. Puzzles: **Field Telephone Lines** (Numberlink) and **Spot the Guns** (Battleships). The Grand Final is hosted by Kurt Zehmisch in no man's land during the Christmas truce. Serious notes on gas, casualties and colonial soldiers.
 
-### Petrograd (October 1917, Topics 7.2 and 7.4)
+### Petrograd (October 1917, Topics 7.1 and 7.4)
 The Winter Palace and Palace Square, the cruiser Aurora on the Neva, a barricade, Smolny, a bread queue and a tram. Puzzles: **The Bread Ledger** (Kakuro) and **Seize the Bridges** (Hashi across the Neva islands). Lenin, Kollontai, Antonov-Ovseenko, John Reed and a soldier of the Women's Battalion. Serious notes on the civil war, the Cheka and the famine of 1932 to 1933.
 
-### Shanghai (October 1937, Topics 7.7 and 7.9)
+### Shanghai (October 1937, Topics 7.6 and 7.8)
 Suzhou Creek with the Sihang Warehouse flying the Chinese flag over burning Zhabei, a sandbagged bridge, a refugee camp, a Red Cross station and the Bund with a Japanese cruiser offshore. Puzzles: **Red Cross Supplies** (knapsack) and **The Safe Zone** (Shikaku: dividing Father Jacquinot's refugee zone into shelters). Yang Huimin, Father Jacquinot, H. S. "Newsreel" Wong and a mill owner moving his factory to Chongqing. Serious notes on the bombing of civilians, the Nanjing Massacre and the "comfort women".
 
-### London (October 1940, Topics 7.7 and 7.8)
+### London (October 1940, Topics 7.6 and 7.7)
 A Marylebone street at dusk during the Blitz: terraced houses with taped windows and Anderson shelters, a bombed gap, an Underground station, a red bus, an ARP post, a searchlight battery with sweeping beams, barrage balloons, fires over the docks and the dome of St Paul's. Puzzles: **Anderson Shelters** (Tents) and **Searchlights** (Light Up). Ita Ekpenyon (the Nigerian air raid warden), Churchill, a Polish pilot of 303 Squadron and Ruth, a Kindertransport girl from Berlin. Serious notes on civilian deaths on both sides, the empire's soldiers and the Bengal famine.
 
-### Berlin (10 November 1938, Topics 7.7 and 7.9)
+### Berlin (10 November 1938, Topics 7.6 and 7.8)
 The morning after the November Pogrom: Jewish-owned shops with smashed windows and glass across the pavement, the Neue Synagoge with smoke still rising from its vestibule, the Jewish school and Friedrichstrasse station. No Nazi symbols appear anywhere. Puzzles: **The Family Album** (nonograms that restore a family's torn photographs) and **Routes to Safety** (Hashi). Hannah Cohn and her daughter Ruth, Rabbi Leo Baeck, Wilfrid Israel, the police lieutenant Wilhelm Krützfeld who saved the synagogue, and a bystander neighbor. Astro makes no jokes here, and both quizzes run in the quiz engine's solemn "History Lesson" mode. The city ends with the Holocaust stated plainly and the Stolpersteine.
 
 Level 7's Context Builder asks students to explain the causes of World War II, and a bridge question leads into Level 8.
@@ -79,7 +79,7 @@ The Big Hole with windlasses and an aerial ropeway bucket, corrugated-iron shack
 ### Calcutta (1858 CE, Topics 6.1, 6.3 and 6.4)
 Government House, the Writers' Building, the Hooghly ghats with a paddle steamer, Burrabazar and the indigo vats, the month Crown rule begins. Puzzles: **Indigo Plots** (Shikaku) and **The Hooghly Cargo** (knapsack of raw materials for Britain). Game shows on the 1857 rebellion and the Raj, with Queen Victoria's 1858 Proclamation as the source. Serious notes on the rebellion's violence, famines and deindustrialization.
 
-### Meiji Tokyo (1872 CE, Topics 5.4, 6.2 and 6.3)
+### Meiji Tokyo (1872 CE, Topics 5.4, 5.6 and 6.2)
 Shinbashi Station on the week the first railway opens, with a steam train that comes and goes, Ginza's new brick streets, old machiya and a samurai gate. Puzzles: **Gas Lamps of Ginza** (Light Up) and **The Land Tax Ledger** (Kakuro). Game shows on Perry, the Meiji Restoration and Japanese imperialism, with Fukuzawa Yukichi's Encouragement of Learning as the source.
 
 ### Singapore (1890 CE, Topics 6.6 and 6.7)
@@ -225,6 +225,10 @@ Each city follows the same structure: **opening cinematic → 2 big puzzles + 2 
 - **Game show Grand Final:** 10 harder MCQs including an AP-style source pair
 - **Inventions hunt (optional):** radar search for 5 Song inventions
 - Covers CED Topic 1.1. Tap-to-define vocabulary with Vietnamese glosses. Auto-save plus save codes. Keyboard or touch.
+
+## A note on historical fiction
+
+Real historical figures appear as characters. Their conversations with the player are imagined, based on the historical record, and are not real quotations. Text presented as a source in a quiz is a real, attributed quotation. Astro's "serious notes" state documented facts.
 
 ## Class tracking (optional, Google Sheets)
 

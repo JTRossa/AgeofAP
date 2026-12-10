@@ -59,7 +59,7 @@ export const CINEMATIC = [
   { type: 'image', audio: 'audio/l8c/cine1.mp3', dur: 10.4, text: 'For over a century, Britain ruled the Gold Coast of West Africa. Once it was famous for gold, and then for the trade in enslaved people.',
     imgs: [{ file: 'Gold Coast Map 1896.jpg', kb: 'zoomIn', contain: true, bg: '#1b1b1b', credit: 'Map of the British Gold Coast Colony, 1896. Public domain.' }] },
   { type: 'image', audio: 'audio/l8c/cine2.mp3', dur: 9.3, text: 'By the twentieth century, its farmers grew more cocoa than any other country on Earth. But the colony\'s prices were set in London.',
-    imgs: [{ file: 'The National Archives UK - CO 1069-46-5.jpg', kb: 'panRight', contain: true, bg: '#1b1b1b', credit: 'A cocoa plantation of the Gold Coast Department of Agriculture. The National Archives UK, CO 1069/46/5.' }] },
+    imgs: [{ file: 'The National Archives UK - CO 1069-46-5.jpg', kb: 'panRight', contain: true, bg: '#1b1b1b', credit: 'A cocoa plantation of the Gold Coast Department of Agriculture. The National Archives UK, CO 1069/46/5, Open Government Licence v1.0.' }] },
   { type: 'image', audio: 'audio/l8c/cine3.mp3', dur: 13.3, text: 'After the war, a young teacher named Kwame Nkrumah built a mass movement with one demand: Self-Government Now. The British jailed him. The people elected him anyway.',
     imgs: [{ file: 'Kwame Nkrumah (JFKWHP-AR6409-A).jpg', kb: 'zoomIn', contain: true, bg: '#1b1b1b', credit: 'Kwame Nkrumah, photographed in 1961. John F. Kennedy Presidential Library, public domain.' }] },
   { type: 'game', audio: 'audio/l8c/cine4.mp3', dur: 5.4, text: 'Welcome to Accra. In a few hours, this colony becomes Ghana.',

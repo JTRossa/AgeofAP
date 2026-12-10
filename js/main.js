@@ -192,7 +192,7 @@ function astroBubble(text, ms = 6000) {
   clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => $('astro-bubble').classList.add('hidden'), ms);
 }
 function updateHUD() {
-  $('hud-coins').textContent = state.huizi;
+  $('hud-coins').textContent = state.huizi.toLocaleString('en-US');
   $('btn-case').classList.toggle('hidden', !(state.flags.mysteryStarted && !state.flags.mysteryDone));
   $('obj-text').innerHTML = rich(state.objective || '');
 }
@@ -281,6 +281,7 @@ async function ask(who, prompt, options, full = 10) {
 }
 
 async function giveReward(n, why = '') {
+  n = Math.round(n * ((LEVEL.currency && LEVEL.currency.rewardScale) || 1)); // hyperinflation cities pay in bigger numbers
   state.huizi += n; updateHUD(); bumpCoin(); sfx.coin();
   toast(`+${n} ${CUR}${why ? ` <small style="font-weight:500">· ${why}</small>` : ''}`);
   save();

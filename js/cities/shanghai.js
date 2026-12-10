@@ -1,5 +1,5 @@
 // Level 7 · City 3: Shanghai, late October 1937
-// AP World History: Modern, Topic 7.7 Causes of World War II (Japanese expansion in Asia) and 7.9 Mass Atrocities
+// AP World History: Modern, Topic 7.6 Causes of World War II (Japanese expansion in Asia) and 7.8 Mass Atrocities
 // (the Nanjing Massacre), with links to the bombing of civilians and the safe zones that tried to protect them.
 // Structure: opening film → 2 big puzzles (Red Cross Supplies, The Safe Zone) + 2 game shows, plus the hunt.
 import { buildShanghai } from './shanghai-world.js';
@@ -13,7 +13,7 @@ export const LOWER = ['sinojapanese', 'refugee', 'nationalists', 'manchuria'];
 export const NEXT = null;
 export const START_HINT = 'The <b>!</b> marks your mission. Chen Lan, a nurse, is outside the Red Cross station on the east side.';
 export const GAMES = { aid: p => redCrossSupplies(p), zone: p => safeZone(p), quiz1: () => quizShow(QUIZ1), final: () => quizShow(QUIZ_FINAL) };
-export const GAME_NAMES = { aid: 'Red Cross Supplies', zone: 'The Safe Zone', quiz1: 'Time Trivia: Shanghai Round 1', final: 'Time Trivia: Shanghai Grand Final' };
+export const GAME_NAMES = { aid: 'Red Cross Supplies', zone: 'The Safe Zone', quiz1: 'Time Trivia: Shanghai Round 1', final: 'History Lesson: Shanghai Final' };
 
 export const WARDROBE = [
   { id: 'qipao', name: 'City clothes', note: 'A long qipao dress or a scholar\'s gown with a felt hat. The fashion of Shanghai in the 1930s, the most modern city in Asia.', boy: { shirt: 0x2a3a4a, pants: 0x2a3a4a, robe: true, belt: 0x1b1b1b, hat: 'cap', hatColor: 0x3a3a3a }, girl: { shirt: 0x1f4a6a, pants: 0x1f4a6a, robe: true, belt: 0x1b1b1b, hat: 'none', hair: 'bun' } },
@@ -62,7 +62,7 @@ export const CINEMATIC = [
   { type: 'image', audio: 'audio/l7c/cine3.mp3', dur: 11.0, text: 'Japanese planes bomb the city. A photograph of a baby crying in the ruins of the South Station is seen by millions of people around the world.',
     imgs: [{ file: 'Bloody Saturday, Shanghai.jpg', kb: 'zoomIn', contain: true, bg: '#1b1b1b', credit: 'H. S. Wong, "Bloody Saturday", Shanghai South Station, 28 August 1937. Public domain.' }] },
   { type: 'image', audio: 'audio/l7c/cine4.mp3', dur: 13.4, text: 'After three months, the Chinese army is retreating. A few hundred soldiers stay behind in the Sihang Warehouse to cover the retreat, in full view of the foreign settlement.',
-    imgs: [{ file: 'Sihang roof.jpg', kb: 'zoomIn', contain: true, bg: '#1b1b1b', credit: 'Chinese soldiers on the roof of the Sihang Warehouse, October 1937. Public domain.' }] },
+    imgs: [{ file: 'Sihang 1937.jpg', kb: 'zoomIn', contain: true, bg: '#1b1b1b', credit: 'The Sihang Warehouse during the battle, October 1937. Public domain.' }] },
   { type: 'game', audio: 'audio/l7c/cine5.mp3', dur: 4.5, text: 'Welcome to Shanghai, on the banks of Suzhou Creek.',
     from: [0, 26, 44], to: [0, 9, 30], look: [0, 1, 19], lookTo: [0, 1, 19] },
 ];
@@ -174,13 +174,14 @@ export const QUIZ1 = {
 };
 
 export const QUIZ_FINAL = {
-  title: 'Shanghai Grand Final · War in Asia',
-  subtitle: 'Live from the banks of Suzhou Creek, with Yang Huimin',
+  solemn: true,
+  title: 'Shanghai Final Lesson · War in Asia',
+  subtitle: 'On the banks of Suzhou Creek, with Yang Huimin',
   time: 30,
   friend: { name: 'Father Jacquinot' },
   questions: [
     { q: 'Which BEST explains Japanese expansion in the 1930s?', options: [{ t: 'Militarists wanted resources, and the Depression hit Japanese trade hard', ok: true }, { t: 'China had invaded Japan first, in 1929' }, { t: 'The League of Nations asked Japan to restore order across China and Korea' }, { t: 'Japan had become a communist state that wanted to spread revolution' }], why: 'Causation: economic crisis plus militarism.' },
-    { q: 'What was the Nanjing Massacre?', options: [{ t: 'A Chinese victory over Japan in December 1937' }, { t: 'Mass murder and rape of Chinese civilians and prisoners by Japanese troops', ok: true }, { t: 'A great flood on the Yangtze River that drowned the city of Nanjing and much of the surrounding countryside' }, { t: 'A riot in Shanghai' }], why: '{{nanjing|Nanjing}}, December 1937 to January 1938. Topic 7.9: mass atrocities.' },
+    { q: 'What was the Nanjing Massacre?', options: [{ t: 'A Chinese victory over Japan in December 1937' }, { t: 'Mass murder and rape of Chinese civilians and prisoners by Japanese troops', ok: true }, { t: 'A great flood on the Yangtze River that drowned the city of Nanjing and much of the surrounding countryside' }, { t: 'A riot in Shanghai' }], why: '{{nanjing|Nanjing}}, December 1937 to January 1938. Topic 7.8: mass atrocities.' },
     { q: 'How did China keep fighting after losing its coastal cities?', options: [{ t: 'It surrendered in 1938, then rose up again in 1944' }, { t: 'Britain and France sent large armies to defend the Chinese coast' }, { t: 'It moved its government and factories inland to Chongqing', ok: true }, { t: 'It made a treaty with Japan' }], why: 'Trading space for time.' },
     { q: 'What did Japan call its empire in Asia from 1940?', options: [{ t: 'The Greater East Asia Co-Prosperity Sphere', ok: true }, { t: 'The Union of Free Asian Peoples' }, { t: 'The Pacific Commonwealth of Nations' }, { t: 'The Rising Sun League of Asian Empires' }], why: '{{coprosperity|"Co-Prosperity"}}: a slogan of liberation hiding conquest.' },
     { q: 'Which BEST compares Japanese and Italian expansion in the 1930s?', options: [{ t: 'Both were stopped quickly when the League of Nations sent an international army' }, { t: 'Both were communist revolutions' }, { t: 'Both happened only after 1941, once the US had entered the war' }, { t: 'Both attacked weaker states and the League failed to stop them', ok: true }], why: 'Manchuria (1931) and Ethiopia (1935).' },
@@ -198,10 +199,10 @@ export function journal(state) {
     { done: f.aidDone, started: true, name: 'Big puzzle: Red Cross Supplies', hint: 'Chen Lan, outside the Red Cross station (east).', game: 'aid' },
     { done: f.quiz1Done, started: f.aidDone, name: 'Game show: Shanghai Round 1', hint: f.aidDone ? 'Old Zhang, on the main road.' : 'Locked.', game: 'quiz1' },
     { done: f.zoneDone, started: f.quiz1Done, name: 'Big puzzle: The Safe Zone', hint: f.quiz1Done ? 'Father Jacquinot, by the tents (west).' : 'Locked.', game: 'zone' },
-    { done: f.finalDone, started: f.zoneDone, name: 'Game show: Shanghai Grand Final', hint: f.zoneDone ? 'Yang Huimin, by the creek (north).' : 'Locked.', game: 'final' },
+    { done: f.finalDone, started: f.zoneDone, name: 'History lesson: Shanghai Final Lesson', hint: f.zoneDone ? 'Yang Huimin, by the creek (north).' : 'Locked.', game: 'final' },
   ];
 }
-export const RESULTS = [['aid', 'Red Cross Supplies'], ['quiz1', 'Time Trivia Round 1'], ['zone', 'The Safe Zone'], ['final', 'Shanghai Grand Final']];
+export const RESULTS = [['aid', 'Red Cross Supplies'], ['quiz1', 'Time Trivia Round 1'], ['zone', 'The Safe Zone'], ['final', 'Shanghai Final Lesson']];
 export const LEARNED = 'Hungry for resources, militarist Japan seized {{manchuria|Manchuria}} in 1931 and left the {{leagueofnations|League of Nations}}. In 1937 the {{sinojapanese|Second Sino-Japanese War}} began. Shanghai held out for three months while bombs fell on civilians and millions became {{refugee|refugees}}. Japanese troops then committed the {{nanjing|Nanjing Massacre}}. The {{nationalists|Nationalists}} and Communists, in an uneasy {{unitedfront|United Front}}, moved inland and kept fighting, while Japan built its {{coprosperity|"Co-Prosperity Sphere"}}.';
 
 export const INVENTIONS = [

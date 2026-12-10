@@ -56,7 +56,7 @@ export const OBJECTIVE_START = 'Find Mrs. Lan at the rice storehouse (east).';
 
 export const CINEMATIC = [
   { type: 'image', audio: 'audio/l8e/cine1.mp3', dur: 12.5, text: 'For sixty years, France ruled Vietnam as part of French Indochina. In 1940, Japan moved in too, and kept the French administration working for it.',
-    imgs: [{ file: 'Indochine française.svg', kb: 'zoomIn', contain: true, bg: '#f0ebe0', credit: 'Map of French Indochina. Wikimedia Commons, CC BY-SA 2.5.' }] },
+    imgs: [{ file: 'Indochine française.svg', kb: 'zoomIn', contain: true, bg: '#f0ebe0', credit: 'Map of French Indochina. Historicair, Wikimedia Commons, CC BY-SA 3.0.' }] },
   { type: 'image', audio: 'audio/l8e/cine2.mp3', dur: 10.6, text: 'In 1941, Hồ Chí Minh returned after thirty years abroad and founded the Việt Minh, a front to fight both Japan and France.',
     imgs: [{ file: 'Ho Chi Minh 1946.jpg', kb: 'zoomIn', contain: true, bg: '#1b1b1b', credit: 'Hồ Chí Minh, 1946. Public domain.' }] },
   { type: 'image', audio: 'audio/l8e/cine3.mp3', dur: 13.0, text: 'In August 1945, Japan surrendered. Within days, the Việt Minh took power in Hanoi, Huế and Saigon, and the last emperor gave up his throne.',

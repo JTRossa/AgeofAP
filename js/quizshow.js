@@ -34,7 +34,9 @@ export function quizShow(cfg) {
 
     const ask = () => {
       const q = Q[i];
-      const QT = T + (q.tag ? 15 : 0); let left = QT, answered = false, removed = new Set();
+      // Longer answer options get extra reading time (up to 15s), for English learners
+      const chars = q.q.length + q.options.reduce((n, o) => n + o.t.length, 0);
+      const QT = T + (q.tag ? 15 : 0) + Math.min(15, Math.max(0, Math.round((chars - 180) / 12))); let left = QT, answered = false, removed = new Set();
       H.openModal(`<div class="show">
         <div class="show-top"><button class="gbtn exit-btn" id="qsExit" title="Leave and come back later">✕ Leave</button><span>Question <b>${i + 1}</b> / ${Q.length}</span><span class="streak${streak >= 2 ? ' hot' : ''}">Streak ×${Math.min(3, 1 + Math.floor(streak / 2))}</span><span>Score <b>${score}</b></span></div>
         <div class="show-timer"><i id="qsT"></i></div>

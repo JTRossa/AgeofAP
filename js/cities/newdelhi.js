@@ -62,7 +62,7 @@ export const CINEMATIC = [
   { type: 'image', audio: 'audio/l8b/cine3.mp3', dur: 10.3, text: 'In June 1947, Britain\'s last viceroy announced the plan. In ten weeks, British India would become two countries.',
     imgs: [{ file: 'Mountbatten Jinnah.jpg', kb: 'zoomIn', contain: true, bg: '#1b1b1b', credit: 'Lord Mountbatten, the last viceroy, with Muhammad Ali Jinnah, 1947. Public domain.' }] },
   { type: 'image', audio: 'audio/l8b/cine4.mp3', dur: 10.1, text: 'At midnight on the fourteenth of August, Jawaharlal Nehru told the Constituent Assembly that India would awake to life and freedom.',
-    imgs: [{ file: 'Jnehru.jpg', kb: 'zoomIn', contain: true, bg: '#1b1b1b', credit: 'Jawaharlal Nehru. Public domain.' }] },
+    imgs: [{ file: 'Jawaharlal Nehru delivering his "tryst with destiny" speech.jpg', kb: 'zoomIn', contain: true, bg: '#1b1b1b', credit: 'Jawaharlal Nehru giving his "tryst with destiny" speech, 14 August 1947. Public domain.' }] },
   { type: 'game', audio: 'audio/l8b/cine5.mp3', dur: 4.6, text: 'Welcome to New Delhi, on India\'s first day of freedom.',
     from: [0, 26, 44], to: [0, 9, 30], look: [0, 1, 19], lookTo: [0, 1, 19] },
 ];

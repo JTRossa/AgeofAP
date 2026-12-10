@@ -15,7 +15,7 @@ export const LOWER = ['saintdomingue', 'maroon', 'codenoir', 'affranchis', 'hait
 export const NEXT = null;
 export const START_HINT = 'The <b>!</b> marks your mission. Mariette, a market woman, is on the road just south of the town gate.';
 export const GAMES = { paths: p => secretPaths(p), grounds: p => provisionGrounds(p), quiz1: () => quizShow(QUIZ1), final: () => quizShow(QUIZ_FINAL) };
-export const GAME_NAMES = { paths: 'The Secret Paths', grounds: 'Provision Grounds', quiz1: 'Questions: Saint-Domingue Round 1', final: 'Questions: Saint-Domingue Grand Final' };
+export const GAME_NAMES = { paths: 'The Secret Paths', grounds: 'Provision Grounds', quiz1: 'Questions: Saint-Domingue Lesson 1', final: 'Questions: Saint-Domingue Final Lesson' };
 
 export const WARDROBE = [
   { id: 'insurgent', name: 'Insurgent', note: 'Plain work clothes, a headscarf and a cane knife. The first armies of the revolution fought with whatever they had.', boy: { shirt: 0xe8dcc0, pants: 0x6a5a4a, belt: 0xa8281c, hat: 'headwrap', hatColor: 0xa8281c }, girl: { shirt: 0xe8dcc0, pants: 0x6a5a4a, robe: true, belt: 0xa8281c, hat: 'headwrap', hatColor: 0xa8281c } },
@@ -168,38 +168,40 @@ export function quests(api) {
 }
 
 export const QUIZ1 = {
-  title: 'Saint-Domingue Round 1 · The Richest Colony',
+  solemn: true,
+  title: 'Saint-Domingue Lesson 1 · The Richest Colony',
   subtitle: 'With Jean, the schoolmaster, August 1791',
   time: 25,
   friend: { name: 'Mariette' },
   questions: [
-    { q: 'What was Saint-Domingue\'s main crop?', options: [{ t: 'Sugar, and also coffee', ok: true }, { t: 'Wheat' }, { t: 'Silk' }, { t: 'Tea' }], why: '{{sugar|Sugar}} and coffee for Europe.' },
-    { q: 'Roughly how many enslaved people lived in Saint-Domingue in 1789?', options: [{ t: 'About half a million', ok: true }, { t: 'About 5,000' }, { t: 'About 50 million' }, { t: 'None' }], why: 'About ten times the number of white colonists.' },
-    { q: 'What was the Code Noir?', options: [{ t: 'A French law treating enslaved people as property and regulating their punishment', ok: true }, { t: 'A secret code of the rebels' }, { t: 'A French cookbook' }, { t: 'A treaty with Britain' }], why: 'The {{codenoir|Code Noir}} of 1685.' },
-    { q: 'Who were maroons?', options: [{ t: 'Enslaved people who escaped and formed free communities', ok: true }, { t: 'French soldiers' }, { t: 'Sugar merchants' }, { t: 'Priests' }], why: '{{maroon|Maroons}}.' },
-    { q: 'What did free people of color in Saint-Domingue demand?', options: [{ t: 'Equal rights with white colonists', ok: true }, { t: 'A return to the king' }, { t: 'More slavery' }, { t: 'To move to France' }], why: '{{affranchis|Free people of color}}.' },
-    { q: 'Which news from France helped spark the uprising?', options: [{ t: 'The Declaration of the Rights of Man and the revolution\'s debates', ok: true }, { t: 'A new sugar tax' }, { t: 'The death of Napoleon' }, { t: 'The invention of the steam engine' }], why: 'Ideas crossed the Atlantic in every direction.' },
-    { q: 'Where were many enslaved people in Saint-Domingue born?', options: [{ t: 'In Africa, especially West and Central Africa', ok: true }, { t: 'In France' }, { t: 'In India' }, { t: 'All in Saint-Domingue' }], why: 'So many died that new captives were brought constantly.' },
-    { q: 'What was the meeting at Bois Caïman?', options: [{ t: 'A gathering and ceremony where leaders planned the uprising', ok: true }, { t: 'A French parliament' }, { t: 'A sugar market' }, { t: 'A peace treaty' }], why: 'August 1791.' },
+    { q: 'What was Saint-Domingue\'s main crop?', options: [{ t: 'Sugar, and also coffee', ok: true }, { t: 'Wheat' }, { t: 'Silk and cotton cloth' }, { t: 'Tea and spices' }], why: '{{sugar|Sugar}} and coffee for Europe.' },
+    { q: 'Roughly how many enslaved people lived in Saint-Domingue in 1789?', options: [{ t: 'About half a million', ok: true }, { t: 'About 5,000 people' }, { t: 'About 50 million people' }, { t: 'Almost none' }], why: 'About ten times the number of white colonists.' },
+    { q: 'What was the Code Noir?', options: [{ t: 'A French law treating enslaved people as property and regulating their punishment', ok: true }, { t: 'A secret code of the rebels' }, { t: 'A treaty with Britain that divided the islands of the Caribbean between the two kingdoms' }, { t: 'A treaty with Britain' }], why: 'The {{codenoir|Code Noir}} of 1685.' },
+    { q: 'Who were maroons?', options: [{ t: 'Enslaved people who escaped and formed free communities', ok: true }, { t: 'French soldiers who guarded the sugar ports' }, { t: 'Sugar merchants' }, { t: 'Priests sent from France to convert the island' }], why: '{{maroon|Maroons}}.' },
+    { q: 'What did free people of color in Saint-Domingue demand?', options: [{ t: 'Equal rights with white colonists', ok: true }, { t: 'A return to the king' }, { t: 'More slavery on the plantations' }, { t: 'To move to France and live in Paris' }], why: '{{affranchis|Free people of color}}.' },
+    { q: 'Which news from France helped spark the uprising?', options: [{ t: 'The Declaration of the Rights of Man and the revolution\'s debates', ok: true }, { t: 'A new sugar tax that ruined the planters of the northern plain' }, { t: 'The death of Napoleon' }, { t: 'The invention of the steam engine' }], why: 'Ideas crossed the Atlantic in every direction.' },
+    { q: 'Where were many enslaved people in Saint-Domingue born?', options: [{ t: 'In Africa, especially West and Central Africa', ok: true }, { t: 'In France, in the poorest parts of the port cities' }, { t: 'In India, brought by the French East India Company' }, { t: 'All in Saint-Domingue' }], why: 'So many died that new captives were brought constantly.' },
+    { q: 'What was the meeting at Bois Caïman?', options: [{ t: 'A gathering and ceremony where leaders planned the uprising', ok: true }, { t: 'A French parliament' }, { t: 'A sugar market where planters met merchants from France' }, { t: 'A peace treaty between the rebels and the French army' }], why: 'August 1791.' },
   ],
 };
 
 export const QUIZ_FINAL = {
-  title: 'Saint-Domingue Grand Final · Revolution and Freedom',
+  solemn: true,
+  title: 'Saint-Domingue Final Lesson · Revolution and Freedom',
   subtitle: 'With Toussaint, on the Northern Plain',
   time: 30,
   friend: { name: 'Jean' },
   questions: [
-    { q: 'What makes the Haitian Revolution unique?', options: [{ t: 'It was the only slave revolt to end slavery and create an independent nation', ok: true }, { t: 'It was led by French nobles' }, { t: 'It happened peacefully' }, { t: 'It made Haiti a British colony' }], why: '{{haiti|Haiti}}, 1804.' },
+    { q: 'What makes the Haitian Revolution unique?', options: [{ t: 'It was the only slave revolt to end slavery and create an independent nation', ok: true }, { t: 'It was led by French nobles' }, { t: 'It happened peacefully, through a vote in the French National Assembly in Paris' }, { t: 'It made Haiti a British colony' }], why: '{{haiti|Haiti}}, 1804.' },
     { q: 'Why did France abolish slavery in 1794?', options: [{ t: 'The revolution in Saint-Domingue forced it, as France needed the insurgents to fight Britain and Spain', ok: true }, { t: 'The king decided to' }, { t: 'Sugar became worthless' }, { t: 'Britain asked France to' }], why: '{{abolition|Abolition}} won by the enslaved themselves.' },
-    { q: 'What did Napoleon try to do in 1802?', options: [{ t: 'Retake control of the colony and restore slavery', ok: true }, { t: 'Free all enslaved people everywhere' }, { t: 'Sell the colony to Spain' }, { t: 'Visit as a tourist' }], why: 'His army was defeated, partly by yellow fever.' },
-    { q: 'One effect of the Haitian Revolution on the United States was...', options: [{ t: 'France sold Louisiana to the US in 1803, after losing Saint-Domingue', ok: true }, { t: 'The US abolished slavery in 1804' }, { t: 'The US declared war on Haiti in 1804' }, { t: 'No effect at all' }], why: 'Napoleon\'s American empire collapsed.' },
-    { q: 'How did slaveholders elsewhere react to Haiti?', options: [{ t: 'With fear, passing harsher laws and refusing to recognize Haiti', ok: true }, { t: 'They freed everyone at once' }, { t: 'They moved to Haiti' }, { t: 'They did not notice' }], why: 'The US recognized Haiti only in 1862.' },
-    { q: 'Compare: how was the Haitian Revolution MORE radical than the American Revolution?', options: [{ t: 'It abolished slavery and overturned the whole social order', ok: true }, { t: 'It kept slavery in place' }, { t: 'It was less violent' }, { t: 'It only changed taxes' }], why: 'A social revolution, not only independence.' },
-    { q: 'What did France demand from Haiti in 1825?', options: [{ t: 'A huge payment to compensate former slaveholders, in return for recognition', ok: true }, { t: 'Nothing' }, { t: 'That Haiti join France' }, { t: 'That Haiti send soldiers to Europe' }], why: 'Haiti paid until 1947, crippling its economy.' },
-    { q: 'Which BEST shows the link between the French and Haitian revolutions?', options: [{ t: 'Enslaved people used the ideas of liberty and equality to demand their own freedom', ok: true }, { t: 'France gave Haiti independence as a gift' }, { t: 'They had nothing in common' }, { t: 'Both restored kings' }], why: 'Ideas spread, and were claimed by the excluded.' },
-    { source: { h: 'Source: Toussaint Louverture, proclamation, 29 August 1793', text: '"Brothers and friends, I am Toussaint Louverture... I want Liberty and Equality to reign in Saint-Domingue. I am working to make that happen. Unite yourselves to us, brothers, and fight with us for the same cause."' }, q: 'Toussaint\'s language shows he was using...', options: [{ t: 'The ideals of the French Revolution for the cause of the enslaved', ok: true }, { t: 'The divine right of kings' }, { t: 'Mercantilist economics' }, { t: 'Confucian ideas' }], why: 'Liberty and Equality, claimed by those excluded from them.' },
-    { source: { h: 'Same source', text: '"...Unite yourselves to us, brothers..."' }, q: 'What was the PURPOSE of this proclamation?', options: [{ t: 'To rally people to join his forces', ok: true }, { t: 'To surrender to France' }, { t: 'To advertise sugar' }, { t: 'To restore slavery' }], why: 'Purpose: mobilization.' },
+    { q: 'What did Napoleon try to do in 1802?', options: [{ t: 'Retake control of the colony and restore slavery', ok: true }, { t: 'Free all enslaved people everywhere' }, { t: 'Sell the colony to Spain to pay for his wars' }, { t: 'Visit the island as a guest of Toussaint' }], why: 'His army was defeated, partly by yellow fever.' },
+    { q: 'One effect of the Haitian Revolution on the United States was...', options: [{ t: 'France sold Louisiana to the US in 1803, after losing Saint-Domingue', ok: true }, { t: 'The US abolished slavery in 1804' }, { t: 'The US declared war on Haiti in 1804' }, { t: 'No effect at all, since Americans did not hear of it for decades' }], why: 'Napoleon\'s American empire collapsed.' },
+    { q: 'How did slaveholders elsewhere react to Haiti?', options: [{ t: 'With fear, passing harsher laws and refusing to recognize Haiti', ok: true }, { t: 'They freed everyone at once' }, { t: 'They moved to Haiti to start new plantations with paid workers' }, { t: 'They did not notice' }], why: 'The US recognized Haiti only in 1862.' },
+    { q: 'Compare: how was the Haitian Revolution MORE radical than the American Revolution?', options: [{ t: 'It abolished slavery and overturned the whole social order', ok: true }, { t: 'It kept slavery in place' }, { t: 'It was less violent, and was settled by a treaty' }, { t: 'It only changed taxes, not who held power in society' }], why: 'A social revolution, not only independence.' },
+    { q: 'What did France demand from Haiti in 1825?', options: [{ t: 'A huge payment to compensate former slaveholders, in return for recognition', ok: true }, { t: 'Nothing; France recognized Haiti freely as a fellow republic in the year 1804' }, { t: 'That Haiti join France' }, { t: 'That Haiti send soldiers to Europe' }], why: 'Haiti paid until 1947, crippling its economy.' },
+    { q: 'Which BEST shows the link between the French and Haitian revolutions?', options: [{ t: 'Enslaved people used the ideas of liberty and equality to demand their own freedom', ok: true }, { t: 'France gave Haiti independence as a gift' }, { t: 'They had nothing in common' }, { t: 'Both restored kings to power within a few years of the first uprising in each country' }], why: 'Ideas spread, and were claimed by the excluded.' },
+    { source: { h: 'Source: Toussaint Louverture, proclamation, 29 August 1793', text: '"Brothers and friends, I am Toussaint Louverture... I want Liberty and Equality to reign in Saint-Domingue. I am working to make that happen. Unite yourselves to us, brothers, and fight with us for the same cause."' }, q: 'Toussaint\'s language shows he was using...', options: [{ t: 'The ideals of the French Revolution for the cause of the enslaved', ok: true }, { t: 'The divine right of kings' }, { t: 'Mercantilist economics' }, { t: 'Confucian ideas about loyalty to a just and wise ruler' }], why: 'Liberty and Equality, claimed by those excluded from them.' },
+    { source: { h: 'Same source', text: '"...Unite yourselves to us, brothers..."' }, q: 'What was the PURPOSE of this proclamation?', options: [{ t: 'To rally people to join his forces', ok: true }, { t: 'To surrender to France' }, { t: 'To advertise sugar to merchants' }, { t: 'To restore slavery on the island' }], why: 'Purpose: mobilization.' },
   ],
 };
 
@@ -207,12 +209,12 @@ export function journal(state) {
   const f = state.flags;
   return [
     { done: f.pathsDone, started: true, name: 'Big puzzle: The Secret Paths', hint: 'Mariette, just south of the town gate.', game: 'paths' },
-    { done: f.quiz1Done, started: f.pathsDone, name: 'Questions: Saint-Domingue Round 1', hint: f.pathsDone ? 'Jean, the schoolmaster, by the road.' : 'Locked.', game: 'quiz1' },
+    { done: f.quiz1Done, started: f.pathsDone, name: 'Questions: Saint-Domingue Lesson 1', hint: f.pathsDone ? 'Jean, the schoolmaster, by the road.' : 'Locked.', game: 'quiz1' },
     { done: f.groundsDone, started: f.quiz1Done, name: 'Big puzzle: Provision Grounds', hint: f.quiz1Done ? 'Grann Rose, on the west hillside.' : 'Locked.', game: 'grounds' },
-    { done: f.finalDone, started: f.groundsDone, name: 'Questions: Saint-Domingue Grand Final', hint: f.groundsDone ? 'Toussaint, by the cabins on the road south.' : 'Locked.', game: 'final' },
+    { done: f.finalDone, started: f.groundsDone, name: 'Questions: Saint-Domingue Final Lesson', hint: f.groundsDone ? 'Toussaint, by the cabins on the road south.' : 'Locked.', game: 'final' },
   ];
 }
-export const RESULTS = [['paths', 'The Secret Paths'], ['quiz1', 'Saint-Domingue Round 1'], ['grounds', 'Provision Grounds'], ['final', 'Saint-Domingue Grand Final']];
+export const RESULTS = [['paths', 'The Secret Paths'], ['quiz1', 'Saint-Domingue Lesson 1'], ['grounds', 'Provision Grounds'], ['final', 'Saint-Domingue Final Lesson']];
 export const LEARNED = '{{saintdomingue|Saint-Domingue}} was the richest colony in the world, built on {{sugar}} and the brutal slavery of the {{codenoir|Code Noir}}. Drawing on African traditions, {{maroon|maroon}} resistance and the French Revolution\'s ideals, enslaved people rose up in 1791. {{toussaint|Toussaint Louverture}} led them to force {{abolition|abolition}} in 1794, and {{dessalines|Dessalines}} defeated Napoleon to found {{haiti|Haiti}} in 1804, the first nation created by people who freed themselves.';
 
 export const INVENTIONS = [
