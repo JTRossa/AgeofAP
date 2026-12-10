@@ -1,5 +1,7 @@
 // "Astro's Time Trivia": a game-show MCQ quiz. Returns Promise<{ stars, correct }>.
 import { sfx } from './audio.js';
+import { track } from './tracking.js';
+const plain = s => String(s || '').replace(/\{\{[^|}]*\|([^}]*)\}\}/g, '$1').replace(/\{\{([^}]*)\}\}/g, '$1').replace(/<[^>]+>/g, '').slice(0, 160);
 
 const $ = id => document.getElementById(id);
 let H = null;
@@ -48,6 +50,7 @@ export function quizShow(cfg) {
       const finish = k => {
         if (answered) return; answered = true; clearInterval(timer);
         const ok = k !== null && q.options[k].ok;
+        track('answer', { quiz: cfg.title, qn: i + 1, q: plain(q.q), ok, picked: k === null ? 'timeout' : 'ABCD'[k], tag: q.tag || (q.source ? 'Source' : '') });
         btns.forEach((b, j) => { b.disabled = true; if (q.options[j].ok) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
         if (ok) {
           streak++; correct++; best = Math.max(best, streak);
@@ -86,6 +89,7 @@ export function quizShow(cfg) {
     const end = () => {
       const pct = correct / Q.length;
       const stars = pct >= 0.9 ? 3 : pct >= 0.65 ? 2 : 1;
+      track('quiz_done', { quiz: cfg.title, correct, total: Q.length, stars });
       sfx.quest();
       H.openModal(`<div class="show">${cfg.solemn ? '' : `<div class="show-lights">${'<i></i>'.repeat(14)}</div>`}
         <div class="result"><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>

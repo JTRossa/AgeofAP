@@ -7,18 +7,20 @@ const $ = id => document.getElementById(id);
 const hex = c => '#' + c.toString(16).padStart(6, '0');
 
 // Creates or edits the traveller. Resolves { name, look } (or null if cancelled when editing).
-export function openCreator({ openModal, closeModal, name = '', look = null, editing = false }) {
+export function openCreator({ openModal, closeModal, name = '', look = null, editing = false, cls = '', askClass = false }) {
   return new Promise(resolve => {
     const L = look ? { ...normalizeLook(look) } : { v: 2, body: 'girl', skin: SKINS[0], hair: 'long', hairColor: HAIR_COLORS[0], coat: COATS[0], lower: 'trousers', hat: 'traveller' };
     let nm = name;
     openModal(`<h2>${editing ? 'Edit your time traveller' : 'Create your time traveller'}</h2>
       <div class="creator"><div><img id="cPrev" alt="Your traveller"><div class="c-turn"><button class="opt" id="cRot">↻ Turn</button></div></div><div class="c-opts">
-        <label for="cName">Name</label><input type="text" id="cName" maxlength="16" placeholder="Your traveller's name" value="${nm.replace(/"/g, '&quot;')}">
+        <label for="cName">Name</label><input type="text" id="cName" maxlength="16" placeholder="${askClass ? 'Your first name' : 'Your traveller\'s name'}" value="${nm.replace(/"/g, '&quot;')}">
         <div class="c-row"><div><label>I am a</label><div class="swatches" id="cBody"></div></div><div><label>Skin</label><div class="swatches" id="cSkin"></div></div></div>
         <label>Hair</label><div class="swatches" id="cHair"></div>
         <div class="swatches" id="cHairC" style="margin-top:6px"></div>
         <label>Traveller's coat</label><div class="swatches" id="cCoat"></div>
         <div class="c-row"><div><label>Wearing</label><div class="swatches" id="cLower"></div></div><div><label>Hat</label><div class="swatches" id="cHat"></div></div></div>
+        ${askClass ? `<label for="cCls">Class code <span style="font-weight:400">(from your teacher, optional)</span></label><input type="text" id="cCls" maxlength="24" placeholder="e.g. AP1-2026" value="${cls.replace(/"/g, '&quot;')}" style="text-transform:uppercase">
+        <p class="c-note">With a class code, your teacher can see your first name, how far you get and your answers. Nothing else is shared.</p>` : ''}
         <p class="c-note">In each city Astro will give you local clothes, so you blend in.</p>
         <p id="cErr" style="color:var(--bad);font-size:14px;margin:8px 0 0" class="hidden">Give your traveller a name first.</p></div></div>
       <div class="modal-actions">${editing ? '<button class="big secondary" id="cCancel">Cancel</button>' : ''}<button class="big" id="cGo">${editing ? 'Save' : 'Start the adventure'}</button></div>`);
@@ -44,7 +46,7 @@ export function openCreator({ openModal, closeModal, name = '', look = null, edi
     group('cHat', [['traveller', 'Explorer hat'], ['hood', 'Hood'], ['none', 'No hat']], 'hat', v => v[1]);
     $('cRot').onclick = () => { rot += Math.PI / 2; sfx.click(); render(); };
     $('cName').oninput = e => { nm = e.target.value.trim(); $('cErr').classList.add('hidden'); };
-    $('cGo').onclick = () => { nm = $('cName').value.trim(); if (!nm) { $('cErr').classList.remove('hidden'); $('cName').focus(); return; } closeModal(); resolve({ name: nm, look: L }); };
+    $('cGo').onclick = () => { nm = $('cName').value.trim(); if (!nm) { $('cErr').classList.remove('hidden'); $('cName').focus(); return; } const c = $('cCls') ? $('cCls').value.trim().toUpperCase() : cls; closeModal(); resolve({ name: nm, look: L, cls: c }); };
     if (editing) $('cCancel').onclick = () => { closeModal(); resolve(null); };
     render();
   });

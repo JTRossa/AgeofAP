@@ -204,6 +204,15 @@ Each city follows the same structure: **opening cinematic → 2 big puzzles + 2 
 - **Inventions hunt (optional):** radar search for 5 Song inventions
 - Covers CED Topic 1.1. Tap-to-define vocabulary with Vietnamese glosses. Auto-save plus save codes. Keyboard or touch.
 
+## Class tracking (optional, Google Sheets)
+
+Teachers can see who is playing, how often, how far each student has got, every quiz answer, and the class's hardest questions.
+
+- **Backend:** `tools/tracking/Code.gs`, a Google Apps Script bound to a Sheet the teacher owns. Students' devices can only add rows; reading needs the teacher key.
+- **Game side:** `js/tracking.js` sends events in batches and queues them offline. Nothing is sent unless a web app URL is set and the student has a class code.
+- **Dashboard:** `teacher.html` shows a class overview, a sortable student table, the hardest questions and a CSV export. It also makes a one-click class link (`index.html?track=...&class=...`).
+- **Setup and privacy notes:** see `tools/tracking/SETUP.md`.
+
 ## Running locally
 Any static server works, for example `python3 -m http.server`, then open `http://localhost:8000`.
 

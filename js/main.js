@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { isBlocked } from './world.js';
 import { makeFigure, animateFigure, makeLabel, makeAstro, portraitOf, dress, normalizeLook } from './characters.js';
 import { openWardrobe } from './creator.js';
+import { track, setCity, startTracking } from './tracking.js';
 import { sfx, babble, playMusic, stopMusic, duckMusic, isSfxOn, isMusicOn, setSfx, setMusic, unlock } from './audio.js';
 import { initMinigames, inventionCard } from './minigames.js';
 import { initPuzzles, openCasebook } from './puzzles.js';
@@ -329,7 +330,7 @@ const api = {
   artifact(name, desc) { if (!state.artifacts.find(a => a.name === name)) { state.artifacts.push({ name, desc }); sfx.quest(); toast(`New artifact for your base<br><span style="font-weight:500">${name}</span>`, 2800); save(); } },
   objective(t) { state.objective = t; updateHUD(); save(); },
   marker: setMarker,
-  portal() { state.flags.portal = true; world.portal.visible = true; sfx.portal(); save(); },
+  portal() { if (!state.flags.portal) track('city_done', { stars: Object.values(state.stars || {}).reduce((a, b) => a + b, 0) }); state.flags.portal = true; world.portal.visible = true; sfx.portal(); save(); },
   async play(name) {
     $('dialogue').classList.add('hidden');
     state.progress = state.progress || {};
@@ -340,6 +341,7 @@ const api = {
       return r;
     }
     delete state.progress[name];
+    if (r.correct === undefined) track('puzzle_done', { game: GAME_NAMES[name] || name, stars: r.stars });
     state.stars = state.stars || {};
     state.stars[name] = Math.max(state.stars[name] || 0, r.stars);
     await giveReward([0, 15, 25, 35][r.stars], `${'★'.repeat(r.stars)} ${GAME_NAMES[name]}`);
@@ -489,7 +491,7 @@ async function updateHunt(dt, t) {
       await inventionCard(g.userData.inv, state.found.length, INVENTIONS.length);
       if (state.found.length === INVENTIONS.length) {
         const HD = C.HUNT_DONE;
-        state.flags.huntDone = true; setMarker(HD.kid, null);
+        state.flags.huntDone = true; setMarker(HD.kid, null); track('hunt_done');
         $('radar').classList.add('hidden');
         await giveReward(20, 'All 5 inventions found!');
         api.artifact(...HD.artifact);
@@ -896,6 +898,7 @@ async function intro() {
 }
 
 async function startPlay(first = false) {
+  setCity(CITY_ID); startTracking('city'); track('city_start');
   $('title').classList.add('hidden');
   $('hud').classList.remove('hidden');
   $('hud-level').textContent = LEVEL.title; $('hud-place').textContent = LEVEL.place;

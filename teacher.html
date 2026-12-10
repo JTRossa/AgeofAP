@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Age of AP · Teacher dashboard</title>
+<link rel="icon" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#3a2510; --parch:#f7ebcf; --parch2:#ead6a6; --brass:#c8973a; --red:#a8281c; --teal:#2e8a8a; --ok:#2f8a4a; --bad:#b8362a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #241809; color: var(--ink); font-family: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif; }
+  header { background: linear-gradient(#3b2711, #241809); color: var(--parch); padding: 22px 28px 18px; border-bottom: 4px solid var(--brass); }
+  header h1 { font-family: 'Cinzel', Georgia, serif; margin: 0; font-size: 26px; letter-spacing: .5px; }
+  header p { margin: 4px 0 0; opacity: .8; }
+  main { max-width: 1280px; margin: 0 auto; padding: 22px; }
+  .card { background: var(--parch); border: 3px solid var(--ink); border-radius: 16px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+  .card h2 { font-family: 'Cinzel', Georgia, serif; color: var(--red); margin: 0 0 12px; font-size: 19px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+  label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  input, select { font: inherit; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 10px; background: #fffaf0; min-width: 200px; }
+  input.wide { min-width: 420px; flex: 1; }
+  button { font: inherit; font-weight: 600; padding: 9px 16px; border: 2px solid var(--ink); border-radius: 10px; background: var(--brass); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+  button.secondary { background: var(--parch2); }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .stat { background: #fffaf0; border: 2px solid var(--ink); border-radius: 12px; padding: 10px 14px; }
+  .stat b { display: block; font-size: 28px; }
+  .stat span { font-size: 13px; opacity: .75; }
+  table { width: 100%; border-collapse: collapse; background: #fffaf0; font-size: 14px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid #d9c495; text-align: left; white-space: nowrap; }
+  th { background: var(--parch2); cursor: pointer; position: sticky; top: 0; user-select: none; }
+  th.sorted::after { content: ' ▾'; } th.sorted.asc::after { content: ' ▴'; }
+  td.q { white-space: normal; min-width: 340px; }
+  .wrap { overflow: auto; max-height: 560px; border: 2px solid var(--ink); border-radius: 12px; }
+  .bar { display: inline-block; height: 10px; border-radius: 5px; background: var(--ok); vertical-align: middle; margin-right: 6px; }
+  .low { color: var(--bad); font-weight: 600; }
+  .stale { color: #8a6a40; }
+  .msg { margin: 10px 0 0; font-weight: 600; }
+  .msg.err { color: var(--bad); }
+  .note { font-size: 13px; opacity: .8; margin: 8px 0 0; }
+  code { background: #fffaf0; padding: 1px 5px; border-radius: 5px; border: 1px solid #d9c495; word-break: break-all; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header><h1>Age of AP · Teacher dashboard</h1><p>See who is playing, how far they have got, and which questions your class finds hardest.</p></header>
+<main>
+  <section class="card">
+    <h2>Connect to your class sheet</h2>
+    <div class="row">
+      <div style="flex:1"><label for="url">Web app URL (from your Apps Script deployment)</label><input id="url" class="wide" placeholder="https://script.google.com/macros/s/.../exec"></div>
+      <div><label for="key">Teacher key</label><input id="key" type="password" placeholder="Your teacher key"></div>
+      <button id="load">Load results</button>
+    </div>
+    <p class="note">Saved on this device only. New to this? Follow <code>tools/tracking/SETUP.md</code> in the game's repository (about 10 minutes, once).</p>
+    <p id="msg" class="msg"></p>
+  </section>
+
+  <section class="card">
+    <h2>Share the game with a class</h2>
+    <div class="row">
+      <div><label for="cls">Class code</label><input id="cls" placeholder="e.g. AP1-2026" style="text-transform:uppercase"></div>
+      <button id="mk" class="secondary">Make class link</button>
+    </div>
+    <p class="note">Students open this link once on their device. It connects the game to your sheet and fills in the class code; they only type their first name.</p>
+    <p id="link" class="msg hidden"><code id="linkTxt"></code> <button id="copy" class="secondary" style="padding:4px 10px;margin-left:6px">Copy</button></p>
+  </section>
+
+  <div id="results" class="hidden">
+    <section class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h2 style="margin:0">Class overview</h2>
+        <div class="row"><div><label for="filter">Show class</label><select id="filter"></select></div><button id="csv" class="secondary">Download CSV</button></div>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+    <section class="card">
+      <h2>Students</h2>
+      <div class="wrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+      <p class="note">Furthest city counts every city a student has entered. "Last seen" turns brown after 7 days without play. Click a column to sort.</p>
+    </section>
+    <section class="card">
+      <h2>Hardest questions</h2>
+      <div class="wrap"><table id="qtbl"><thead><tr><th>City</th><th>Quiz</th><th>Question</th><th>Tag</th><th>Attempts</th><th>% correct</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Questions with at least 3 attempts, lowest first. Good candidates for reteaching.</p>
+    </section>
+  </div>
+</main>
+<script type="module">
+import { TRACKING_URL } from './js/data/tracking-config.js';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LS = 'ageofap.teacher';
+const saved = JSON.parse(localStorage.getItem(LS) || '{}');
+$('url').value = saved.url || TRACKING_URL || '';
+$('key').value = saved.key || '';
+let DATA = null, sortKey = 'name', asc = true;
+
+const COLS = [
+  ['cls', 'Class'], ['name', 'Name'], ['daysPlayed', 'Days played'], ['sessions', 'Sessions'], ['furthest', 'Furthest city'],
+  ['citiesDone', 'Cities done'], ['answered', 'Questions'], ['accuracy', 'Accuracy'], ['quizzes', 'Quizzes'], ['puzzles', 'Puzzles'],
+  ['context', 'Context builders'], ['stars', 'Stars'], ['last', 'Last seen']
+];
+const ago = iso => { const d = (Date.now() - new Date(iso)) / 864e5; return d < 1 ? 'today' : d < 2 ? 'yesterday' : Math.floor(d) + ' days ago'; };
+
+function rows() { const f = $('filter').value; return DATA.students.filter(s => !f || s.cls === f); }
+
+function render() {
+  const S = rows();
+  const tot = k => S.reduce((a, s) => a + (s[k] || 0), 0);
+  const active = S.filter(s => (Date.now() - new Date(s.last)) / 864e5 < 7).length;
+  const acc = tot('answered') ? Math.round(100 * tot('correct') / tot('answered')) : 0;
+  const avgFar = S.length ? (tot('furthest') / S.length).toFixed(1) : 0;
+  $('stats').innerHTML = [[S.length, 'Students'], [active, 'Played in the last 7 days'], [tot('answered'), 'Questions answered'], [acc + '%', 'Class accuracy'], [avgFar, 'Average furthest city (of 45)'], [tot('citiesDone'), 'Cities completed']]
+    .map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  const sorted = S.slice().sort((a, b) => { const x = a[sortKey], y = b[sortKey]; const r = typeof x === 'number' || typeof y === 'number' ? (x ?? -1) - (y ?? -1) : String(x).localeCompare(String(y)); return asc ? r : -r; });
+  $('tbl').tHead.innerHTML = '<tr>' + COLS.map(([k, l]) => `<th data-k="${k}" class="${k === sortKey ? 'sorted' + (asc ? ' asc' : '') : ''}">${l}</th>`).join('') + '</tr>';
+  $('tbl').tBodies[0].innerHTML = sorted.map(s => `<tr>
+    <td>${esc(s.cls)}</td><td><b>${esc(s.name)}</b>${s.devices > 1 ? ` <span title="Played on ${s.devices} devices">📱${s.devices}</span>` : ''}</td>
+    <td>${s.daysPlayed}</td><td>${s.sessions}</td><td>${s.furthest ? s.furthest + '. ' + esc(s.furthestCity) : '-'}</td><td>${s.citiesDone}</td>
+    <td>${s.answered}</td><td class="${s.accuracy != null && s.accuracy < 60 ? 'low' : ''}">${s.accuracy == null ? '-' : `<span class="bar" style="width:${Math.round(s.accuracy * .6)}px"></span>${s.accuracy}%`}</td>
+    <td>${s.quizzes}</td><td>${s.puzzles}</td><td>${s.context}</td><td>${s.stars} ★</td>
+    <td class="${(Date.now() - new Date(s.last)) / 864e5 > 7 ? 'stale' : ''}" title="${esc(s.last)}">${ago(s.last)}</td></tr>`).join('') || `<tr><td colspan="${COLS.length}">No students yet.</td></tr>`;
+  [...$('tbl').tHead.querySelectorAll('th')].forEach(th => th.onclick = () => { const k = th.dataset.k; asc = sortKey === k ? !asc : true; sortKey = k; render(); });
+  $('qtbl').tBodies[0].innerHTML = DATA.questions.map(q => `<tr><td>${esc(q.city)}</td><td>${esc(q.quiz)}</td><td class="q">${esc(q.q)}</td><td>${esc(q.tag)}</td><td>${q.n}</td><td class="${q.pct < 50 ? 'low' : ''}">${q.pct}%</td></tr>`).join('') || '<tr><td colspan="6">Not enough answers yet.</td></tr>';
+}
+
+$('load').onclick = async () => {
+  const url = $('url').value.trim(), key = $('key').value.trim();
+  if (!/^https:\/\/script\.google\.com\//.test(url)) { $('msg').textContent = 'Paste the web app URL. It starts with https://script.google.com/'; $('msg').className = 'msg err'; return; }
+  localStorage.setItem(LS, JSON.stringify({ url, key }));
+  $('msg').textContent = 'Loading…'; $('msg').className = 'msg';
+  try {
+    const r = await fetch(url + '?key=' + encodeURIComponent(key));
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'The sheet said no.');
+    DATA = j;
+    $('filter').innerHTML = '<option value="">All classes</option>' + j.classes.map(c => `<option>${esc(c)}</option>`).join('');
+    $('msg').textContent = `Updated ${new Date(j.generated).toLocaleString()}.`;
+    $('results').classList.remove('hidden');
+    render();
+  } catch (e) { $('msg').textContent = 'Could not load: ' + e.message; $('msg').className = 'msg err'; }
+};
+$('filter').onchange = render;
+$('mk').onclick = () => {
+  const url = $('url').value.trim(), cls = $('cls').value.trim().toUpperCase();
+  if (!url || !cls) { $('msg').textContent = 'Fill in the web app URL and a class code first.'; $('msg').className = 'msg err'; return; }
+  const game = new URL('index.html', location.href);
+  game.searchParams.set('track', url); game.searchParams.set('class', cls);
+  $('linkTxt').textContent = game.href; $('link').classList.remove('hidden');
+};
+$('copy').onclick = () => navigator.clipboard.writeText($('linkTxt').textContent).then(() => { $('copy').textContent = 'Copied'; });
+$('csv').onclick = () => {
+  const S = rows(), head = COLS.map(c => c[1]);
+  const line = a => a.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+  const csv = [line(head), ...S.map(s => line(COLS.map(([k]) => k === 'furthest' ? (s.furthest ? s.furthest + '. ' + s.furthestCity : '') : s[k])))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'age-of-ap-class.csv'; a.click();
+};
+if ($('url').value && $('key').value) $('load').click();
+</script>
+</body>
+</html>

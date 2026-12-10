@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { makeFigure, makeLabel, makeAstro, portraitOf, mat, dress } from './characters.js';
 import { openCreator } from './creator.js';
+import { track, trackingUrl, startTracking, pendingClass } from './tracking.js';
 import { LEVELS, ALL_CITIES } from './data/levels.js';
 export { LEVELS };
 import { studTexture } from './world.js';
@@ -192,6 +193,7 @@ CITIES.forEach((c, idx) => {
 
 // the traveller stands next to the next city to play
 const prof = loadJSON(PROFILE_KEY);
+if (prof) startTracking('map');
 let hero = null;
 const astro = makeAstro(); astro.scale.setScalar(3); scene.add(astro);
 function placeHero() {
@@ -286,8 +288,8 @@ function showMapHUD() {
 // ---------- Creator (character) ----------
 async function creator(editing = false) {
   const p = loadJSON(PROFILE_KEY);
-  const r = await openCreator({ openModal, closeModal, editing, name: editing && p ? p.name : '', look: editing && p ? p.look : null });
-  if (r) localStorage.setItem(PROFILE_KEY, JSON.stringify(r));
+  const r = await openCreator({ openModal, closeModal, editing, name: editing && p ? p.name : '', look: editing && p ? p.look : null, cls: (p && p.cls) || pendingClass(), askClass: !!trackingUrl() });
+  if (r) { localStorage.setItem(PROFILE_KEY, JSON.stringify(r)); localStorage.removeItem('ageofap.pendingClass'); if (!editing) { startTracking('map'); track('new_game'); } }
   return r;
 }
 
@@ -386,6 +388,7 @@ function contextBuilder(n = CUR) {
     const para = goods.join(' ') + ' ' + linkT;
     const score = Math.max(0, (firstScore || 0) + (linkTries === 1 ? 1 : 0));
     const stars = score >= 4 ? 3 : score >= 3 ? 2 : 1;
+    track('context', { level: n, stars });
     try { const old = JSON.parse(localStorage.getItem('ageofap.ctx.' + n) || 'null'); if (!old || old.stars < stars) localStorage.setItem('ageofap.ctx.' + n, JSON.stringify({ stars, text: para })); } catch (e) {}
     sfx.quest();
     openModal(`<div class="cb-wrap"><div class="lc-num">LEVEL ${n} · CONTEXT BUILDER</div><h2>Your context paragraph</h2>
@@ -430,7 +433,7 @@ $('title-city').textContent = hasProfile ? `Welcome back, ${prof.name}` : 'Nine 
 $('btn-new').onclick = async () => {
   sfx.click(); unlock();
   if (hasProfile && !confirm('Start a brand new game? This erases all saved progress on this device.')) return;
-  if (hasProfile) { Object.keys(localStorage).filter(k => k.startsWith('ageofap.') && k !== GFX_KEY && !k.startsWith('ageofap.music') && !k.startsWith('ageofap.sfx')).forEach(k => localStorage.removeItem(k)); }
+  if (hasProfile) { const keepCls = prof && prof.cls; Object.keys(localStorage).filter(k => k.startsWith('ageofap.') && k !== GFX_KEY && !k.startsWith('ageofap.music') && !k.startsWith('ageofap.sfx') && !['ageofap.trackUrl', 'ageofap.device', 'ageofap.trackQueue'].includes(k)).forEach(k => localStorage.removeItem(k)); if (keepCls) localStorage.setItem('ageofap.pendingClass', keepCls); }
   $('title').classList.add('hidden');
   playMusic('audio/music/theme.mp3', { volume: 0.14 });
   await creator();
