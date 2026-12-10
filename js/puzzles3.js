@@ -24,8 +24,8 @@ const tipBox = id => `<div class="modal-astro" id="gTip"><div class="astro-icon"
 /* =========================================================
    EQUINOX SUNRISE: turn the bronze mirrors to bring the dawn to Vishnu
    ========================================================= */
-const MIRROR_LEVELS = [{"w": 6, "h": 6, "sun": 4, "rows": [".M....", "..S.#.", "...##M", "M.M...", "M.....", "..M..."], "init": "011100", "par": 3}, {"w": 7, "h": 7, "sun": 4, "rows": ["MMM....", ".L..M..", "S..#M..", "#M.M.#.", "...M...", "....#M.", "......."], "init": "100110000", "par": 5}, {"w": 7, "h": 7, "sun": 3, "rows": [".M.#...", ".....#.", ".MM.SLM", ".M...L.", "...#M.M", "MM..M.M", "......#"], "init": "00101010011", "par": 5}, {"w": 8, "h": 8, "sun": 3, "rows": [".M..M.M.", "M....MM#", ".M......", "..#M....", "..#...M.", "M..L.L..", ".MS..M#.", "...MM..#"], "init": "01001001001101", "par": 7}];
-const MIRROR_TEXT = [
+const MIRROR_LEVELS0 = [{"w": 6, "h": 6, "sun": 4, "rows": [".M....", "..S.#.", "...##M", "M.M...", "M.....", "..M..."], "init": "011100", "par": 3}, {"w": 7, "h": 7, "sun": 4, "rows": ["MMM....", ".L..M..", "S..#M..", "#M.M.#.", "...M...", "....#M.", "......."], "init": "100110000", "par": 5}, {"w": 7, "h": 7, "sun": 3, "rows": [".M.#...", ".....#.", ".MM.SLM", ".M...L.", "...#M.M", "MM..M.M", "......#"], "init": "00101010011", "par": 5}, {"w": 8, "h": 8, "sun": 3, "rows": [".M..M.M.", "M....MM#", ".M......", "..#M....", "..#...M.", "M..L.L..", ".MS..M#.", "...MM..#"], "init": "01001001001101", "par": 7}];
+const MIRROR_TEXT0 = [
   { title: 'The outer gallery', tip: 'The sun rises in the east (the right edge). Tap a bronze mirror to turn it. Guide the light to Vishnu\'s shrine.', fact: 'Angkor Wat was built in the early 1100s by King Suryavarman II as a temple to the Hindu god Vishnu.' },
   { title: 'The cruciform cloister', tip: 'Oil lamps must be lit on the way. The beam has to pass through every lamp before it reaches the shrine.', fact: 'The temple is a model of the universe. Its five towers stand for the peaks of Mount Meru, home of the Hindu gods, and the moat is the ocean around the world.' },
   { title: 'The second terrace', tip: 'Some mirrors are decoys. You only need the ones the light actually touches. Stone towers block the light.', fact: 'Most Khmer temples face east, toward the sunrise. Angkor Wat faces west, the direction linked with Vishnu, and with death. Many historians think it was also the king\'s tomb.' },
@@ -45,20 +45,23 @@ function mirrorTrace(lv, orient) {
   }
   return { ok: false, pts, lit };
 }
-export function equinoxMirrors(progress = null) {
+let MC = {};
+export function equinoxMirrors(progress = null, cfg = {}) {
+  MC = cfg; const MIRROR_LEVELS = cfg.levels || MIRROR_LEVELS0, MIRROR_TEXT = cfg.text || MIRROR_TEXT0;
   return new Promise(async resolve => {
     const results = progress && progress.results ? progress.results.slice() : [];
     for (let s = results.length; s < MIRROR_LEVELS.length; s++) {
       const r = await mirrorStage(MIRROR_LEVELS[s], s);
       if (r.exit) { H.closeModal(); resolve({ exited: true, progress: { results } }); return; }
       results.push(r);
-      await stageCard({ title: 'The light reaches Vishnu!', stars: r.stars, lines: [`Turns: ${r.taps} (best possible: ${MIRROR_LEVELS[s].par})`], astro: MIRROR_TEXT[s].fact, btn: s < MIRROR_LEVELS.length - 1 ? 'Next chamber ▸' : 'Continue' });
+      await stageCard({ title: MC.done || 'The light reaches Vishnu!', stars: r.stars, lines: [`Turns: ${r.taps} (best possible: ${MIRROR_LEVELS[s].par})`], astro: MIRROR_TEXT[s].fact, btn: s < MIRROR_LEVELS.length - 1 ? (MC.next || 'Next chamber ▸') : 'Continue' });
     }
     H.closeModal();
     resolve({ stars: avgStars(results) });
   });
 }
 function mirrorStage(lv, idx) {
+  const MIRROR_LEVELS = MC.levels || MIRROR_LEVELS0, MIRROR_TEXT = MC.text || MIRROR_TEXT0;
   return new Promise(resolve => {
     const T = MIRROR_TEXT[idx];
     const mirrors = []; for (let y = 0; y < lv.h; y++) for (let x = 0; x < lv.w; x++) if (lv.rows[y][x] === 'M') mirrors.push(x + ',' + y);
@@ -66,10 +69,10 @@ function mirrorStage(lv, idx) {
     const lamps = []; for (let y = 0; y < lv.h; y++) for (let x = 0; x < lv.w; x++) if (lv.rows[y][x] === 'L') lamps.push(x + ',' + y);
     const reset = () => { orient = {}; mirrors.forEach((k, i) => orient[k] = +lv.init[i]); taps = 0; };
     reset();
-    H.openModal(`<div class="game-head"><h2>Equinox Sunrise · ${T.title} (${idx + 1}/${MIRROR_LEVELS.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="mrExit">✕ Leave</button></div>
-      <div class="mr-wrap"><div class="mr-board" id="mrBoard" style="--w:${lv.w};--h:${lv.h}"></div>
-      <div class="mr-side"><p><b>Bring the dawn light to Vishnu.</b></p><p>☀️ The sun rises on the right. Tap a mirror to turn it.</p>
-      <ul class="mr-key"><li><span class="mr-ic m"></span> Bronze mirror (tap to turn)</li><li><span class="mr-ic p"></span> Stone tower (blocks light)</li>${lamps.length ? '<li><span class="mr-ic l">🪔</span> Oil lamp (must be lit)</li>' : ''}<li><span class="mr-ic s">🛕</span> Vishnu\'s shrine</li></ul>
+    H.openModal(`<div class="game-head"><h2>${MC.name || 'Equinox Sunrise'} · ${T.title} (${idx + 1}/${MIRROR_LEVELS.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="mrExit">✕ Leave</button></div>
+      <div class="mr-wrap${MC.skin ? ' skin-' + MC.skin : ''}"><div class="mr-board" id="mrBoard" style="--w:${lv.w};--h:${lv.h}"></div>
+      <div class="mr-side">${MC.side || '<p><b>Bring the dawn light to Vishnu.</b></p><p>☀️ The sun rises on the right. Tap a mirror to turn it.</p>'}
+      <ul class="mr-key"><li><span class="mr-ic m"></span> ${MC.mirror || 'Bronze mirror (tap to turn)'}</li><li><span class="mr-ic p"></span> ${MC.pillar || 'Stone tower (blocks light)'}</li>${lamps.length ? `<li><span class="mr-ic l">${MC.lamp || '🪔'}</span> ${MC.lampName || 'Oil lamp (must be lit)'}</li>` : ''}<li><span class="mr-ic s">${MC.goal || '🛕'}</span> ${MC.goalName || 'Vishnu\'s shrine'}</li></ul>
       <button class="gbtn" id="mrReset">↺ Reset</button></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(T.tip);
@@ -77,9 +80,9 @@ function mirrorStage(lv, idx) {
     let html = '';
     for (let y = 0; y < lv.h; y++) for (let x = 0; x < lv.w; x++) {
       const c = lv.rows[y][x];
-      html += `<div class="mr-cell ${c === '#' ? 'p' : c === 'M' ? 'm' : c === 'L' ? 'l' : c === 'S' ? 's' : ''}" data-k="${x},${y}">${c === 'M' ? '<i></i>' : c === 'L' ? '<b>🪔</b>' : c === 'S' ? '<b>🛕</b>' : c === '#' ? '<u></u>' : ''}</div>`;
+      html += `<div class="mr-cell ${c === '#' ? 'p' : c === 'M' ? 'm' : c === 'L' ? 'l' : c === 'S' ? 's' : ''}" data-k="${x},${y}">${c === 'M' ? '<i></i>' : c === 'L' ? `<b>${MC.lamp || '🪔'}</b>` : c === 'S' ? `<b>${MC.goal || '🛕'}</b>` : c === '#' ? '<u></u>' : ''}</div>`;
     }
-    html += `<div class="mr-sun" style="top:calc(${(lv.sun + 0.5) / lv.h * 100}% - 18px)">☀️</div><svg class="mr-beam" viewBox="0 0 ${lv.w + 1} ${lv.h}" preserveAspectRatio="none"><polyline id="mrLine" /></svg>`;
+    html += `<div class="mr-sun" style="top:calc(${(lv.sun + 0.5) / lv.h * 100}% - 18px)">${MC.src || '☀️'}</div><svg class="mr-beam" viewBox="0 0 ${lv.w + 1} ${lv.h}" preserveAspectRatio="none"><polyline id="mrLine" /></svg>`;
     board.innerHTML = html;
     const draw = () => {
       board.querySelectorAll('.mr-cell.m').forEach(el => el.classList.toggle('b', orient[el.dataset.k] === 1));
@@ -89,7 +92,7 @@ function mirrorStage(lv, idx) {
       const win = t.ok && lamps.every(k => t.lit.has(k));
       board.querySelector('.mr-cell.s').classList.toggle('lit', t.ok);
       $('gStats').innerHTML = `Turns ${taps} · Best ${lv.par}${lamps.length ? ` · Lamps ${lamps.filter(k => t.lit.has(k)).length}/${lamps.length}` : ''}`;
-      if (t.ok && !win) $('gTipText').innerHTML = '<b>Astro:</b> The light reaches Vishnu, but not every lamp is lit. The priests will not accept a half-lit dawn.';
+      if (t.ok && !win) $('gTipText').innerHTML = '<b>Astro:</b> ' + (MC.halfLit || 'The light reaches Vishnu, but not every lamp is lit. The priests will not accept a half-lit dawn.');
       return win;
     };
     board.querySelectorAll('.mr-cell.m').forEach(el => el.onclick = () => {

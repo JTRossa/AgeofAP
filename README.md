@@ -4,7 +4,29 @@ A blocky 3D time-travel adventure for reviewing **AP World History: Modern**. St
 
 **Play:** https://jtrossa.github.io/AgeofAP/
 
-## Current build: Levels 1 to 8 complete (41 cities)
+## Current build: complete, all 9 levels (46 cities)
+
+## Level 9 · Globalization (c. 1900 to present)
+
+The map turns bright and clean, with glowing data arcs between world hubs, container ships on the shipping lanes through Suez and across the Pacific, and jets on long-haul routes. Landmarks include the first container ship, the fall of the Berlin Wall, Chernobyl, the 1973 oil shock, the end of apartheid, the Maastricht Treaty and the Kyoto Protocol. Finishing Rio completes the game, with a journey-complete card and a printable certificate.
+
+### Shenzhen (January 1984, Topics 9.1 and 9.4)
+The Special Economic Zone in its fourth year: an electronics factory and workers' dormitory, the International Trade Center rising "a floor every three days", tower cranes, the Shekou container wharf with its "Time is money, efficiency is life" billboard, a vanishing fishing village and Hong Kong across the river. Puzzles: **Circuit Boards** (the Manchester rotation engine) and **The Container Yard** (the Baghdad sliding-block engine). A migrant worker from Hunan, a Hong Kong factory owner, a crane driver, a reporter covering Deng Xiaoping's visit and an old fisherman. Astro covers reform and opening, migrant labor, inequality and Tiananmen 1989.
+
+### Nairobi (July 1985, Topics 9.3 and 9.5)
+The UN World Conference on Women: the Kenyatta International Conference Centre, the NGO Forum at the University of Nairobi, a Green Belt Movement tree nursery, a matatu stop and a bare, eroded hillside. Puzzles: **Green the Hillside** (the Elmina Lights Out engine) and **The Forum Timetable** (the Manor Fields sudoku engine). A Green Belt organizer, a Forum organizer, a Kenyan delegate, a South African exile and a grandmother carrying firewood. Astro covers human rights, CEDAW, apartheid sanctions, the Chipko movement and repression of activists.
+
+### Silicon Valley (August 1995, Topics 9.1, 9.6 and 9.7)
+The month the web went mainstream: a network operations center with satellite dishes, an office park, a start-up garage, a chip fab, the last apricot orchard, a taqueria, a university tower and a freeway. Puzzles: **Fiber Optics** (the Angkor mirror engine) and **The Password** (the Paris code-breaking engine). An engineer from Bangalore, a taqueria owner from a Jalisco family, a Vietnamese American systems administrator, a fab worker, and a Japanese American grower who was interned in 1942. Astro covers ARPANET, the Web, brain drain, the digital divide and the 1999 WTO protests.
+
+### Geneva (May 1980, Topics 9.2 and 9.8)
+The World Health Assembly declares smallpox eradicated: the Palais des Nations with its flags, the WHO headquarters on pillars, a records building, the Red Cross, a lakeside café, the Jet d'Eau and the Alps. Puzzles: **Ring Vaccination** (the Venice firefighter engine) and **Duplicate Reports** (the Moscow Hitori engine). A WHO epidemiologist from Bangladesh, a Swedish statistician, a Soviet delegate, an Ethiopian vaccinator and a Red Cross volunteer. Astro covers Cold War cooperation, the last case in Somalia and the arrival of HIV/AIDS in 1981.
+
+### Rio de Janeiro (June 1992, Topics 9.3, 9.7 and 9.9)
+The Earth Summit: the Riocentro conference hall, Global Forum tents by the beach, a rainforest garden, the wavy promenade, Sugarloaf and its cable car, and a favela on the hill. Puzzles: **Canopy Survey** (the Philadelphia Skyscrapers engine) and **The Tappers' Trail** (the Caracas Numbrix engine). A botanist from Manaus, a rubber tapper who knew Chico Mendes, a Pacific island delegate, a Kayapó leader and a favela organizer. Astro covers climate treaties, Indigenous resistance and the Zapatistas, and the Grand Finale closes the course with continuity and change since 1200.
+
+Level 9's Context Builder asks students to explain the causes of increased global interconnection after 1945.
+
 
 ## Level 8 · Cold War and Decolonization (c. 1900 to present)
 

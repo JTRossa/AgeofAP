@@ -21,19 +21,21 @@ const avgStars = rs => Math.max(1, Math.floor(rs.reduce((a, b) => a + b.stars, 0
 const tipBox = id => `<div class="modal-astro" id="gTip"><div class="astro-icon" style="flex:0 0 34px;height:34px"></div><div id="${id}"></div></div>`;
 
 /* ===================== THE STRIP LOOM (Lights Out) ===================== */
-const LOOM = [{"r":3,"c":3,"start":[0,0,0,1,0,1,1,0,0],"sol":[1,2,3],"best":3},{"r":4,"c":3,"start":[1,0,1,0,1,1,1,1,1,0,1,1],"sol":[0,4,5,7,8],"best":5},{"r":6,"c":4,"start":[0,0,1,0,0,1,1,0,0,0,1,0,1,1,0,0,0,1,0,0,0,1,0,1],"sol":[6,11,14,15,16,19,20],"best":7}];
-const LOOM_TEXT = [
+const LOOM0 = [{"r":3,"c":3,"start":[0,0,0,1,0,1,1,0,0],"sol":[1,2,3],"best":3},{"r":4,"c":3,"start":[1,0,1,0,1,1,1,1,1,0,1,1],"sol":[0,4,5,7,8],"best":5},{"r":6,"c":4,"start":[0,0,1,0,0,1,1,0,0,0,1,0,1,1,0,0,0,1,0,0,0,1,0,1],"sol":[6,11,14,15,16,19,20],"best":7}];
+const LOOM_TEXT0 = [
   { title: 'A small strip', tip: 'Turn every square of the cloth gold. Tapping a square flips it AND the squares above, below, left and right of it, between gold and green. Fewest taps wins.', fact: 'Weavers on the Gold Coast wove cloth in long narrow strips on a horizontal loom, then sewed the strips side by side. Asante kente cloth grew from this tradition.' },
   { title: 'A longer strip', tip: 'Tapping the same square twice undoes it, so each square needs tapping once or not at all. The order does not matter.', fact: 'Cloth was one of the main goods Europeans sold here, much of it from India. African weavers kept making their own cloth too, and it carried status and meaning.' },
   { title: 'The chief\'s cloth', tip: 'Work row by row: fix the top row by tapping squares in the row below it. Then the next row, and so on.', fact: 'Each kente pattern has a name, often a proverb or a historical event. Some patterns were reserved for the Asantehene, the Asante king.' },
 ];
+let LC = {};
 function loomStage(lv, idx) {
+  const LOOM = LC.levels || LOOM0, LOOM_TEXT = LC.text || LOOM_TEXT0;
   return new Promise(resolve => {
     const T = LOOM_TEXT[idx], R = lv.r, C = lv.c, N = R * C;
     let st = lv.start.slice(), pressed = new Array(N).fill(0), taps = 0, hints = 0, done = false, hl = -1;
-    H.openModal(`<div class="game-head"><h2>The Strip Loom · ${T.title} (${idx + 1}/${LOOM.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="loExit">✕ Leave</button></div>
-      <div class="mn-wrap"><div><div class="lo-grid" id="loGrid" style="--c:${C}"></div></div>
-      <div class="mn-side"><ul class="cv-legend"><li><span class="cv-k" style="background:#e0a820"></span> Gold thread</li><li><span class="cv-k" style="background:#2f7a4a"></span> Green thread</li></ul>
+    H.openModal(`<div class="game-head"><h2>${LC.name || 'The Strip Loom'} · ${T.title} (${idx + 1}/${LOOM.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="loExit">✕ Leave</button></div>
+      <div class="mn-wrap"><div><div class="lo-grid${LC.skin ? ' skin-' + LC.skin : ''}" id="loGrid" style="--c:${C}"></div></div>
+      <div class="mn-side"><ul class="cv-legend">${LC.legend || '<li><span class="cv-k" style="background:#e0a820"></span> Gold thread</li><li><span class="cv-k" style="background:#2f7a4a"></span> Green thread</li>'}</ul>
       <div class="kx-actions"><button class="gbtn" id="loHint">💡 Hint</button><button class="gbtn" id="loReset">↺ Restart</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
@@ -50,7 +52,7 @@ function loomStage(lv, idx) {
       for (const [a, b] of [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) if (a >= 0 && b >= 0 && a < R && b < C) st[a * C + b] ^= 1;
       pressed[k] ^= 1; taps++; sfx.click(); draw();
       if (st.every(v => !v)) {
-        done = true; sfx.right(); $('loGrid').classList.add('win'); tip(`The cloth shines gold, in ${taps} taps!`);
+        done = true; sfx.right(); $('loGrid').classList.add('win'); tip(LC.win ? LC.win(taps) : `The cloth shines gold, in ${taps} taps!`);
         const extra = taps - lv.best + hints * 2;
         setTimeout(() => resolve({ stars: extra <= 0 ? 3 : extra <= 4 ? 2 : 1, taps, hints }), 1500);
       }
@@ -59,20 +61,21 @@ function loomStage(lv, idx) {
       if (done) return;
       const need = [...Array(N).keys()].filter(k => (sol.has(k) ? 1 : 0) !== pressed[k]);
       if (!need.length) return;
-      hints++; hl = need[0]; sfx.talk(); tip(`Hint: tap the flashing square. ${need.length} more taps will finish the cloth.`); draw();
+      hints++; hl = need[0]; sfx.talk(); tip(`Hint: tap the flashing square. ${need.length} more taps will finish ${LC.finish || 'the cloth'}.`); draw();
     };
     $('loReset').onclick = () => { if (done) return; st = lv.start.slice(); pressed.fill(0); hl = -1; sfx.click(); tip(T.tip); draw(); };
     $('loExit').onclick = () => { sfx.click(); resolve({ exit: true }); };
     draw();
   });
 }
-export async function stripLoom(progress = null) {
+export async function stripLoom(progress = null, cfg = {}) {
+  LC = cfg; const LOOM = cfg.levels || LOOM0, LOOM_TEXT = cfg.text || LOOM_TEXT0;
   const results = progress && progress.results ? progress.results.slice() : [];
   for (let s = results.length; s < LOOM.length; s++) {
     const r = await loomStage(LOOM[s], s);
     if (r.exit) { H.closeModal(); return { exited: true, progress: { results } }; }
     results.push(r);
-    await stageCard({ title: s < LOOM.length - 1 ? 'The strip is woven!' : 'The cloth is finished!', stars: r.stars, lines: [`Taps: ${r.taps} (fewest possible: ${LOOM[s].best}) · Hints: ${r.hints}`], astro: LOOM_TEXT[s].fact, btn: s < LOOM.length - 1 ? 'Next strip ▸' : 'Continue' });
+    await stageCard({ title: s < LOOM.length - 1 ? (LC.done || 'The strip is woven!') : (LC.last || 'The cloth is finished!'), stars: r.stars, lines: [`Taps: ${r.taps} (fewest possible: ${LOOM[s].best}) · Hints: ${r.hints}`], astro: LOOM_TEXT[s].fact, btn: s < LOOM.length - 1 ? (LC.next || 'Next strip ▸') : 'Continue' });
   }
   H.closeModal();
   return { stars: avgStars(results) };

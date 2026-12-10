@@ -43,6 +43,11 @@ export const THEMES = {
     sea: ['#3a6a8a', '#447494', '#345f7c'], tint: 0x9ab0c4, tintK: 0.22, frame: 0x2a3a4a,
     labelBg: 'rgba(240,244,248,0.92)', labelColor: '#1b2a3a',
   },
+  9: { // Globalization: a bright, clean daylight, glowing trade lanes and data arcs, jets and container ships
+    sky: 0xa8d8f0, fogNear: 130, fogFar: 340, hemi: [0xffffff, 0x5a7a9a, 1.25], sun: [0xffffff, 2.0],
+    sea: ['#2a8ab8', '#3494c2', '#2480ac'], tint: 0xc8e0ea, tintK: 0.12, frame: 0x1b3a5a,
+    labelBg: 'rgba(255,255,255,0.94)', labelColor: '#123048',
+  },
 };
 
 // Build animated props for a level. ctx = { scene, toXZ, groundY, lowGfx }. Returns list of update(dt, t).
@@ -251,6 +256,31 @@ export function buildThemeProps(level, ctx) {
     // a U-2 spy plane on its long patrol
     const u2 = () => { const g = new THREE.Group(); g.add(box(0.18, 0.18, 1.6, 0x2a2e36)); g.add(box(3, 0.04, 0.3, 0x2a2e36)); const tl = box(0.8, 0.04, 0.2, 0x2a2e36); tl.position.z = -0.7; g.add(tl); return g; };
     mover(u2(), route([[-80, 27], [-82, 21], [-76, 20], [-74, 23], [-80, 27]], null, 3.6), 0.04, 0);
+  }
+  if (level === 9) {
+    // shipping lanes, with container ships: Asia to Europe through Suez, and across the Pacific
+    const lane1 = route([[114, 22], [108, 10], [104, 1.5], [95, 6], [80, 6], [60, 13], [44, 12.5], [38, 20], [33, 29], [30, 33], [15, 36], [-5, 36], [-9, 42], [-5, 48], [4, 51.9]], 0xf0c848, 0.3);
+    const lane2 = route([[121, 31], [140, 34], [160, 38], [178, 40]], 0xf0c848, 0.3); route([[-178, 41], [-150, 40], [-135, 38], [-118.3, 33.7]], 0xf0c848, 0.3);
+    const cship = () => { const g = new THREE.Group(); g.add(box(0.5, 0.25, 1.8, 0x2a3a4a)); const C = [0xc8281c, 0x2a6ab8, 0xe8a020, 0x2f8a4a]; for (let i = 0; i < 4; i++) { const b = box(0.4, 0.22, 0.32, C[i]); b.position.set(0, 0.24, -0.55 + i * 0.36); g.add(b); } const br = box(0.4, 0.4, 0.22, 0xf0f0f0); br.position.set(0, 0.3, 0.8); g.add(br); return g; };
+    mover(cship(), lane1, 0.006, 0, true); mover(cship(), lane1, 0.006, 0.9, true); mover(cship(), lane2, 0.008, 0.3, true);
+    // glowing data arcs between hubs, with light pulses racing along them
+    const hubs = [[-122, 37.4], [-74, 40.7], [-0.1, 51.5], [6.1, 46.2], [114, 22.5], [139.7, 35.7], [77.6, 13], [36.8, -1.3], [-43.2, -22.9]];
+    const arcs = [[0, 1], [1, 2], [2, 3], [3, 4], [5, 4], [4, 6], [6, 3], [2, 7], [1, 8], [3, 7], [6, 5]];
+    for (const [a, b] of arcs) {
+      const [l1, t1] = hubs[a], [l2, t2] = hubs[b];
+      const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push(P(l1 + (l2 - l1) * u, t1 + (t2 - t1) * u, 0.6 + Math.sin(u * Math.PI) * 7)); }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.06, 5, false), new THREE.MeshBasicMaterial({ color: 0x7ae0ff, transparent: true, opacity: 0.45 }));
+      scene.add(tube);
+      const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      scene.add(pulse); const off = Math.random();
+      ups.push((dt, t) => pulse.position.copy(curve.getPointAt((t * 0.12 + off) % 1)));
+    }
+    // jets on long-haul routes
+    const jet = () => { const g = new THREE.Group(); g.add(box(0.22, 0.22, 1.7, 0xf4f4f4)); g.add(box(2.0, 0.05, 0.4, 0xe0e0e0)); const tl = box(0.7, 0.05, 0.25, 0xe0e0e0); tl.position.z = -0.75; g.add(tl); const fin = box(0.05, 0.45, 0.3, 0xc8281c); fin.position.set(0, 0.25, -0.75); g.add(fin); return g; };
+    mover(jet(), route([[-0.1, 51.5], [-30, 55], [-74, 40.7]], null, 5), 0.02, 0, true);
+    mover(jet(), route([[103.8, 1.3], [80, 20], [55, 25], [6, 46]], null, 5.5), 0.015, 0.4, true);
+    mover(jet(), route([[-122, 37.5], [-100, 45], [-74, 40.7]], null, 5.2), 0.02, 0.7, true);
   }
   return ups;
 }

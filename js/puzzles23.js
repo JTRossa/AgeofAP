@@ -22,9 +22,9 @@ const avgStars = rs => Math.max(1, Math.floor(rs.reduce((a, b) => a + b.stars, 0
 const tipBox = id => `<div class="modal-astro" id="gTip"><div class="astro-icon" style="flex:0 0 34px;height:34px"></div><div id="${id}"></div></div>`;
 
 /* ===================== THE QUEEN'S CIPHER (Mastermind) ===================== */
-const CIPHER = [{"pegs": 3, "symbols": 5, "repeat": false, "best": 4, "secret": [0, 2, 4]}, {"pegs": 4, "symbols": 6, "repeat": false, "best": 5, "secret": [5, 0, 1, 4]}, {"pegs": 4, "symbols": 6, "repeat": true, "best": 5, "secret": [1, 0, 4, 4]}];
-const SYM = ['⚜️', '👑', '🗝️', '🌹', '🦢', '💎'];
-const CIPHER_TEXT = [
+const CIPHER0 = [{"pegs": 3, "symbols": 5, "repeat": false, "best": 4, "secret": [0, 2, 4]}, {"pegs": 4, "symbols": 6, "repeat": false, "best": 5, "secret": [5, 0, 1, 4]}, {"pegs": 4, "symbols": 6, "repeat": true, "best": 5, "secret": [1, 0, 4, 4]}];
+const SYM0 = ['⚜️', '👑', '🗝️', '🌹', '🦢', '💎'];
+const CIPHER_TEXT0 = [
   { title: 'A short note', tip: 'Crack the secret code of symbols. Tap symbols to make a guess, then send it. ● means a symbol is right and in the right place. ○ means a symbol is in the code but in the wrong place. No symbol repeats in this code.', fact: 'Marie Antoinette, the queen, wrote secret letters in cipher to her friend Axel von Fersen and to foreign courts, asking for help against the revolution.' },
   { title: 'A letter to Vienna', tip: 'Four symbols now, from six, no repeats. Use each answer to rule codes out: a guess with no ● and no ○ tells you four symbols to forget.', fact: 'The queen was the sister of the Austrian emperor. Many French people saw her as a foreign spy, "the Austrian woman", and her letters later proved she had asked foreign powers to invade.' },
   { title: 'The secret plan', tip: 'This time a symbol may appear more than once. Count carefully: one ○ for each symbol that is in the code, as many times as it is there.', fact: 'In June 1791 the royal family tried to escape Paris in disguise. They were recognized at Varennes and brought back. After that, few French people trusted the king.' },
@@ -36,14 +36,16 @@ function score(a, b) {
   let common = 0; for (const k in ca) common += Math.min(ca[k], cb[k] || 0);
   return [exact, common - exact];
 }
+let QC = {};
 function cipherStage(lv, idx) {
+  const CIPHER = QC.levels || CIPHER0, CIPHER_TEXT = QC.text || CIPHER_TEXT0, SYM = QC.sym || SYM0;
   return new Promise(resolve => {
     const T = CIPHER_TEXT[idx], P = lv.pegs, S = lv.symbols;
     let cur = new Array(P).fill(null), locked = new Array(P).fill(false), hist = [], hints = 0, done = false;
-    H.openModal(`<div class="game-head"><h2>The Queen's Cipher · ${T.title} (${idx + 1}/${CIPHER.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="mmExit">✕ Leave</button></div>
+    H.openModal(`<div class="game-head"><h2>${QC.name || 'The Queen\'s Cipher'} · ${T.title} (${idx + 1}/${CIPHER.length})</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="mmExit">✕ Leave</button></div>
       <div class="mm-wrap"><div class="mm-hist" id="mmHist"></div>
       <div class="mm-side"><div class="mm-cur" id="mmCur"></div><div class="mm-pal" id="mmPal">${Array.from({ length: S }, (_, i) => `<button class="gbtn mm-s" data-s="${i}">${SYM[i]}</button>`).join('')}</div>
-      <div class="kx-actions"><button class="gbtn go" id="mmSend">✉️ Send guess</button><button class="gbtn" id="mmHint">💡 Hint</button><button class="gbtn" id="mmClear">⌫ Clear</button></div></div></div>${tipBox('gTipText')}`);
+      <div class="kx-actions"><button class="gbtn go" id="mmSend">${QC.send || '✉️ Send guess'}</button><button class="gbtn" id="mmHint">💡 Hint</button><button class="gbtn" id="mmClear">⌫ Clear</button></div></div></div>${tipBox('gTipText')}`);
     $('modal-card').classList.add('wide');
     const tip = t => $('gTipText').innerHTML = '<b>Astro:</b> ' + H.rich(t);
     tip(T.tip);
@@ -64,7 +66,7 @@ function cipherStage(lv, idx) {
       if (cur.includes(null)) { tip(`Fill all ${P} places first.`); return; }
       const fb = score(cur, lv.secret); hist.push([cur.slice(), fb]);
       if (fb[0] === P) {
-        done = true; sfx.right(); draw(); tip(`Cracked in ${hist.length} guesses! The letter can be read.`);
+        done = true; sfx.right(); draw(); tip(`Cracked in ${hist.length} guesses! ${QC.win || 'The letter can be read.'}`);
         const extra = hist.length - lv.best + hints;
         setTimeout(() => resolve({ stars: extra <= 0 ? 3 : extra <= 2 ? 2 : 1, guesses: hist.length, hints }), 1500); return;
       }
@@ -82,13 +84,14 @@ function cipherStage(lv, idx) {
     draw();
   });
 }
-export async function queensCipher(progress = null) {
+export async function queensCipher(progress = null, cfg = {}) {
+  QC = cfg; const CIPHER = cfg.levels || CIPHER0, CIPHER_TEXT = cfg.text || CIPHER_TEXT0;
   const results = progress && progress.results ? progress.results.slice() : [];
   for (let s = results.length; s < CIPHER.length; s++) {
     const r = await cipherStage(CIPHER[s], s);
     if (r.exit) { H.closeModal(); return { exited: true, progress: { results } }; }
     results.push(r);
-    await stageCard({ title: s < CIPHER.length - 1 ? 'The cipher is cracked!' : 'The secret plan is revealed!', stars: r.stars, lines: [`Guesses: ${r.guesses} (an expert never needs more than ${CIPHER[s].best}) · Hints: ${r.hints}`], astro: CIPHER_TEXT[s].fact, btn: s < CIPHER.length - 1 ? 'Next letter ▸' : 'Continue' });
+    await stageCard({ title: s < CIPHER.length - 1 ? (QC.done || 'The cipher is cracked!') : (QC.last || 'The secret plan is revealed!'), stars: r.stars, lines: [`Guesses: ${r.guesses} (an expert never needs more than ${CIPHER[s].best}) · Hints: ${r.hints}`], astro: CIPHER_TEXT[s].fact, btn: s < CIPHER.length - 1 ? (QC.next || 'Next letter ▸') : 'Continue' });
   }
   H.closeModal();
   return { stars: avgStars(results) };

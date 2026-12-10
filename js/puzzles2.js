@@ -126,7 +126,8 @@ function cipherStage(st) {
    LIBRARY ESCAPE: slide the shelves to free the manuscript cart
    Levels generated and verified by tools/gen_library.py (par = minimum moves)
    ========================================================= */
-const LIB_LEVELS = [
+let LC = {};
+const LIB_DEFAULT = [
   { par: 4, blocks: [[2, 1, 2, true], [2, 3, 3, false], [2, 4, 2, false], [1, 1, 2, true], [0, 1, 3, true], [2, 5, 2, false], [3, 0, 3, false]],
     book: ['Euclid\'s Elements, in Arabic', 'Greek geometry, translated into Arabic in Baghdad. Translators turned Greek, Persian and Indian works into Arabic, so they survived and later reached Europe.'] },
   { par: 9, blocks: [[2, 2, 2, true], [1, 4, 2, false], [5, 2, 3, true], [0, 5, 3, false], [0, 0, 2, false], [0, 2, 3, true], [3, 3, 2, false], [0, 1, 3, false], [4, 4, 2, true]],
@@ -137,32 +138,33 @@ const LIB_LEVELS = [
     book: ['Ibn al-Haytham\'s "Book of Optics"', 'Ibn al-Haytham tested ideas about light and vision with careful experiments, an early version of the scientific method.'] },
 ];
 
-export function libraryEscape(progress = null) {
+export function libraryEscape(progress = null, cfg = {}) {
+  LC = cfg; const LIB_LEVELS = cfg.levels || LIB_DEFAULT;
   return new Promise(async resolve => {
     const results = progress && progress.results ? progress.results.slice() : [];
     for (let s = results.length; s < LIB_LEVELS.length; s++) {
-      const r = await libStage(LIB_LEVELS[s], s);
+      const r = await libStage(LIB_LEVELS[s], s, LIB_LEVELS.length);
       if (r.exit) { H.closeModal(); resolve({ exited: true, progress: { results } }); return; }
       results.push(r);
       const [bk, fact] = LIB_LEVELS[s].book;
-      await stageCard({ title: `Saved: ${bk}`, stars: r.stars, lines: [`Moves: ${r.moves} (best possible: ${LIB_LEVELS[s].par})`], astro: fact, btn: s < LIB_LEVELS.length - 1 ? 'Next aisle ▸' : 'Continue' });
+      await stageCard({ title: `${LC.saved || 'Saved:'} ${bk}`, stars: r.stars, lines: [`Moves: ${r.moves} (best possible: ${LIB_LEVELS[s].par})`], astro: fact, btn: s < LIB_LEVELS.length - 1 ? (LC.next || 'Next aisle ▸') : 'Continue' });
     }
     H.closeModal();
     resolve({ stars: avgStars(results) });
   });
 }
 
-function libStage(lv, idx) {
+function libStage(lv, idx, total) {
   return new Promise(resolve => {
     const N = 6;
     let B, moves = 0, done = false;
     const reset = () => { B = lv.blocks.map(b => ({ r: b[0], c: b[1], l: b[2], h: b[3] })); moves = 0; };
     reset();
-    H.openModal(`<div class="game-head"><h2>Library escape · Aisle ${idx + 1} of ${LIB_LEVELS.length}</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="lbExit">✕ Leave</button></div>
-      <div class="lib-wrap"><div class="lib-board" id="lbBoard"><div class="lib-exit">EXIT ▸</div></div>
-      <div class="lib-side"><p><b>Get the golden manuscript cart</b> out of the exit on the right.</p><p>Drag a shelf along its length to slide it. Shelves cannot turn or jump over each other.</p>
-      <p class="lib-book">📜 In the cart: <b>${lv.book[0]}</b></p><button class="gbtn" id="lbReset">↺ Reset aisle</button></div></div>
-      <div class="modal-astro" id="gTip"><div class="astro-icon" style="flex:0 0 34px;height:34px"></div><div id="gTipText"><b>Astro:</b> ${idx === 0 ? 'The Mongols have broken through the walls. Clear the aisles and wheel out the most precious books!' : 'Best possible: ' + lv.par + ' moves. Can you match it?'}</div></div>`);
+    H.openModal(`<div class="game-head"><h2>${LC.name || 'Library escape'} · ${LC.stage || 'Aisle'} ${idx + 1} of ${total}</h2><div class="game-stats" id="gStats"></div><button class="gbtn exit-btn" id="lbExit">✕ Leave</button></div>
+      <div class="lib-wrap${LC.skin ? ' skin-' + LC.skin : ''}"><div class="lib-board" id="lbBoard"><div class="lib-exit">EXIT ▸</div></div>
+      <div class="lib-side">${LC.side || '<p><b>Get the golden manuscript cart</b> out of the exit on the right.</p><p>Drag a shelf along its length to slide it. Shelves cannot turn or jump over each other.</p>'}
+      <p class="lib-book">${LC.icon || '📜'} ${LC.cargo || 'In the cart:'} <b>${lv.book[0]}</b></p><button class="gbtn" id="lbReset">↺ ${LC.reset || 'Reset aisle'}</button></div></div>
+      <div class="modal-astro" id="gTip"><div class="astro-icon" style="flex:0 0 34px;height:34px"></div><div id="gTipText"><b>Astro:</b> ${idx === 0 ? (LC.first || 'The Mongols have broken through the walls. Clear the aisles and wheel out the most precious books!') : 'Best possible: ' + lv.par + ' moves. Can you match it?'}</div></div>`);
     $('modal-card').classList.add('wide');
     const board = $('lbBoard');
     const els = [];
@@ -172,7 +174,7 @@ function libStage(lv, idx) {
         let el = els[i];
         if (!el) {
           el = document.createElement('div'); el.className = 'lib-blk' + (i === 0 ? ' target' : b.h ? ' h' : ' v'); el.dataset.i = i;
-          el.innerHTML = i === 0 ? '<span>📜</span>' : '<span class="spines"></span>';
+          el.innerHTML = i === 0 ? `<span>${LC.icon || '📜'}</span>` : `<span class="spines"${LC.skin ? ` style="--hue:${(i * 67) % 360}"` : ''}></span>`;
           board.appendChild(el); els[i] = el; attach(el, i);
         }
         el.style.left = (b.c * cellPct) + '%'; el.style.top = (b.r * cellPct) + '%';

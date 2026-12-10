@@ -25,7 +25,7 @@ const QS = new URLSearchParams(location.search);
 const statusOf = id => { const s = loadJSON(saveKeyOf(id)); if (!s || !s.started) return 'new'; return s.flags && s.flags.levelDone ? 'done' : 'progress'; };
 const starsOf = id => { const s = loadJSON(saveKeyOf(id)); return s && s.stars ? Object.values(s.stars).reduce((a, b) => a + b, 0) : 0; };
 const levelDone = n => { const L = LEVELS[n - 1]; return !!L && L.cities.length > 0 && L.cities.every(c => statusOf(c.id) === 'done'); };
-const levelOpen = n => n === 1 || TEACHER || (levelDone(n - 1) && LEVELS[n - 1].cities.some(c => c.built));
+const levelOpen = n => n >= 1 && n <= LEVELS.length && (n === 1 || TEACHER || (levelDone(n - 1) && LEVELS[n - 1].cities.some(c => c.built)));
 // which level the map shows: ?level=, else the level of the city just played, else the furthest open level
 let CUR = +QS.get('level') || 0;
 if (!CUR || !levelOpen(CUR)) { const last = ALL_CITIES.find(c => c.id === (QS.get('done') || localStorage.getItem('ageofap.city'))); CUR = last && levelOpen(last.level) ? last.level : 1; if (levelDone(CUR) && levelOpen(CUR + 1)) CUR = CUR + 1; }
@@ -122,6 +122,8 @@ const cyl = (r1, r2, h, c, x = 0, y = 0, z = 0, seg = 12) => { const m = new THR
 const cone = (r, h, c, x = 0, y = 0, z = 0, seg = 12) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg), M(c)); m.position.set(x, y + h / 2, z); m.castShadow = true; return m; };
 const domeM = (r, c, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), M(c)); m.position.set(x, y, z); m.castShadow = true; return m; };
 const BUILD = {
+  container() { const g = new THREE.Group(); g.add(bx(3.2, 0.5, 1.1, 0x2a3a4a)); const C = [0xc8281c, 0x2a6ab8, 0xe8a020, 0x2f8a4a, 0xe8e8e8, 0x7a3a8a]; let k = 0; for (let y = 0; y < 2; y++) for (let x = 0; x < 4; x++) g.add(bx(0.62, 0.4, 0.9, C[k++ % C.length], -1.05 + x * 0.68, 0.5 + y * 0.42, 0)); g.add(bx(0.4, 0.9, 0.8, 0xe8e8e8, 1.35, 0.5, 0)); return g; },
+  reactor() { const g = new THREE.Group(); g.add(bx(2.2, 1.0, 1.4, 0xb8b8b0)); g.add(cyl(0.18, 0.22, 2.6, 0xd8d0c8, 0.6, 1.0, 0, 10)); g.add(bx(0.4, 0.12, 0.4, 0xc8281c, 0.6, 3.5, 0)); for (let i = 0; i < 3; i++) g.add(bx(0.5, 0.2, 0.05, 0x4a4a50, -0.6 + i * 0.4, 0.5, 0.71)); return g; },
   rocket() { const g = new THREE.Group(); g.add(cyl(0.3, 0.35, 2.6, 0xe8e8ea, 0, 0, 0, 12)); g.add(cone(0.32, 0.7, 0xc8281c, 0, 2.6, 0, 12)); for (let i = 0; i < 4; i++) { const f = bx(0.06, 0.6, 0.5, 0x8a8a90, Math.cos(i * Math.PI / 2) * 0.35, 0, Math.sin(i * Math.PI / 2) * 0.35); f.rotation.y = i * Math.PI / 2; g.add(f); } g.add(bx(1.6, 0.2, 1.6, 0x5a5a60, 0, 0, 0)); return g; },
   steamengine() { const g = new THREE.Group(); g.add(bx(2.2, 0.3, 1.2, 0x6a5a4a)); g.add(cyl(0.35, 0.35, 1.4, 0x5a5a60, -0.6, 0.3, 0, 12)); g.add(bx(2.0, 0.15, 0.2, 0x3a2a1a, 0, 1.8, 0)); g.add(cyl(0.06, 0.06, 1.5, 0x3a2a1a, 0, 0.3, 0, 6)); const w = cyl(0.7, 0.7, 0.12, 0x3a3a40, 0.7, 0.9, 0, 16); w.rotation.x = Math.PI / 2; g.add(w); g.add(cyl(0.15, 0.2, 2.4, 0xa8583a, -0.9, 0.3, -0.4, 8)); return g; },
   bell() { const g = new THREE.Group(); g.add(bx(1.6, 1.6, 1.4, 0xe8d8b8)); g.add(bx(0.8, 1.6, 0.8, 0xe8d8b8, 0, 1.6, 0)); g.add(cone(0.35, 0.45, 0xb8902a, 0, 2.2, 0.41, 12)); g.add(cone(0.55, 0.5, 0xa8583a, 0, 3.2, 0, 4)); return g; },
@@ -279,7 +281,7 @@ function showMapHUD() {
   $('mm-ctx').classList.toggle('hidden', !BUILDER[CUR] || !(TEACHER || CITIES.every(c => statusOf(c.id) === 'done')));
   const next = CITIES[unlockedIndex()];
   const allDone = CITIES.every(c => statusOf(c.id) === 'done');
-  $('map-hint').innerHTML = allDone ? `Level ${CUR} complete! Revisit any city, or click a landmark.${levelOpen(CUR + 1) && LEVELS[CUR] && LEVELS[CUR].cities.some(c => c.built) ? ` Level ${CUR + 1} is open: click it in the strip above.` : ' The next level is coming soon.'}` : `Drag to move · scroll to zoom · click a glowing pin or a landmark. Next stop: <b>${next.name}</b>`;
+  $('map-hint').innerHTML = allDone ? `Level ${CUR} complete! Revisit any city, or click a landmark.${levelOpen(CUR + 1) && LEVELS[CUR] && LEVELS[CUR].cities.some(c => c.built) ? ` Level ${CUR + 1} is open: click it in the strip above.` : CUR === LEVELS.length ? ' You have finished the whole journey!' : ' The next level is coming soon.'}` : `Drag to move · scroll to zoom · click a glowing pin or a landmark. Next stop: <b>${next.name}</b>`;
   playMusic('audio/music/theme.mp3', { volume: 0.14 });
   const [x, z] = toXZ(next.lon, next.lat); view.tx = x; view.tz = z + 6; view.tdist = 70;
   if (CUR > 1 && !localStorage.getItem('ageofap.levelSeen.' + CUR)) { localStorage.setItem('ageofap.levelSeen.' + CUR, '1'); setTimeout(() => levelCard(CUR), 600); }
@@ -482,7 +484,31 @@ $('mm-menu').onclick = () => {
 
 // direct entry from a city ("Back to map")
 if (new URLSearchParams(location.search).get('map') === '1' && hasProfile) { showMapHUD(); const done = new URLSearchParams(location.search).get('done'); if (done) { const c = CITIES.find(x => x.id === done); const nxt = CITIES[unlockedIndex()]; if (CITIES.every(x => statusOf(x.id) === 'done')) setTimeout(levelDoneCard, 900); else if (c && nxt && nxt.id !== done) setTimeout(() => toast(`${c.name} complete! <b>${nxt.name}</b> is now unlocked.`, 4500), 900); } }
+function gameDoneCard() {
+  const all = ALL_CITIES.filter(c => c.built), stars = all.reduce((a, c) => a + starsOf(c.id), 0), max = all.length * 12;
+  const pf = loadJSON(PROFILE_KEY) || {}, name = (pf.name || 'Traveller').replace(/[<>&"]/g, '');
+  sfx.quest(); track('game_done', { stars, max });
+  openModal(`<div class="level-card"><div class="lc-num">JOURNEY COMPLETE</div><h2>Age of AP</h2><p class="lc-years">c. 1200 to the present · 9 levels · ${all.length} cities</p>
+    <p>You travelled from Song Hangzhou in 1200 to the Earth Summit in Rio in 1992. <b>${stars} of ${max} stars</b> earned across the whole journey.</p>
+    <p>${LV.done || ''}</p>
+    <div class="modal-astro"><div class="astro-icon"></div><div><b>Astro:</b> ${LV.doneAstro || ''} Revisit any city to improve your stars, and try the Context Builder for each level before the exam.</div></div>
+    <div class="modal-actions"><button class="big secondary" id="ldCtx">🧭 Context Builder</button><button class="big secondary" id="ldCert">📜 Certificate</button><button class="big" id="ldOk">Back to the map ▸</button></div></div>`);
+  $('ldOk').onclick = () => { sfx.click(); closeModal(); };
+  $('ldCtx').onclick = () => { sfx.click(); contextBuilder(CUR); };
+  $('ldCert').onclick = () => {
+    sfx.click();
+    const d = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    openModal(`<div class="cert" id="certCard"><div class="cert-in"><div class="lc-num">CERTIFICATE OF COMPLETION</div><h2>${name}</h2>
+      <p>has travelled through eight centuries of world history, from Hangzhou in 1200 to Rio de Janeiro in 1992, visiting all ${all.length} cities of <b>Age of AP</b>.</p>
+      <p class="cert-stars">${'★'.repeat(Math.max(1, Math.round(stars / max * 5)))}${'☆'.repeat(5 - Math.max(1, Math.round(stars / max * 5)))}<br><small>${stars} of ${max} stars</small></p>
+      <p class="cert-sign">Astro, Chief Astrolabe · ${d}</p></div></div>
+      <div class="modal-actions"><button class="big secondary" id="certPrint">🖨️ Print</button><button class="big" id="certOk">Close</button></div>`);
+    $('certPrint').onclick = () => window.print();
+    $('certOk').onclick = () => { sfx.click(); closeModal(); };
+  };
+}
 function levelDoneCard() {
+  if (CUR === LEVELS.length) return gameDoneCard();
   const stars = CITIES.reduce((a, c) => a + starsOf(c.id), 0), max = CITIES.length * 12;
   const nextOpen = LEVELS[CUR] && levelOpen(CUR + 1) && LEVELS[CUR].cities.some(c => c.built);
   sfx.quest();

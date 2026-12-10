@@ -403,6 +403,10 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .lib-blk.h .spines, .lib-blk.v .spines { background: repeating-linear-gradient(90deg, #8e2b1f 0 8px, #2e5e7a 8px 15px, #c8973a 15px 20px, #3b6d11 20px 28px), #7a4a22; }
 .lib-blk.v .spines { background: repeating-linear-gradient(0deg, #8e2b1f 0 8px, #2e5e7a 8px 15px, #c8973a 15px 20px, #3b6d11 20px 28px), #7a4a22; }
 .lib-blk.target > span { background: radial-gradient(circle at 30% 30%, #ffe28a, #c8973a); display: grid; place-items: center; font-size: 26px; }
+.skin-containers .lib-board { background: repeating-linear-gradient(0deg, #4a5560 0 2px, transparent 2px calc(100% / 6)), repeating-linear-gradient(90deg, #4a5560 0 2px, transparent 2px calc(100% / 6)), #9aa4ac; }
+.skin-containers .lib-blk .spines { background: repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 3px, transparent 3px 9px), hsl(var(--hue), 55%, 45%) !important; border-radius: 4px; }
+.skin-containers .lib-blk.v .spines { background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 3px, transparent 3px 9px), hsl(var(--hue), 55%, 45%) !important; }
+.skin-containers .lib-blk.target > span { background: linear-gradient(#ffd84a, #e8a020); border-radius: 4px; }
 .lib-side p { font-size: 15px !important; margin: 0 0 10px !important; }
 .lib-book { background: #fff7e2; border: 2px dashed var(--brass); border-radius: 10px; padding: 8px 10px; }
 @media (max-width: 700px) { .lib-wrap { grid-template-columns: 1fr; } .lib-board { max-width: 340px; margin-right: 60px; } }
@@ -448,6 +452,13 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .mr-cell b { font-size: clamp(16px, 3.2vw, 28px); filter: grayscale(.8) brightness(.8); transition: filter .2s; }
 .mr-cell.lit b { filter: none; text-shadow: 0 0 12px #ffd65c; }
 .mr-cell.s.lit { background: #ffe9a0; }
+.skin-fiber .mr-cell { background: repeating-linear-gradient(0deg, #2a3440 0 12px, #26303a 12px 13px); border-color: rgba(120,160,200,.25); }
+.skin-fiber .mr-cell.m { background: #34404c; }
+.skin-fiber .mr-cell.m:hover { background: #46566a; }
+.skin-fiber .mr-cell.m i { background: linear-gradient(#e8f4ff, #8aa8c8); border-color: #1b2a3a; }
+.skin-fiber .mr-cell.p u { background: linear-gradient(#5a6470, #3a424c); border-color: #1b2026; border-radius: 4px; }
+.skin-fiber .mr-cell.s.lit { background: #2a5a3a; }
+.skin-fiber #mrLine { stroke: #ff3a5a !important; }
 .mr-sun { position: absolute; right: -36px; font-size: 30px; width: 36px; text-align: center; animation: pulse2 2s infinite; }
 .mr-beam { position: absolute; inset: 0; width: calc(100% + 100% / var(--w)); height: 100%; pointer-events: none; overflow: visible; }
 .mr-beam polyline { fill: none; stroke: #ffd23a; stroke-width: .16; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 .12px #fff6b0); opacity: .92; }
@@ -770,6 +781,10 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .lo-c { aspect-ratio: 1; border: 0; border-radius: 4px; cursor: pointer; transition: background .15s; }
 .lo-c.y { background: #e0a820; background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 3px, transparent 3px 8px); }
 .lo-c.g { background: #2f7a4a; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.15) 0 3px, transparent 3px 8px); }
+.skin-trees .lo-c { position: relative; font-size: 22px; display: grid; place-items: center; }
+.skin-trees .lo-c.y { background: #4a9a3a; background-image: radial-gradient(circle at 50% 60%, rgba(255,255,255,.12), transparent 60%); }
+.skin-trees .lo-c.y::after { content: '🌳'; }
+.skin-trees .lo-c.g { background: #b8683a; background-image: repeating-linear-gradient(20deg, rgba(0,0,0,.12) 0 3px, transparent 3px 9px); }
 .lo-c.hint { outline: 3px dashed #fff; outline-offset: -5px; }
 .lo-grid.win { box-shadow: 0 0 0 4px #e0a820; }
 /* ---- Philadelphia: Franklin's Lightning Rods (Skyscrapers) ---- */
@@ -840,3 +855,16 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .bridge-opts button { text-align: left; }
 #mm-ctx.hidden { display: none; }
 @media (max-width: 640px) { .cb-cards { grid-template-columns: 1fr; } }
+
+/* Rio: forest skins for the Skyscrapers and Numbrix engines */
+.sk-grid.skin-trees .sk-c.w i { background: linear-gradient(#5aaa3a, #2a6a2a) !important; border-radius: 40% 40% 4px 4px; width: 14px; }
+.nb-grid.skin-trees .nb-c { background: #e8f0d8; }
+.nb-grid.skin-trees .nb-c.g { background: #4a8a3a; color: #fff; }
+
+/* End-of-game certificate */
+.cert { background: #fffaf0; border: 6px double #c8973a; border-radius: 14px; padding: 10px; }
+.cert-in { border: 2px solid #8a6420; border-radius: 8px; padding: 22px 26px; text-align: center; }
+.cert-in h2 { font-family: var(--serif); font-size: 34px !important; margin: 8px 0 !important; }
+.cert-stars { font-size: 30px; color: #c8973a; margin: 10px 0 !important; }
+.cert-sign { font-style: italic; opacity: .8; }
+@media print { body * { visibility: hidden; } #certCard, #certCard * { visibility: visible; } #certCard { position: fixed; inset: 40px; } }

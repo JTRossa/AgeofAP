@@ -593,6 +593,77 @@ export const CONTEXT_Q = {
       'Japanese reformers abolished the samurai class and created a conscript army in the 1870s.',
       'The Bolsheviks offered what the government would not.'),
   ],
+  // ---------- Level 9 ----------
+  shenzhen: [
+    ctx('Explain why China adopted market reforms after 1978.',
+      'The Great Leap Forward and the Cultural Revolution had left China poor, while nearby Hong Kong, Taiwan and South Korea grew rich through trade.',
+      'In 2001 China joined the World Trade Organization, and by 2010 it had become the largest exporter of manufactured goods in the whole world.',
+      'Uncle Chan moved his radio-cassette factory from Kowloon to Shenzhen in the early 1980s because land and wages were much cheaper across the river.',
+      'The Mughal emperor Akbar held debates between scholars of many faiths at Fatehpur Sikri.',
+      'China\'s reforms responded to Maoist failures and to the success of its neighbors.'),
+    ctx('Explain the growth of manufacturing in East and Southeast Asia after 1970.',
+      'Containers and cheaper shipping let firms build factories wherever labor cost least, and many Asian governments welcomed foreign investment.',
+      'In the 2020s, many global companies moved some of their factories from China to Vietnam, India and Mexico to spread their risks and costs.',
+      'Lao Wu drove a gantry crane at the Shekou wharf all through the night, loading containers onto ships bound for Long Beach, California.',
+      'The Inca built thousands of miles of roads across the Andes, with relay runners carrying messages.',
+      'Cheap transport plus government policy moved manufacturing to Asia.'),
+  ],
+  nairobi: [
+    ctx('Explain why women\'s rights movements gained strength in the period 1945 to 1990.',
+      'The UN and the Universal Declaration of Human Rights gave activists a shared language of equal rights, as more women worked and studied.',
+      'In 2015 the UN set seventeen Sustainable Development Goals, including full gender equality, for every country in the world to reach by 2030.',
+      'Dr. Achieng had to fit hundreds of workshops into a handful of rooms at the University of Nairobi in July 1985.',
+      'Ottoman sultans recruited Christian boys through the devshirme to serve as Janissaries.',
+      'Global institutions and social change gave reformers new tools.'),
+    ctx('Explain the rise of environmental movements in the period 1960 to 1990.',
+      'Rapid industrial and population growth caused visible pollution and deforestation, and scientists warned of the damage.',
+      'In 2015, almost every country in the world signed the Paris Agreement to limit global warming to well below two degrees.',
+      'Cucu Njeri walked two hours every day near her home in Murang\'a to collect firewood for cooking and heating.',
+      'The Mali Empire grew rich from the trans-Saharan gold and salt trade under Mansa Musa.',
+      'Environmental damage became visible, and science explained it.'),
+  ],
+  siliconvalley: [
+    ctx('Explain the causes of the rapid spread of the internet in the 1990s.',
+      'Cold War government research had built computer networks and microchips, and personal computers had become cheap enough for millions.',
+      'By the 2010s, cheap smartphones had put the internet into the pockets of billions of people in every part of the world, rich and poor.',
+      'Priya routed new fiber-optic cables through the patch panel of a network operations center in August 1995.',
+      'The Columbian Exchange carried maize, potatoes and smallpox across the Atlantic after 1492.',
+      'Older research and cheaper hardware made the internet boom possible.'),
+    ctx('Explain how globalization affected culture in the period 1980 to 2000.',
+      'Satellite TV, cheaper air travel and growing migration carried music, films and food across borders faster than ever.',
+      'In the 2010s, streaming services and social media spread Korean pop music and Nigerian films to fans on every continent.',
+      'Rosa served burritos to engineers in a Silicon Valley taqueria, using a recipe her parents had brought from Jalisco.',
+      'Neo-Confucianism shaped the civil service examinations of Song China.',
+      'Technology and migration drove cultural exchange.'),
+  ],
+  geneva: [
+    ctx('Explain why the world was able to eradicate smallpox by 1980.',
+      'After 1945, institutions like the UN and the WHO let countries coordinate, and an effective, cheap vaccine already existed.',
+      'In the 2020s the world tried to vaccinate billions of people against COVID-19, with very unequal access between rich and poor countries.',
+      'Ingrid struck out duplicate case reports, one line at a time, in the smallpox register at the WHO in Geneva.',
+      'The Meiji government sent missions abroad to study Western industry, schools and armies.',
+      'Institutions plus technology made eradication possible.'),
+    ctx('Explain how international organizations developed in the period 1945 to 2000.',
+      'Two world wars and the failure of the League of Nations convinced governments to build stronger bodies for peace, health and trade.',
+      'In 2020 the COVID-19 pandemic tested the World Health Organization and led to fierce debates between governments about its role and its funding.',
+      'Monsieur Favre served coffee to diplomats from dozens of countries at his café beside Lake Geneva.',
+      'Enslaved Africans in Saint-Domingue rose up in 1791 and founded Haiti.',
+      'The wars of the early 1900s shaped the institutions built after them.'),
+  ],
+  rio: [
+    ctx('Explain why debates about the environment grew in importance in the late 1900s.',
+      'Two centuries of industrialization and population growth had greatly increased pollution, deforestation and fossil-fuel use.',
+      'In the 2020s, record heat waves, wildfires and floods made climate change a central issue in elections in many countries around the world.',
+      'Raimundo walked a trail of one hundred and fifty rubber trees every morning before dawn near Xapuri, in Acre.',
+      'The Safavid shahs made Shia Islam the official faith of Iran.',
+      'The environmental debate grew from the long effects of industrialization.'),
+    ctx('Explain the causes of resistance to economic globalization in the 1990s.',
+      'Free trade and multinational firms brought growth, but also job losses, inequality and damage to land that local communities relied on.',
+      'In 2016, voters in Britain chose to leave the European Union, partly in reaction to globalization and migration.',
+      'Seu Jorge had to rewrite the price of coconut water in chalk every single afternoon at his kiosk because of the runaway inflation in Brazil.',
+      'The Aztecs built chinampas, floating gardens, on the lake around Tenochtitlan.',
+      'Globalization had winners and losers, and the losers organized.'),
+  ],
 };
 
 // One "connections" question per city, linking it to an earlier city.
@@ -637,6 +708,11 @@ export const LINK_Q = {
   berlin1961: link('In Berlin in 1938 you saw a dictatorship take away its citizens\' rights. Which BEST compares Nazi Germany with East Germany in 1961?', 'Both were one-party states that used secret police and controlled the press, though with different ideologies', 'Both were democracies that held free elections every four years, but each closed its borders during national emergencies', 'Both were ruled by Hitler\'s party, which survived the war and moved its headquarters to East Berlin', 'Neither had any secret police, because both governments were popular with almost all of their people', 'Comparison: authoritarian states, fascist and communist.'),
   berlin1938: link('In London you met Ruth, a Kindertransport girl from Berlin. Which event in Berlin explains why her parents sent her away?', 'The November Pogrom of 1938 showed that Jews were in physical danger, not only facing unfair laws', 'The Blitz on Berlin in 1940 made the city too dangerous for children to stay in', 'Germany was about to be invaded by Britain and France in the winter of 1938', 'Her school had closed for a long holiday and her parents wanted her to learn English', 'Causation: the pogrom turned persecution into open violence.'),
   petrograd: link('In Ypres you saw the war in the trenches. How did World War I help cause the Russian Revolution?', 'Defeats, huge losses and food shortages destroyed support for the tsar', 'Russia won the war quickly, and the victory made the tsar overconfident', 'The war made Russia rich, so workers demanded a share of the profits', 'Russia stayed neutral, and its people were angry about missing out', 'Total war could break whole states.'),
+  shenzhen: link('In Canton in 1839 you saw China try to keep the opium trade out. What had changed by Shenzhen in 1984?', 'China was choosing to open to foreign trade, on its own terms, to grow its economy', 'China had been conquered by Britain and was once again forced to buy opium from British merchants', 'China had banned all foreign trade completely and closed every one of its ports to ships', 'Nothing had changed; China still traded only through Canton', 'From forced opening to chosen opening.'),
+  nairobi: link('In Accra in 1957 you saw Ghana win independence. How does Nairobi in 1985 connect to it?', 'Newly independent nations hosted world meetings and pushed their own concerns at the UN', 'Kenya was still a British colony and needed permission from London to host any conference', 'African countries had left the United Nations after independence and no longer went to world meetings', 'Ghana and Kenya had joined to become one country', 'Decolonization changed who set the global agenda.'),
+  siliconvalley: link('In Manchester in 1842 you saw the Industrial Revolution. Which BEST compares it with the computer revolution?', 'Both transformed work and trade, and both created new winners and losers', 'Both were powered entirely by steam engines that were built in Britain and then exported to America', 'Both took place only in Asia and did not affect the economies of Europe or the Americas at all', 'Neither changed how ordinary people lived', 'Technological revolutions reshape whole societies.'),
+  geneva: link('In Venice in 1348 you fought the Black Death with quarantine. What was different in Geneva in 1980?', 'Science knew the cause, a vaccine existed, and countries worked together through the WHO', 'Quarantine had been abandoned completely, and doctors now relied only on prayer and herbal medicine', 'Smallpox and the plague were the same disease, so the same medicine cured both of them', 'Nothing; diseases were still blamed on bad air', 'Continuity (isolation) and change (germ theory, vaccines, global institutions).'),
+  rio: link('You began this journey in Hangzhou in 1200. Which BEST describes the biggest change by Rio in 1992?', 'Fossil-fuel industry had made the world more connected, crowded and productive, and was changing its climate', 'China had fallen far behind every other region of the world and no longer traded with any other country at all', 'People had stopped trading over long distances, so every region lived only on what it could produce itself', 'Nothing important had changed since 1200', 'The big story of AP World: connection, industrialization, globalization.'),
 };
 
 // Astro reminds the player of earlier cities when they first arrive.
@@ -681,6 +757,11 @@ export const CALLBACK = {
   berlin1961: 'You were in Berlin in 1938, the morning after the pogrom. Twenty-three years later Hitler is long dead, but the city is split in two by the war he started, and the two halves now belong to rival superpowers.',
   berlin1938: 'In London you met Ruth, who came to England alone on a train in 1939. This is her city, and this is the morning that made her parents decide to send her.',
   petrograd: 'In Ypres the soldiers were cold and the generals far away. Russia\'s soldiers had it worse, and by 1917 they had stopped believing in the tsar. Tonight, many of them are on the other side of the barricade.',
+  shenzhen: 'Remember Canton in 1839, when China tried to keep foreign trade out? A century and a half later, China is inviting it in, on its own terms.',
+  nairobi: 'In Accra you saw Ghana become independent. Kenya followed in 1963. Twenty-two years later, Nairobi is hosting the whole world.',
+  siliconvalley: 'In Manchester, one steam engine drove a whole mill. Here, one chip does more arithmetic in a second than every clerk in Victorian Britain did in a year.',
+  geneva: 'Remember Venice in 1348, quarantining houses against the plague? Same idea, six hundred years later. This time, humanity wins.',
+  rio: 'Our very first stop was Hangzhou, in 1200. Since then the world has burned an awful lot of coal. This is where it starts counting the cost.',
 };
 
 // "Meanwhile..." notes on the map city card: what was happening elsewhere at about the same time.
@@ -726,6 +807,11 @@ export const MEANWHILE = {
   berlin1961: [['Congo', 'Patrice Lumumba, the first prime minister, was murdered in January 1961 amid a Cold War struggle.'], ['Cuba', 'A US-backed invasion at the Bay of Pigs failed in April 1961.'], ['Space', 'Yuri Gagarin became the first human in space in April 1961.']],
   berlin1938: [['Czechoslovakia', 'At Munich in September, Britain and France let Germany take the Sudetenland (1938).'], ['China', 'Japanese troops capture Wuhan and Guangzhou (October 1938).'], ['Mexico', 'President Cárdenas nationalizes foreign-owned oil companies (March 1938).']],
   petrograd: [['Western Front', 'The Battle of Passchendaele, near Ypres, is ending in mud (November 1917).'], ['Middle East', 'Britain issues the Balfour Declaration (2 November 1917).'], ['United States', 'American troops are arriving in France after the US entered the war in April 1917.']],
+  shenzhen: [['India', 'Prime Minister Indira Gandhi is assassinated (October 1984).'], ['Ethiopia', 'A terrible famine leads to the Live Aid concerts of 1985.'], ['Soviet Union', 'Mikhail Gorbachev will take power in 1985 and begin reforms.']],
+  nairobi: [['Soviet Union', 'Gorbachev becomes leader (March 1985).'], ['South Africa', 'The government declares a state of emergency as protests against apartheid grow (July 1985).'], ['Mexico City', 'A huge earthquake kills thousands (September 1985).']],
+  siliconvalley: [['Global trade', 'The World Trade Organization is founded (1 January 1995).'], ['Europe', 'The Schengen Agreement removes border checks between several EU countries (March 1995).'], ['Vietnam', 'Vietnam and the United States restore diplomatic relations (July 1995).']],
+  geneva: [['Zimbabwe', 'Zimbabwe wins independence after a long war (April 1980).'], ['Poland', 'The Solidarity trade union is founded in the Gdańsk shipyard (August 1980).'], ['Iran and Iraq', 'War breaks out between Iran and Iraq (September 1980).']],
+  rio: [['Europe', 'The Maastricht Treaty creates the European Union (February 1992).'], ['South Africa', 'White voters approve ending apartheid in a referendum (March 1992).'], ['Bosnia', 'War begins in Bosnia as Yugoslavia breaks apart (April 1992).']],
 };
 
 // End-of-level Context Builder.
@@ -873,6 +959,24 @@ export const BUILDER = {
       { t: 'In this context, colonized peoples used mass politics, negotiation and armed struggle to win independence from weakened empires.', ok: true },
       { t: 'Because of this, every colony became independent peacefully, on the same day, by a single vote of the United Nations in 1960.', why: 'This overgeneralizes: some colonies won independence through negotiation, others through long wars.' },
       { t: 'This background explains why Chú Ba sold phở near Ba Đình square on the morning of 2 September 1945.', why: 'Too narrow: one detail, not the prompt.' },
+    ],
+  },
+  9: {
+    prompt: 'Explain the causes of increased global interconnection in the period c. 1945 to 2000.',
+    cards: [
+      { t: 'Container ships, jet aircraft, satellites and the internet made moving goods, people and information cheaper and faster.', k: 'good' },
+      { t: 'After the Cold War ended in 1991, most countries joined one global market, and institutions like the WTO lowered trade barriers.', k: 'good' },
+      { t: 'Governments like China\'s opened their economies to foreign investment and export-led growth.', k: 'good' },
+      { t: 'Uncle Chan moved his factory from Kowloon to Shenzhen in the early 1980s, where land and wages were cheaper.', k: 'narrow' },
+      { t: 'In the 2010s, smartphones and social media connected billions of people to each other.', k: 'late' },
+      { t: 'Ingrid checked the smallpox case register at the WHO in Geneva in May 1980.', k: 'narrow' },
+      { t: 'In 2020 the COVID-19 pandemic briefly shut down much of the world\'s travel and trade.', k: 'late' },
+      { t: 'The Mongols built a huge empire in the 1200s and protected trade along the Silk Roads.', k: 'off' },
+    ],
+    links: [
+      { t: 'In this context, new technology, the end of the Cold War and new economic policies tied the world\'s economies and cultures together more closely than ever.', ok: true },
+      { t: 'Because of this, every person in the world became equally rich and connected, and the gap between rich and poor countries had disappeared by the year 2000.', why: 'This overgeneralizes: globalization was uneven, and inequality and the digital divide grew.' },
+      { t: 'This background explains why Lao Wu had to clear the container yard before the ship sailed at eight o\'clock that evening.', why: 'Too narrow: one detail, not the prompt.' },
     ],
   },
 };

@@ -112,7 +112,7 @@ function render() {
   const active = S.filter(s => (Date.now() - new Date(s.last)) / 864e5 < 7).length;
   const acc = tot('answered') ? Math.round(100 * tot('correct') / tot('answered')) : 0;
   const avgFar = S.length ? (tot('furthest') / S.length).toFixed(1) : 0;
-  $('stats').innerHTML = [[S.length, 'Students'], [active, 'Played in the last 7 days'], [tot('answered'), 'Questions answered'], [acc + '%', 'Class accuracy'], [avgFar, 'Average furthest city (of 45)'], [tot('citiesDone'), 'Cities completed']]
+  $('stats').innerHTML = [[S.length, 'Students'], [active, 'Played in the last 7 days'], [tot('answered'), 'Questions answered'], [acc + '%', 'Class accuracy'], [avgFar, 'Average furthest city (of 46)'], [tot('citiesDone'), 'Cities completed']]
     .map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
   const sorted = S.slice().sort((a, b) => { const x = a[sortKey], y = b[sortKey]; const r = typeof x === 'number' || typeof y === 'number' ? (x ?? -1) - (y ?? -1) : String(x).localeCompare(String(y)); return asc ? r : -r; });
   $('tbl').tHead.innerHTML = '<tr>' + COLS.map(([k, l]) => `<th data-k="${k}" class="${k === sortKey ? 'sorted' + (asc ? ' asc' : '') : ''}">${l}</th>`).join('') + '</tr>';
