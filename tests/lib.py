@@ -20,7 +20,8 @@ class City:
         await self.pg.keyboard.press('e'); await self.pg.wait_for_timeout(300)
     async def adv(self, stop=None, n=20):
         pg = self.pg
-        for i in range(n):
+        for i in range(60):  # n is only a hint: quizzes can grow, so play until the result card shows
+            if await pg.is_visible('#qsOk'): break
             if stop and await pg.is_visible(stop): return
             if not await pg.is_visible('#dialogue'):
                 await pg.wait_for_timeout(300)
@@ -29,7 +30,8 @@ class City:
     async def quiz(self, n):
         pg = self.pg
         await pg.click('#qsGo'); await pg.wait_for_timeout(300)
-        for i in range(n):
+        for i in range(60):  # n is only a hint: quizzes can grow, so play until the result card shows
+            if await pg.is_visible('#qsOk'): break
             o = await pg.query_selector_all('.show-opt'); await o[0].click(); await pg.wait_for_timeout(200); await pg.click('#qsNext'); await pg.wait_for_timeout(200)
         await pg.click('#qsOk'); await pg.wait_for_timeout(500); await self.adv()
     async def next_stage(self):
