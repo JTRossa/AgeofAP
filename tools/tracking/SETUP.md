@@ -92,6 +92,16 @@ It also has a class filter and a CSV download.
 
 To keep the Summary tab fresh on its own, go to **Triggers** in Apps Script and add a time-driven trigger for `refreshSummary`.
 
+## Class leaderboard
+
+Students can see a live leaderboard for their own class.
+
+- **Where:** in the game, **Menu > Class leaderboard**. For the projector, `teacher.html` gives a leaderboard link next to the class link.
+- **What it shows:** first name, stars, cities completed and correct answers, for one class only. It refreshes every 30 seconds.
+- **Fair scoring:** stars count the best result for each quiz and puzzle, so replaying does not add points.
+- **Who can see it:** anyone who has the web app URL and the class code. It needs no teacher key.
+- **Turning it off:** in the Sheet, choose **Age of AP > Turn class leaderboard on/off**.
+
 ## Privacy checklist
 
 - Ask students to use their first name only, or a first name and last initial.

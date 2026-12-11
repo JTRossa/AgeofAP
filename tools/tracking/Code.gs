@@ -40,9 +40,50 @@ function doPost(e) {
 }
 
 function doGet(e) {
+  if (e && e.parameter && e.parameter.board) return out_(board_(String(e.parameter.board).toUpperCase()));
   const key = PropertiesService.getScriptProperties().getProperty('TEACHER_KEY');
   if (!key || !e || !e.parameter || e.parameter.key !== key) return out_({ ok: false, error: 'Wrong or missing teacher key.' });
   return out_(summary_((e.parameter.cls || '').toUpperCase()));
+}
+
+/**
+ * Public class leaderboard: first names and totals for ONE class, for anyone who knows its class code.
+ * Stars count the best result for each quiz or puzzle, so replaying cannot farm points.
+ * Turn it off from the Age of AP menu.
+ */
+function board_(cls) {
+  if (PropertiesService.getScriptProperties().getProperty('LEADERBOARD') === 'off') return { ok: false, error: 'The leaderboard is turned off.' };
+  if (!cls) return { ok: false, error: 'No class code.' };
+  const sh = sheet_('Events', HEAD);
+  const n = sh.getLastRow() - 1;
+  const data = n > 0 ? sh.getRange(2, 1, n, HEAD.length).getValues() : [];
+  const S = {};
+  data.forEach(r => {
+    const [t, c, name, , type, , city, , quiz, , , ok, , , stars] = r;
+    if (c !== cls || !name) return;
+    const id = String(name).trim().toLowerCase();
+    const s = S[id] || (S[id] = { name: String(name).trim(), best: {}, cities: {}, answered: 0, correct: 0, last: '' });
+    const ts = t instanceof Date ? t.toISOString() : String(t);
+    if (ts > s.last) s.last = ts;
+    if (type === 'city_done') s.cities[city] = 1;
+    if (type === 'answer') { s.answered++; if (ok === 1) s.correct++; }
+    if (stars && (type === 'quiz_done' || type === 'puzzle_done' || type === 'context')) {
+      const k = type + '|' + city + '|' + quiz;
+      s.best[k] = Math.max(s.best[k] || 0, Number(stars) || 0);
+    }
+  });
+  const rows = Object.values(S).map(s => ({
+    name: s.name, stars: Object.values(s.best).reduce((a, b) => a + b, 0), cities: Object.keys(s.cities).length,
+    correct: s.correct, accuracy: s.answered ? Math.round(100 * s.correct / s.answered) : null, last: s.last
+  })).sort((a, b) => b.stars - a.stars || b.cities - a.cities || b.correct - a.correct || a.name.localeCompare(b.name));
+  return { ok: true, cls, generated: new Date().toISOString(), rows };
+}
+
+function toggleBoard_() {
+  const P = PropertiesService.getScriptProperties();
+  const off = P.getProperty('LEADERBOARD') === 'off';
+  P.setProperty('LEADERBOARD', off ? 'on' : 'off');
+  SpreadsheetApp.getUi().alert(off ? 'The class leaderboard is now ON.' : 'The class leaderboard is now OFF.');
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -112,7 +153,7 @@ function deleteStudent(cls, name) {
 }
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Age of AP').addItem('Refresh summary', 'refreshSummary').addItem('Set teacher key…', 'setKey_').addToUi();
+  SpreadsheetApp.getUi().createMenu('Age of AP').addItem('Refresh summary', 'refreshSummary').addItem('Set teacher key…', 'setKey_').addItem('Turn class leaderboard on/off', 'toggleBoard_').addToUi();
 }
 
 function setKey_() {

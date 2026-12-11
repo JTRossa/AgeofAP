@@ -474,11 +474,12 @@ $('mm-menu').onclick = () => {
   for (const c of ALL_CITIES) { const v = loadJSON(saveKeyOf(c.id)); if (v) all.saves[c.id] = v; }
   const code = 'AOAP2-' + btoa(unescape(encodeURIComponent(JSON.stringify(all))));
   openModal(`<h2>Menu</h2><p><b>Your save code.</b> Copy it to continue on another device.</p><textarea class="savecode" readonly id="codeOut">${code}</textarea>
-    <div class="modal-actions" style="justify-content:space-between"><button class="big secondary" id="mCopy">Copy code</button><button class="big secondary" id="mEdit">Edit traveller</button><button class="big secondary" id="mFilm">Replay game intro</button><button class="big secondary" id="mTitle">Title screen</button><button class="big" id="mClose">Back to map</button></div>`);
+    <div class="modal-actions" style="justify-content:space-between"><button class="big secondary" id="mCopy">Copy code</button><button class="big secondary" id="mEdit">Edit traveller</button>${trackingUrl() && (all.profile || {}).cls ? '<button class="big secondary" id="mBoard">Class leaderboard</button>' : ''}<button class="big secondary" id="mFilm">Replay game intro</button><button class="big secondary" id="mTitle">Title screen</button><button class="big" id="mClose">Back to map</button></div>`);
   $('mCopy').onclick = async () => { const t = $('codeOut'); t.select(); try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } toast('Save code copied'); };
   $('mFilm').onclick = async () => { closeModal(); await playIntro(); showMapHUD(); };
   $('mEdit').onclick = async () => { closeModal(); if (await creator(true)) placeHero(); };
   $('mTitle').onclick = () => { location.href = location.pathname; };
+  if ($('mBoard')) $('mBoard').onclick = () => { window.open('leaderboard.html', '_blank'); };
   $('mClose').onclick = closeModal;
 };
 

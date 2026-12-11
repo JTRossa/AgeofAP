@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Age of AP · Class leaderboard</title>
+<link rel="icon" href="favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#3a2510; --parch:#f7ebcf; --parch2:#ead6a6; --brass:#c8973a; --red:#a8281c; --gold:#e8b93a; --silver:#b9bcc4; --bronze:#c58a55; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #241809; color: var(--ink); font-family: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif; }
+  header { background: linear-gradient(#3b2711, #241809); color: var(--parch); padding: 20px 28px 16px; border-bottom: 4px solid var(--brass); display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 8px; }
+  h1 { font-family: 'Cinzel', Georgia, serif; margin: 0; font-size: clamp(22px, 3.4vw, 40px); }
+  header p { margin: 4px 0 0; opacity: .8; }
+  main { max-width: 1000px; margin: 0 auto; padding: 22px 16px 40px; }
+  .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: end; margin-bottom: 20px; }
+  .pod { background: var(--parch); border: 3px solid var(--ink); border-radius: 16px; padding: 14px 10px; text-align: center; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+  .pod .medal { font-size: 15px; font-weight: 700; display: inline-block; padding: 2px 12px; border-radius: 999px; border: 2px solid var(--ink); }
+  .pod.p1 { padding-top: 30px; padding-bottom: 22px; } .pod.p1 .medal { background: var(--gold); }
+  .pod.p2 .medal { background: var(--silver); } .pod.p3 .medal { background: var(--bronze); }
+  .pod .nm { font-size: clamp(20px, 3vw, 34px); font-weight: 700; margin: 8px 0 2px; overflow-wrap: anywhere; }
+  .pod .st { font-size: clamp(18px, 2.4vw, 28px); font-weight: 600; color: var(--red); }
+  .pod .sub { font-size: 14px; opacity: .75; }
+  table { width: 100%; border-collapse: collapse; background: var(--parch); border: 3px solid var(--ink); border-radius: 16px; overflow: hidden; font-size: clamp(16px, 1.9vw, 22px); }
+  th, td { padding: 9px 14px; text-align: left; border-bottom: 1px solid #d9c495; }
+  th { background: var(--parch2); font-size: 14px; text-transform: uppercase; letter-spacing: .5px; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.me td { background: #fff3c4; font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  .msg { color: var(--parch); text-align: center; padding: 40px 10px; font-size: 20px; }
+  .foot { color: var(--parch); opacity: .7; text-align: center; margin-top: 14px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header><div><h1>Age of AP · Leaderboard</h1><p id="cls"></p></div><p id="upd"></p></header>
+<main>
+  <div id="podium" class="podium"></div>
+  <div id="tbl"></div>
+  <p id="msg" class="msg">Loading…</p>
+  <p class="foot">Stars count your best result in each quiz and puzzle. Updates every 30 seconds.</p>
+</main>
+<script>
+// Class leaderboard. Opened from the game menu (uses the saved class) or by a link: leaderboard.html?track=<web app URL>&class=AP1-2026
+const P = new URLSearchParams(location.search);
+const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+let prof = null; try { prof = JSON.parse(get('ageofap.profile') || 'null'); } catch (e) {}
+const track = P.get('track'), url = track && /^https:\/\/script\.google(usercontent)?\.com\//.test(track) ? track : get('ageofap.trackUrl');
+const cls = (P.get('class') || (prof && prof.cls) || '').trim().toUpperCase();
+const me = prof && (prof.cls || '').toUpperCase() === cls ? (prof.name || '').trim().toLowerCase() : '';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = id => document.getElementById(id);
+$('cls').textContent = cls ? 'Class ' + cls : '';
+async function load() {
+  if (!url || !cls) { $('msg').textContent = 'No class found. Open the class link from your teacher first.'; return; }
+  try {
+    const j = await fetch(url + '?board=' + encodeURIComponent(cls)).then(r => r.json());
+    if (!j.ok) { $('msg').textContent = j.error || 'Could not load the leaderboard.'; $('podium').innerHTML = $('tbl').innerHTML = ''; return; }
+    const R = j.rows;
+    if (!R.length) { $('msg').textContent = 'Nobody has played yet. Be the first!'; return; }
+    $('msg').textContent = '';
+    let rank = 0; R.forEach((r, i) => { if (i === 0 || r.stars !== R[i - 1].stars) rank = i + 1; r.rank = rank; });
+    const order = [R[1], R[0], R[2]], klass = ['p2', 'p1', 'p3'], medal = ['2nd', '1st', '3rd'];
+    $('podium').innerHTML = R.length >= 3 ? order.map((r, i) => `<div class="pod ${klass[i]}"><span class="medal">${medal[i]}</span><div class="nm">${esc(r.name)}</div><div class="st">${r.stars} stars</div><div class="sub">${r.cities} ${r.cities === 1 ? 'city' : 'cities'} completed</div></div>`).join('') : '';
+    $('tbl').innerHTML = `<table><thead><tr><th class="n">#</th><th>Traveller</th><th class="n">Stars</th><th class="n">Cities</th><th class="n">Correct answers</th></tr></thead><tbody>` +
+      R.map(r => `<tr class="${me && r.name.toLowerCase() === me ? 'me' : ''}"><td class="n">${r.rank}</td><td>${esc(r.name)}</td><td class="n">${r.stars}</td><td class="n">${r.cities}</td><td class="n">${r.correct}</td></tr>`).join('') + '</tbody></table>';
+    $('upd').textContent = 'Updated ' + new Date(j.generated).toLocaleTimeString();
+  } catch (e) { if (!$('tbl').innerHTML) $('msg').textContent = 'Could not reach the class sheet. Check your connection.'; }
+}
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>

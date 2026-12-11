@@ -65,6 +65,7 @@
     </div>
     <p class="note">Students open this link once on their device. It connects the game to your sheet and fills in the class code; they only type their first name.</p>
     <p id="link" class="msg hidden"><code id="linkTxt"></code> <button id="copy" class="secondary" style="padding:4px 10px;margin-left:6px">Copy</button></p>
+    <p id="board" class="msg hidden">Leaderboard for the projector: <code id="boardTxt"></code> <button id="copyB" class="secondary" style="padding:4px 10px;margin-left:6px">Copy</button></p>
   </section>
 
   <div id="results" class="hidden">
@@ -149,7 +150,10 @@ $('mk').onclick = () => {
   const game = new URL('index.html', location.href);
   game.searchParams.set('track', url); game.searchParams.set('class', cls);
   $('linkTxt').textContent = game.href; $('link').classList.remove('hidden');
+  const board = new URL('leaderboard.html', location.href); board.searchParams.set('track', url); board.searchParams.set('class', cls);
+  $('boardTxt').textContent = board.href; $('board').classList.remove('hidden');
 };
+$('copyB').onclick = () => navigator.clipboard.writeText($('boardTxt').textContent).then(() => { $('copyB').textContent = 'Copied'; });
 $('copy').onclick = () => navigator.clipboard.writeText($('linkTxt').textContent).then(() => { $('copy').textContent = 'Copied'; });
 $('csv').onclick = () => {
   const S = rows(), head = COLS.map(c => c[1]);
