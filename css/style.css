@@ -868,3 +868,8 @@ button.link { background: none; border: none; color: var(--ink); text-decoration
 .cert-stars { font-size: 30px; color: #c8973a; margin: 10px 0 !important; }
 .cert-sign { font-style: italic; opacity: .8; }
 @media print { body * { visibility: hidden; } #certCard, #certCard * { visibility: visible; } #certCard { position: fixed; inset: 40px; } }
+
+/* Respect the system "reduce motion" setting: no decorative animation or sliding transitions */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
